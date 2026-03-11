@@ -1,0 +1,10 @@
+output let {array [int] of string: X_INTRODUCED_44_ = ["z1 = "++format(z1)++";\nz2 = "++format(z2)++";\nz3 = "++format(z3)++";\n","z4 = "++format(z4)++";\nz5 = "++format(z5)++";\nz6 = "++format(z6)++";\n","z7 = "++format(z7)++";\nz8 = "++format(z8)++";\nz9 = "++format(z9)++";"]} in (X_INTRODUCED_44_);
+float: z7;
+float: z8;
+float: z9;
+float: z4;
+float: z5;
+float: z6;
+float: z1;
+float: z2;
+float: z3;

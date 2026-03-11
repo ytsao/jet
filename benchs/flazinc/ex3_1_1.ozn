@@ -1,0 +1,9 @@
+output let {array [int] of string: X_INTRODUCED_19_ = ["x1 = "++format(x1)++";\n","x2 = "++format(x2)++";\n","x3 = "++format(x3)++";\n","x4 = "++format(x4)++";\n","x5 = "++format(x5)++";\n","x6 = "++format(x6)++";\n","x7 = "++format(x7)++";\n","x8 = "++format(x8)++";\n","Objective Value (x1+x2+x3) = "++format(x1+x2+x3)++"\n"]} in (X_INTRODUCED_19_);
+float: x1;
+float: x2;
+float: x3;
+float: x8;
+float: x7;
+float: x6;
+float: x5;
+float: x4;

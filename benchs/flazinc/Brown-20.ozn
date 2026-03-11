@@ -1,0 +1,2 @@
+output let {array [int] of string: X_INTRODUCED_103_ = ["x = "++format(x)++";\n"]} in (X_INTRODUCED_103_);
+array [1..20] of float: x;

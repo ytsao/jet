@@ -1,16 +1,18 @@
 #include <ibex_DefaultSolver.h>
 #include "ibex.h"
 #include <iostream>
-#include <string>
+#include <memory>
 #include <cstring>
+#include <cstdlib>
 #include <fstream>
 
 static void print_usage(const char* prog) {
-	std::cerr << "Usage: " << prog << " <input.bch> <solver>\n"
-	          << "  input.bch  path to the IBEX system file (.bch or .mbx)\n"
-	          << "  solver     'hc4' or 'default'\n"
+	std::cerr << "Usage: " << prog << " <input.bch> <solver> [timeout_sec]\n"
+	          << "  input.bch    path to the IBEX system file (.bch or .mbx)\n"
+	          << "  solver       'hc4' or 'default'\n"
+	          << "  timeout_sec  optional: max time in seconds (default: no limit)\n"
 	          << "Note: Ibex expects .bch/.mbx format, not FlatZinc (.fzn).\n"
-	          << "Example: " << prog << " ../benchs/solver/polynom/Brown-05.bch hc4\n";
+	          << "Example: " << prog << " ../benchs/solver/polynom/Brown-05.bch hc4 60\n";
 }
 
 static void print_solutions(const ibex::System& system, const ibex::CovSolverData& data) {
@@ -45,17 +47,34 @@ int main(int argc, char** argv) {
 	}
 
 	// Check file exists
-	{
-		std::ifstream f(input_path);
-		if (!f.good()) {
-			std::cerr << "Error: cannot open file '" << input_path << "'\n";
-			return 1;
-		}
+	std::ifstream f(input_path);
+	if (!f.good()) {
+		std::cerr << "Error: cannot open file '" << input_path << "'\n";
+		return 1;
 	}
 
-	ibex::System system;
 	try {
-		system = ibex::System(input_path);
+		ibex::System system(input_path);
+		if (use_hc4) {
+		ibex::CtcHC4 hc4(system);
+		ibex::LargestFirst bisection(system.nb_var, 1e-10);
+		ibex::CellStack buffer;
+		ibex::Vector eps_x_min(system.nb_var, 1e-10);
+		ibex::Vector eps_x_max(system.nb_var, POS_INFINITY);
+		ibex::Solver solver(system, hc4, bisection, buffer, eps_x_min, eps_x_max);
+		solver.time_limit = 300;
+		std::cout << "ibex HC4 solving " << input_path << " ..." << std::endl;
+		solver.solve(system.box);
+		solver.report();
+		print_solutions(system, solver.get_data());
+	} else {
+		ibex::DefaultSolver dsolver(system);
+		dsolver.time_limit = 300;
+		std::cout << "ibex default solver solving " << input_path << " ..." << std::endl;
+		dsolver.solve(system.box);
+		dsolver.report();
+		print_solutions(system, dsolver.get_data());
+	}
 	} catch (const ibex::SyntaxError&) {
 		std::cerr << "Error: invalid syntax in '" << input_path << "'.\n"
 		          << "Ibex expects .bch or .mbx format only (not FlatZinc .fzn).\n"
@@ -66,24 +85,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 
-	if (use_hc4) {
-		ibex::CtcHC4 hc4(system);
-		ibex::LargestFirst bisection(system.nb_var, 1e-6);
-		ibex::CellStack buffer;
-		ibex::Vector eps_x_min(system.nb_var, 1e-6);
-		ibex::Vector eps_x_max(system.nb_var, POS_INFINITY);
-		ibex::Solver solver(system, hc4, bisection, buffer, eps_x_min, eps_x_max);
-		std::cout << "ibex HC4 solving " << input_path << " ..." << std::endl;
-		solver.solve(system.box);
-		solver.report();
-		print_solutions(system, solver.get_data());
-	} else {
-		ibex::DefaultSolver dsolver(system);
-		std::cout << "ibex default solver solving " << input_path << " ..." << std::endl;
-		dsolver.solve(system.box);
-		dsolver.report();
-		print_solutions(system, dsolver.get_data());
-	}
+	
 
 	return 0;
 }

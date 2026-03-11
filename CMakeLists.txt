@@ -11,7 +11,7 @@ find_package(IBEX REQUIRED)
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(my_solver main.cpp)
+add_executable(my_solver ./src/main.cpp)
 
 # Use IBEX target (provides includes + link); fallback to ibex for older configs
 if(TARGET Ibex::ibex)
