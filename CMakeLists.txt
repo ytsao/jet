@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 project(MyIbexProject)
 
 set(CMAKE_CXX_STANDARD 11)
@@ -11,22 +11,54 @@ find_package(IBEX REQUIRED)
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(my_solver ./src/main.cpp)
+add_executable(jet ./src/main.cpp)
+target_include_directories(jet PRIVATE include)
 
 # Use IBEX target (provides includes + link); fallback to ibex for older configs
 if(TARGET Ibex::ibex)
-  target_link_libraries(my_solver PRIVATE Ibex::ibex)
+  target_link_libraries(jet PRIVATE Ibex::ibex)
   get_target_property(IBEX_INCS Ibex::ibex INTERFACE_INCLUDE_DIRECTORIES)
   if(IBEX_INCS)
-    target_include_directories(my_solver PRIVATE ${IBEX_INCS})
+    target_include_directories(jet PRIVATE ${IBEX_INCS})
   endif()
 else()
-  target_link_libraries(my_solver PRIVATE ibex)
+  target_link_libraries(jet PRIVATE ibex)
 endif()
 
 # Ensure include path is set (needed for ibex namespace / ibex_Setting.h)
 if(NOT IBEX_INCS AND IBEX_INCLUDE_DIRS)
-  target_include_directories(my_solver PRIVATE ${IBEX_INCLUDE_DIRS})
+  target_include_directories(jet PRIVATE ${IBEX_INCLUDE_DIRS})
 elseif(NOT IBEX_INCS AND IBEX_INCLUDE_DIR)
-  target_include_directories(my_solver PRIVATE ${IBEX_INCLUDE_DIR})
+  target_include_directories(jet PRIVATE ${IBEX_INCLUDE_DIR})
 endif()
+
+set(NNV_TOOLS_DIR "${CMAKE_CURRENT_LIST_DIR}/include")
+set(PROTOBUF_VERSION 3.19.2)
+set(PROTOBUF_DEFAULT_DIR "${NNV_TOOLS_DIR}/protobuf-${PROTOBUF_VERSION}")
+if(NOT PROTOBUF_DIR)
+  set(PROTOBUF_DIR "${PROTOBUF_DEFAULT_DIR}")
+endif()
+
+# Download & build protobuf if missing
+if(NOT EXISTS "${PROTOBUF_DIR}/installed/lib/libprotobuf.a")
+  message(STATUS "Protobuf not found, installing ...")
+  execute_process(COMMAND ${NNV_TOOLS_DIR}/download_protobuf.sh ${PROTOBUF_VERSION})
+endif()
+
+add_library(PROTOBUF_LIB SHARED IMPORTED)
+set_target_properties(PROTOBUF_LIB PROPERTIES IMPORTED_LOCATION "${PROTOBUF_DIR}/installed/lib/libprotobuf.a")
+target_include_directories(PROTOBUF_LIB INTERFACE "${PROTOBUF_DIR}/installed/include")
+
+# ONNX
+set(ONNX_VERSION 1.15.0)
+set(ONNX_DIR "${NNV_TOOLS_DIR}/onnx-${ONNX_VERSION}")
+if(NOT EXISTS "${ONNX_DIR}/onnx.proto3.pb.h")
+  message(STATUS "Generating ONNX protobuf file")
+  execute_process(COMMAND ${NNV_TOOLS_DIR}/download_onnx.sh ${ONNX_VERSION} ${PROTOBUF_VERSION})
+endif()
+file(GLOB DEPS_ONNX "${ONNX_DIR}/*.cc")
+include_directories(SYSTEM "${ONNX_DIR}" "${PROTOBUF_DIR}/installed/include")
+target_include_directories(jet PRIVATE "${PROTOBUF_DIR}/installed/include" "${ONNX_DIR}")
+target_include_directories(jet INTERFACE include ${PROTOBUF_DIR}/installed/include ${ONNX_DIR})
+target_sources(jet PRIVATE ${DEPS_ONNX})
+target_link_libraries(jet PRIVATE PROTOBUF_LIB)
