@@ -1,37 +1,9 @@
-#include <ibex_DefaultSolver.h>
-#include "ibex.h"
-#include <iostream>
-#include <memory>
-#include <cstring>
-#include <cstdlib>
-#include <fstream>
-
-static void print_usage(const char* prog) {
-	std::cerr << "Usage: " << prog << " <input.bch> <solver> [timeout_sec]\n"
-	          << "  input.bch    path to the IBEX system file (.bch or .mbx)\n"
-	          << "  solver       'hc4' or 'default'\n"
-	          << "  timeout_sec  optional: max time in seconds (default: no limit)\n"
-	          << "Note: Ibex expects .bch/.mbx format, not FlatZinc (.fzn).\n"
-	          << "Example: " << prog << " ../benchs/solver/polynom/Brown-05.bch hc4 60\n";
-}
-
-static void print_solutions(const ibex::System& system, const ibex::CovSolverData& data) {
-	if (data.nb_solution() == 0) {
-		std::cout << "No solutions found." << std::endl;
-	} else {
-		for (int i = 0; i < data.nb_solution(); ++i) {
-			std::cout << "--- Solution #" << i + 1 << " ---" << std::endl;
-			const ibex::IntervalVector& sol_box = data.solution(i);
-			for (int j = 0; j < system.nb_var; ++j) {
-				std::cout << system.var_names()[j] << " = " << sol_box[j] << std::endl;
-			}
-		}
-	}
-}
+#include "parser.hpp"
+#include "utility.hpp"
 
 int main(int argc, char** argv) {
 	if (argc != 3) {
-		print_usage(argv[0]);
+		jet::print_usage(argv[0]);
 		return 1;
 	}
 
@@ -42,7 +14,7 @@ int main(int argc, char** argv) {
 
 	if (!use_hc4 && !use_default) {
 		std::cerr << "Error: solver must be 'hc4' or 'default', got '" << solver_arg << "'\n";
-		print_usage(argv[0]);
+		jet::print_usage(argv[0]);
 		return 1;
 	}
 
@@ -66,14 +38,14 @@ int main(int argc, char** argv) {
 		std::cout << "ibex HC4 solving " << input_path << " ..." << std::endl;
 		solver.solve(system.box);
 		solver.report();
-		print_solutions(system, solver.get_data());
+		jet::print_solutions(system, solver.get_data());
 	} else {
 		ibex::DefaultSolver dsolver(system);
 		dsolver.time_limit = 300;
 		std::cout << "ibex default solver solving " << input_path << " ..." << std::endl;
 		dsolver.solve(system.box);
 		dsolver.report();
-		print_solutions(system, dsolver.get_data());
+		jet::print_solutions(system, dsolver.get_data());
 	}
 	} catch (const ibex::SyntaxError&) {
 		std::cerr << "Error: invalid syntax in '" << input_path << "'.\n"
