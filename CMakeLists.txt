@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(MyIbexProject)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # 或者加入忽略該警告的標籤
 add_definitions(-Wno-error=template-body)
@@ -11,7 +11,7 @@ find_package(IBEX REQUIRED)
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(jet ./src/main.cpp)
+add_executable(jet ./src/jet.cpp)
 target_include_directories(jet PRIVATE include)
 
 # Use IBEX target (provides includes + link); fallback to ibex for older configs
