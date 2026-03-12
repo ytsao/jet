@@ -3,16 +3,29 @@
 
 #include "ibex.h"
 
+#include <fstream>
 #include <iostream>
 
 namespace jet {
-static void print_usage(const char* prog) {
-	std::cerr << "Usage: " << prog << " <input.bch> <solver> [timeout_sec]\n"
-	          << "  input.bch    path to the IBEX system file (.bch or .mbx)\n"
+
+/** Write an Ibex system to a file. Uses Ibex's operator<<; output format depends on your Ibex build.
+ *  If the result is valid Minibex/.bch syntax, it can be reloaded with ibex::System(path).
+ *  Ibex does not provide an official "save to .bch" API; this is the standard way to persist a system. */
+inline bool save_system_to_file(const ibex::System& system, const char* path) {
+	std::ofstream f(path);
+	if (!f.good()) return false;
+	f << system;
+	return f.good(); 
+}
+
+inline void print_usage(const char* prog) {
+	std::cerr << "Usage: " << prog << " <solver> <input.bch> [timeout_sec]\n"
 	          << "  solver       'hc4' or 'default'\n"
-	          << "  timeout_sec  optional: max time in seconds (default: no limit)\n"
-	          << "Note: Ibex expects .bch/.mbx format, not FlatZinc (.fzn).\n"
-	          << "Example: " << prog << " ../benchs/solver/polynom/Brown-05.bch hc4 60\n";
+	          << "  input        path to the input file (.bch or .mbx)\n"
+              << "  vnnlib       path to the vnnlib file\n"
+              << "  onnx         path to the onnx file\n"
+	          << "Example 1: " << prog << " hc4 ../benchs/solver/polynom/Brown-05.bch\n"
+              << "Example 2: " << prog << " hc4 ../benchs/solver/polynom/Brown-05.vnnlib ../benchs/solver/polynom/Brown-05.onnx\n";
 }
 
 static void print_solutions(const ibex::System& system, const ibex::CovSolverData& data) {
@@ -26,6 +39,29 @@ static void print_solutions(const ibex::System& system, const ibex::CovSolverDat
 				std::cout << system.var_names()[j] << " = " << sol_box[j] << std::endl;
 			}
 		}
+	}
+}
+
+static void fly(ibex::System& system, bool use_hc4, const char* label) {
+    if (use_hc4) {
+		ibex::CtcHC4 hc4(system);
+		ibex::LargestFirst bisection(system.nb_var, 1e-10);
+		ibex::CellStack buffer;
+		ibex::Vector eps_x_min(system.nb_var, 1e-10);
+		ibex::Vector eps_x_max(system.nb_var, POS_INFINITY);
+		ibex::Solver solver(system, hc4, bisection, buffer, eps_x_min, eps_x_max);
+		solver.time_limit = 300;
+		std::cout << "ibex HC4 solving " << label << " ..." << std::endl;
+		solver.solve(system.box);
+		solver.report();
+		jet::print_solutions(system, solver.get_data());
+	} else {
+		ibex::DefaultSolver dsolver(system);
+		dsolver.time_limit = 300;
+		std::cout << "ibex default solver solving " << label << " ..." << std::endl;
+		dsolver.solve(system.box);
+		dsolver.report();
+		jet::print_solutions(system, dsolver.get_data());
 	}
 }
 }

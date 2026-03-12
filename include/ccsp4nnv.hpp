@@ -3,6 +3,7 @@
 #define MODEL_HPP
 
 #include "ibex.h"
+#include <vector>
 
 namespace jet {
 
@@ -15,29 +16,33 @@ public:
         delete system;
     }
 
-    bool create_var(const ibex::Variable& x) {
+    ibex::System& get_system() {
+        if (system == nullptr) create_system();
+        return *system;
+    }
+
+    void create_var(const ibex::Variable& x) {
         factory.add_var(x);
-        return true;
     }
 
-    bool create_var(const std::string& name) {
+    void create_var(const std::string& name) {
         factory.add_var(ibex::Variable(name.c_str()));
-        return true;
     }
 
-    bool create_eq_constraint(const ibex::Variable& x, const ibex::Variable& y) {
-        factory.add_ctr_eq(x - y);  // x == y  <=>  (x - y) = 0
-        return true;
+    void create_ctr(const ibex::NumConstraint& ctr) {
+        factory.add_ctr(ctr);
     }
 
-    bool create_le_constraint(const ibex::Variable& x, const ibex::Variable& y) {
+    void create_eq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
+        factory.add_ctr_eq(x - y);  // x == (expression)  <=>  (x - expr) = 0
+    }
+
+    void create_leq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
         factory.add_ctr((x - y) <= 0);  // x <= y
-        return true;
     }
 
-    bool create_ge_constraint(const ibex::Variable& x, const ibex::Variable& y) {
+    void create_geq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
         factory.add_ctr((x - y) >= 0);  // x >= y
-        return true;
     }
 
     // Ibex has no VariableVector; use either:
@@ -50,34 +55,30 @@ public:
     /// Example (x1 + x2 + x3 + x4 = 0):  add_vars_and_sum_eq_zero(arr);
     /// Example (x1 + x2 + x3 + x4 + 5.0 = 0):  add_vars_and_sum_eq_zero(arr, 5.0);
     /// Example (x1 + x2 - 3 = 0):  add_vars_and_sum_eq_zero(arr, -3.0);
-    bool create_affine_eq(const ibex::Array<const ibex::ExprSymbol>& vars,
+    void create_affine_eq(const ibex::Array<const ibex::ExprSymbol>& vars,
                                    double constant = 0.0) {
-        if (vars.size() == 0 && constant == 0.0) return true;
+        if (vars.size() == 0 && constant == 0.0) return;
         if (vars.size() == 0) {
             factory.add_ctr_eq(ibex::ExprConstant::new_scalar(ibex::Interval(constant)));
-            return true;
+            return;
         }
-        factory.add_var(vars);
         const ibex::ExprNode* sum = &vars[0];
         for (int i = 1; i < vars.size(); ++i)
             sum = &((*sum) + vars[i]);
         if (constant != 0.0)
             sum = &((*sum) + constant);
         factory.add_ctr_eq(*sum);
-        return true;
     }
 
     // Max in constraints: use ibex::max(expr1, expr2) which returns an ExprNode.
     // Example: max(x, 0) = z   =>  add_ctr_eq(ibex::max(x, 0) - z)
     // Example: max(x, 0) <= z  =>  add_ctr(ibex::max(x, 0) - z <= 0)
-    bool create_relu_eq(const ibex::Variable& x, const ibex::Variable& z) {
-        factory.add_ctr_eq(ibex::max(x, ibex::Interval(0.0)) - z);  // max(x, 0) = z
-        return true;
+    void create_relu_eq(const ibex::Variable& x, const ibex::Variable& z) {
+        factory.add_ctr_eq(ibex::max(x, 0.0) - z);  // max(x, 0) = z
     }
 
-    bool create_system() { 
+    void create_system() { 
         system = new ibex::System(factory);
-        return true;
     }
 };
 }
