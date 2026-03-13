@@ -15,6 +15,9 @@
 
 #include "onnx-1.15.0/onnx.proto3.pb.h"
 #include <google/protobuf/message_lite.h>
+#include <ibex_CtcCompo.h>
+#include <ibex_CtcHC4.h>
+#include <ibex_CtcUnion.h>
 #include <ibex_NumConstraint.h>
 #include "peglib.h"
 
@@ -113,7 +116,7 @@ class Parser {
 
     jet::Model ibex_solver;
     std::vector<Layer> layers;
-    std::deque<ibex::NumConstraint> num_constraint_storage_;
+    std::vector<ibex::NumConstraint*> num_constraint_storage_;
     const std::string& vnnlib_directory;
     const std::string& onnx_model_directory;
     bool error;
@@ -144,6 +147,18 @@ public:
       return ibex_solver.get_system();
     }
 
+    const ibex::System& get_system() const {
+      return ibex_solver.get_system();
+    }
+
+    ibex::CtcCompo& get_statements() {
+      return ibex_solver.get_statements();
+    }
+
+    const ibex::CtcCompo& get_statements() const {
+      return ibex_solver.get_statements();
+    }
+
 private:
     bool pparse() {
       peg::parser parser(R"(
@@ -169,7 +184,7 @@ private:
       assert(static_cast<bool>(parser) == true);
 
       parser["Statements"] = [this](const SV& sv) { return make_statements(sv); };
-      parser["Integer"] = [](const SV& sv) { return sv.token_to_number<int>(); };
+      parser["Integer"] = [](const SV& sv) { return sv.token_to_number<double>(); };
       parser["Real"] = [](const SV& sv) { return sv.token_to_number<double>(); };
       parser["Identifier"] = [](const SV& sv) { return sv.token_to_string(); };
       parser["BinaryOp"] = [](const SV& sv) { return sv.token_to_string(); };
@@ -342,8 +357,13 @@ private:
     }
 
 private:
-    static ibex::ExprNode f(const std::any& any) { return std::any_cast<ibex::ExprNode>(any); }
-    static ibex::NumConstraint g(const std::any& any) { return std::any_cast<ibex::NumConstraint>(any); }
+    static ibex::ExprNode f(const std::any& any) { 
+      return std::any_cast<ibex::ExprNode>(any); 
+    }
+
+    static ibex::NumConstraint* g(const std::any& any) { 
+      return std::any_cast<ibex::NumConstraint*>(any); 
+    }
 
     bool make_error(const SV& sv, const std::string& msg) {
       std::cerr << sv.line_info().first << ":" << sv.line_info().second << ":" << msg << std::endl;
@@ -351,37 +371,44 @@ private:
       return false;
     }
 
-    ibex::Array<ibex::NumConstraint> make_statements(const SV& sv) {
-      ibex::Array<ibex::NumConstraint> children(sv.size());
-      const size_t base = num_constraint_storage_.size();
+    ibex::CtcCompo make_statements(const SV& sv) {
+      std::cout << "sv = " << sv.token_to_string() << std::endl;
+
+      std::vector<ibex::CtcUnion> ctc_vector;
       for (size_t i = 0; i < sv.size(); ++i) {
-        num_constraint_storage_.push_back(g(sv[i]));
-        children.set_ref(i, num_constraint_storage_[base + i]);
-        ibex_solver.create_ctr(num_constraint_storage_[base + i]);
+        try {
+          ibex::CtcUnion* ctc = std::any_cast<ibex::CtcUnion*>(sv[i]);
+          ctc_vector.push_back(*ctc);
+        } catch (std::bad_any_cast) {
+          std::cout << "bad any cast: i = " << i << std::endl;
+          continue;
+        }
       }
-      return children;
+      ibex::Array<ibex::Ctc> andCons(ctc_vector.size());
+      for (size_t i = 0; i < ctc_vector.size(); ++i) {
+        andCons.set_ref(i, ctc_vector[i]);
+      }
+      ibex_solver.set_statements(ibex::CtcCompo(andCons));
+      return ibex_solver.get_statements();
     }
 
     ibex::Variable make_variable_decl(const SV& sv) {
       return ibex::Variable(std::any_cast<std::string>(sv[0]).c_str());
     }
 
-    ibex::NumConstraint make_bound(const SV& sv) {
+    ibex::NumConstraint* make_bound(const SV& sv) {
       std::string binary_operator = std::any_cast<std::string>(sv[0]);
       std::string name = std::any_cast<std::string>(sv[1]);
-      std::cout << "making bound for " << name << std::endl;
+      ibex::NumConstraint* ctr = nullptr;
 
-      std::cout << "binary_operator: " << binary_operator << std::endl;
-      std::cout << "name: " << name << std::endl;
-      std::cout << "sv[2]: " << std::any_cast<std::string>(sv[2]) << std::endl;
       try{
         ibex::Variable x(name.c_str());
         if (binary_operator == "<=") {
-          return ibex::NumConstraint(x, (x - f(sv[2])) <= 0);
+          ctr = new ibex::NumConstraint(x, (x - std::any_cast<double>(sv[2])) <= 0);
         }
         else {
           assert (binary_operator == ">=");
-          return ibex::NumConstraint(x, (x - f(sv[2])) >= 0);
+          ctr = new ibex::NumConstraint(x, (x - std::any_cast<double>(sv[2])) >= 0);
         }
       } catch (std::bad_any_cast) {
         std::cerr << "Failed to make bound for " << name << std::endl;
@@ -389,43 +416,54 @@ private:
         ibex::Variable x(name.c_str());
         ibex::Variable x2(name2.c_str());
         if (binary_operator == "<=") {
-          return ibex::NumConstraint(x, (x - x2) <= 0);
+          ctr = new ibex::NumConstraint(x, (x - x2) <= 0);
         }
         else {
           assert (binary_operator == ">=");
-          return ibex::NumConstraint(x, (x - x2) >= 0);
+          ctr = new ibex::NumConstraint(x, (x - x2) >= 0);
         }
       }
+      return ctr;
     }
 
-    ibex::Array<ibex::NumConstraint> make_constraint(const SV& sv) {
-      std::string logic_operator = std::any_cast<std::string>(sv[0]); 
-      ibex::Array<ibex::NumConstraint> conjuncts(sv.size());
-      num_constraint_storage_.clear();
-      const size_t base = num_constraint_storage_.size();
-      for (size_t i = 0; i < sv.size(); ++i) {
-        num_constraint_storage_.push_back(g(sv[i]));
-        conjuncts.set_ref(i, num_constraint_storage_[base + i]);
+    ibex::CtcCompo* make_constraint(const SV& sv) {
+      std::string logic_operator = std::any_cast<std::string>(sv[0]);
+      // Add each bound/constraint to the Ibex system so get_system() reflects all constraints
+      for (size_t i = 1; i < sv.size(); ++i) {
+        ibex_solver.create_ctr(*g(sv[i]));
       }
-      return conjuncts;
+      ibex::Array<ibex::Ctc> hc4s(sv.size() - 1);
+      for (size_t i = 1; i < sv.size(); ++i) {
+        ibex::CtcHC4 hc4(*(g(sv[i])));
+        hc4s.set_ref(i - 1, hc4);
+      }
+
+      return new ibex::CtcCompo(hc4s);
     }
 
-    ibex::Array<ibex::NumConstraint> make_assertion(const SV& sv) {
-      ibex::Array<ibex::NumConstraint> disjuncts(sv.size());
-      num_constraint_storage_.clear();
-      const size_t base = num_constraint_storage_.size();
+    ibex::CtcUnion* make_assertion(const SV& sv) {
       if (sv.size() == 1) {
-        num_constraint_storage_.push_back(g(sv[0]));
-        disjuncts.set_ref(0, num_constraint_storage_[base]);
+        ibex_solver.create_ctr(*g(sv[0]));
+        ibex::CtcHC4 hc4(*g(sv[0]));
+        ibex::CtcUnion* andCons = new ibex::CtcUnion(hc4);
+        return andCons;
       }
       else {
+        // FIXME: this is not correct, not OR but AND.
+        std::cout << "making assertion ... " << std::endl;
         std::string logic_operator = std::any_cast<std::string>(sv[0]); // OR
-        for (size_t i = 1; i < sv.size(); ++i) {
-          num_constraint_storage_.push_back(g(sv[i]));
-          disjuncts.set_ref(i, num_constraint_storage_[base + i]);
+        // for (size_t i = 0; i < num_constraint_storage_.size(); ++i) {
+        //   ibex_solver.create_ctr(*num_constraint_storage_[i]);
+        // }
+        // num_constraint_storage_.clear();
+        ibex::Array<ibex::Ctc> ctcArray(sv.size() - 1);
+        for (int i = 1; i < sv.size(); ++i) {
+          ibex::CtcCompo* ctc = std::any_cast<ibex::CtcCompo*>(sv[i]);
+          ctcArray.set_ref(i - 1, *ctc);
         }
+        ibex::CtcUnion* or_contractor = new ibex::CtcUnion(ctcArray);
+        return or_contractor;
       }
-      return disjuncts;
     }
 
     LayerType setLayerType(const onnx::NodeProto& node) {
