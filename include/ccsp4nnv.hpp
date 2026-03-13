@@ -10,14 +10,34 @@ namespace jet {
 class Model {
     ibex::SystemFactory factory;
     ibex::System* system;
+    ibex::CtcCompo* statements;
 public:
-    Model() : system(nullptr) {}
+    Model() : system(nullptr), statements(nullptr) {}
     ~Model() {
         delete system;
+        delete statements;
+    }
+
+    void set_statements(const ibex::CtcCompo& statements) {
+        std::cout << "statements size: " << std::endl;
+        this->statements = new ibex::CtcCompo(statements);
+    }
+
+    ibex::CtcCompo& get_statements() {
+        return *statements;
+    }
+
+    const ibex::CtcCompo& get_statements() const {
+        return *statements;
     }
 
     ibex::System& get_system() {
         if (system == nullptr) create_system();
+        return *system;
+    }
+
+    const ibex::System& get_system() const {
+        assert(system != nullptr);
         return *system;
     }
 
@@ -74,7 +94,8 @@ public:
     // Example: max(x, 0) = z   =>  add_ctr_eq(ibex::max(x, 0) - z)
     // Example: max(x, 0) <= z  =>  add_ctr(ibex::max(x, 0) - z <= 0)
     void create_relu_eq(const ibex::Variable& x, const ibex::Variable& z) {
-        factory.add_ctr_eq(ibex::max(x, 0.0) - z);  // max(x, 0) = z
+        factory.add_ctr_eq(ibex::max(z, ibex::Interval(0.0)) - x);  // max(z, 0) = x
+        // factory.add_ctr(x >= 0); // it becomes infeasible ...
     }
 
     void create_system() { 

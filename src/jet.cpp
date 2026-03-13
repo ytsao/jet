@@ -24,7 +24,7 @@ int main(int argc, char** argv) {
 		jet::Parser parser(vnnlib_path, onnx_path);
 		if (parser.execute()) {
 			jet::save_system_to_file(parser.get_system(), "(vnnlib+onnx).bch");
-			jet::fly(parser.get_system(), use_hc4, "(vnnlib+onnx)");
+			jet::fly(parser, use_hc4, "(vnnlib+onnx)");
 		}
 	} else {
 		std::ifstream f(input_path);
