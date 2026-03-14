@@ -346,7 +346,6 @@ private:
         }
         // Pass 2: add constraints (all variables are now in the factory).
         for (size_t i = 1; i < layers.size(); ++i) {
-          std::cout << "making node for layer " << i << std::endl;
             if (!make_node(layers[i])) {
                 std::cerr << "Failed to make node for layer " << i << std::endl;
                 error = true;
@@ -373,15 +372,15 @@ private:
     }
 
     ibex::CtcCompo make_statements(const SV& sv) {
+      std::cout << "--------------------------------" << std::endl;
       std::cout << "sv = " << sv.token_to_string() << std::endl;
-
+      std::cout << "--------------------------------" << std::endl;
       std::vector<ibex::CtcUnion> ctc_vector;
       for (size_t i = 0; i < sv.size(); ++i) {
         try {
           ibex::CtcUnion* ctc = std::any_cast<ibex::CtcUnion*>(sv[i]);
           ctc_vector.push_back(*ctc);
         } catch (std::bad_any_cast) {
-          std::cout << "bad any cast: i = " << i << std::endl;
           continue;
         }
       }
@@ -403,11 +402,8 @@ private:
       std::string name = std::any_cast<std::string>(sv[1]);
       ibex::NumConstraint* ctr = nullptr;
 
-      std::cout << "making bound for " << name << " with binary operator " << binary_operator << std::endl;
-
       try{
         const auto& x = ibex_solver.get_var(name);
-        std::cout << "x: " << x.symbol->name << std::endl;
         double value = std::any_cast<double>(sv[2]);
         if (binary_operator == "<=") {
           ctr = new ibex::NumConstraint(x, (x - value) <= 0);
@@ -449,7 +445,6 @@ private:
 
     ibex::CtcUnion* make_assertion(const SV& sv) {
       if (sv.size() == 1) {
-        std::cout << "making assertion for " << sv.token_to_string() << std::endl;
         auto ctc = *g(sv[0]);
         ibex_solver.create_ctr(ctc);
         ibex::CtcHC4 hc4(ctc);
@@ -457,13 +452,7 @@ private:
         return andCons;
       }
       else {
-        // FIXME: this is not correct, not OR but AND.
-        std::cout << "making assertion ... " << std::endl;
         std::string logic_operator = std::any_cast<std::string>(sv[0]); // OR
-        // for (size_t i = 0; i < num_constraint_storage_.size(); ++i) {
-        //   ibex_solver.create_ctr(*num_constraint_storage_[i]);
-        // }
-        // num_constraint_storage_.clear();
         ibex::Array<ibex::Ctc> ctcArray(sv.size() - 1);
         for (int i = 1; i < sv.size(); ++i) {
           ibex::CtcCompo* ctc = std::any_cast<ibex::CtcCompo*>(sv[i]);
