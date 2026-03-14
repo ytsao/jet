@@ -18,7 +18,7 @@ namespace jet {
 inline bool save_system_to_file(const ibex::System& system, const char* path) {
 	std::ofstream f(path);
 	if (!f.good()) return false;
-	f << system;
+	f << system.minibex();
 	return f.good(); 
 }
 

@@ -51,7 +51,7 @@ struct Layer {
   size_t size;
   size_t id;
   LayerType type;
-  std::vector<ibex::Variable> neurons;
+  std::vector<std::string> neurons;
   std::vector<size_t> source_layers;
 
   // BatchNormalization
@@ -346,6 +346,7 @@ private:
         }
         // Pass 2: add constraints (all variables are now in the factory).
         for (size_t i = 1; i < layers.size(); ++i) {
+          std::cout << "making node for layer " << i << std::endl;
             if (!make_node(layers[i])) {
                 std::cerr << "Failed to make node for layer " << i << std::endl;
                 error = true;
@@ -393,7 +394,8 @@ private:
     }
 
     ibex::Variable make_variable_decl(const SV& sv) {
-      return ibex::Variable(std::any_cast<std::string>(sv[0]).c_str());
+      std::string name = std::any_cast<std::string>(sv[0]);
+      return ibex_solver.get_var(name);
     }
 
     ibex::NumConstraint* make_bound(const SV& sv) {
@@ -401,14 +403,18 @@ private:
       std::string name = std::any_cast<std::string>(sv[1]);
       ibex::NumConstraint* ctr = nullptr;
 
+      std::cout << "making bound for " << name << " with binary operator " << binary_operator << std::endl;
+
       try{
-        ibex::Variable x(name.c_str());
+        const auto& x = ibex_solver.get_var(name);
+        std::cout << "x: " << x.symbol->name << std::endl;
+        double value = std::any_cast<double>(sv[2]);
         if (binary_operator == "<=") {
-          ctr = new ibex::NumConstraint(x, (x - std::any_cast<double>(sv[2])) <= 0);
+          ctr = new ibex::NumConstraint(x, (x - value) <= 0);
         }
         else {
           assert (binary_operator == ">=");
-          ctr = new ibex::NumConstraint(x, (x - std::any_cast<double>(sv[2])) >= 0);
+          ctr = new ibex::NumConstraint(x, (x - value) >= 0);
         }
       } catch (std::bad_any_cast) {
         std::cerr << "Failed to make bound for " << name << std::endl;
@@ -443,8 +449,10 @@ private:
 
     ibex::CtcUnion* make_assertion(const SV& sv) {
       if (sv.size() == 1) {
-        ibex_solver.create_ctr(*g(sv[0]));
-        ibex::CtcHC4 hc4(*g(sv[0]));
+        std::cout << "making assertion for " << sv.token_to_string() << std::endl;
+        auto ctc = *g(sv[0]);
+        ibex_solver.create_ctr(ctc);
+        ibex::CtcHC4 hc4(ctc);
         ibex::CtcUnion* andCons = new ibex::CtcUnion(hc4);
         return andCons;
       }
@@ -502,16 +510,16 @@ private:
     void make_neurons(Layer& layer, bool isOutputLayer) {
       if (isOutputLayer){
           for (size_t i = 0; i < layer.size; ++i) {
-              ibex::Variable var(("Y_" + std::to_string(i)).c_str());
-              ibex_solver.create_var(var);
-              layer.neurons.push_back(var);
+              std::string name = "Y_" + std::to_string(i);
+              ibex_solver.create_var(name);
+              layer.neurons.push_back(name);
           }
       }
       else {
           for (size_t i = 0; i < layer.size; ++i) {
-              ibex::Variable var(("X_" + std::to_string(layer.id) + "_" + std::to_string(i + 1)).c_str());
-              ibex_solver.create_var(var);
-              layer.neurons.push_back(var);
+              std::string name = "X_" + std::to_string(layer.id) + "_" + std::to_string(i + 1);
+              ibex_solver.create_var(name);
+              layer.neurons.push_back(name);
           }
       }
       return;
@@ -535,9 +543,9 @@ private:
 
     bool make_input_node(Layer& input_layer) {
       for (size_t i = 0; i < input_layer.size; ++i) {
-          ibex::Variable var(("X_" + std::to_string(i)).c_str());
-          ibex_solver.create_var(var);
-          input_layer.neurons.push_back(var);
+          std::string name = "X_" + std::to_string(i);
+          ibex_solver.create_var(name);
+          input_layer.neurons.push_back(name);
       }
       return true;
     }
@@ -547,14 +555,14 @@ private:
       if (layer.sub_values.size() == 0) {
           // create eq constraint
           for (size_t i = 0; i < layer.size; ++i) {
-              ibex_solver.create_eq_constraint(layer.neurons[i], layers[layer.source_layers[0]].neurons[i]);
+              ibex_solver.create_eq_constraint(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]));
           }
       }
       else {
           // create eq constraint
           for (size_t i = 0; i < layer.size; ++i) {
               int dim = i / (layer.input_height * layer.input_width);
-              ibex_solver.create_eq_constraint(layer.neurons[i], layers[layer.source_layers[0]].neurons[i] - layer.sub_values[dim]);
+              ibex_solver.create_eq_constraint(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]) - layer.sub_values[dim]);
           }
       }
       return true;
@@ -565,13 +573,13 @@ private:
       if (layer.div_values.size() == 0) {
           // create eq constraint
           for (size_t i = 0; i < layer.size; ++i) {
-              ibex_solver.create_eq_constraint(layer.neurons[i], layers[layer.source_layers[0]].neurons[i]);
+              ibex_solver.create_eq_constraint(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]));
           }
       }
       else {
           for (size_t i = 0; i < layer.size; ++i) {
               int dim = i / (layer.input_height * layer.input_width);
-              ibex_solver.create_eq_constraint(layer.neurons[i], layers[layer.source_layers[0]].neurons[i] / layer.div_values[dim]);
+              ibex_solver.create_eq_constraint(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]) / layer.div_values[dim]);
           }
       }
       return true;
@@ -581,7 +589,7 @@ private:
       assert(layer.source_layers.size() == 1);
       for (size_t i = 0; i < layer.size; ++i) {
           // create eq constraint
-          ibex_solver.create_eq_constraint(layer.neurons[i], layers[layer.source_layers[0]].neurons[i]);
+          ibex_solver.create_eq_constraint(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]));
       }
       return true;
     }
@@ -591,34 +599,34 @@ private:
       for (size_t i = 0; i < layer.size; ++i) {
           // create eq constraint
           // x = x + bias 
-          ibex_solver.create_eq_constraint(layer.neurons[i], layers[layer.source_layers[0]].neurons[i] + layer.biases[i]);
+          ibex_solver.create_eq_constraint(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]) + layer.biases[i]);
       }
       return true;
     }
 
     bool make_matmul_node(const Layer& layer) {
       assert(layer.source_layers.size() == 1);
+      const auto& src = layers[layer.source_layers[0]];
       for (size_t i = 0; i < layer.size; ++i) {
-          // create eq constraint
-          const ibex::ExprNode* rhs = &(layers[layer.source_layers[0]].neurons[0] * layer.weights[i][0]);
-          for (size_t j = 1; j < layers[layer.source_layers[0]].size; ++j) {
-            rhs = &((*rhs) + (layers[layer.source_layers[0]].neurons[j] * layer.weights[i][j]));
-          }
-          ibex_solver.create_eq_constraint(layer.neurons[i], *rhs);
+          ibex::Variable& out = ibex_solver.get_var(layer.neurons[i]);
+          const ibex::ExprNode* rhs = &(ibex_solver.get_var(src.neurons[0]) * layer.weights[i][0]);
+          for (size_t j = 1; j < src.size; ++j)
+            rhs = &((*rhs) + (ibex_solver.get_var(src.neurons[j]) * layer.weights[i][j]));
+          ibex_solver.create_eq_constraint(out, *rhs);
       }
       return true;
     }
 
     bool make_gemm_node(const Layer& layer) {
       assert(layer.source_layers.size() == 1);
+      const auto& src = layers[layer.source_layers[0]];
       for (size_t i = 0; i < layer.size; ++i) {
-          // create eq constraint 
-          const ibex::ExprNode* rhs = &(layers[layer.source_layers[0]].neurons[0] * layer.weights[i][0]);
-          for (size_t j = 0; j < layers[layer.source_layers[0]].size; ++j) {
-              rhs = &((*rhs) + (layers[layer.source_layers[0]].neurons[j] * layer.weights[i][j]));
-          }
+          ibex::Variable& out = ibex_solver.get_var(layer.neurons[i]);
+          const ibex::ExprNode* rhs = &(ibex_solver.get_var(src.neurons[0]) * layer.weights[i][0]);
+          for (size_t j = 1; j < src.size; ++j)
+            rhs = &((*rhs) + (ibex_solver.get_var(src.neurons[j]) * layer.weights[i][j]));
           rhs = &((*rhs) + layer.biases[i]);
-          ibex_solver.create_eq_constraint(layer.neurons[i], *rhs);
+          ibex_solver.create_eq_constraint(out, *rhs);
       }
       return true;
     }
@@ -640,7 +648,7 @@ private:
       assert(layer.source_layers.size() == 1);
       for (size_t i = 0; i < layer.size; ++i) {
           // create eq constraint 
-          ibex_solver.create_relu_eq(layer.neurons[i], layers[layer.source_layers[0]].neurons[i]);
+          ibex_solver.create_relu_eq(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]));
       }
       return true;
     }

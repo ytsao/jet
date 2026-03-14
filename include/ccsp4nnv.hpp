@@ -3,6 +3,8 @@
 #define MODEL_HPP
 
 #include "ibex.h"
+#include <memory>
+#include <unordered_map>
 #include <vector>
 
 namespace jet {
@@ -11,6 +13,10 @@ class Model {
     ibex::SystemFactory factory;
     ibex::System* system;
     ibex::CtcCompo* statements;
+
+    // Store Variables by pointer so get_var() returns the same symbol as add_var();
+    // otherwise copies get new ExprSymbols (e.g. symbol_x_0) and ExprCopy fails.
+    std::unordered_map<std::string, std::unique_ptr<ibex::Variable>> variable_map;
 public:
     Model() : system(nullptr), statements(nullptr) {}
     ~Model() {
@@ -41,12 +47,20 @@ public:
         return *system;
     }
 
-    void create_var(const ibex::Variable& x) {
-        factory.add_var(x);
+    void create_var(const std::string& name) {
+        if (variable_map.find(name) != variable_map.end()) {
+            return;
+        }
+        variable_map[name] = std::make_unique<ibex::Variable>(name.c_str());
+        factory.add_var(*variable_map[name]);
     }
 
-    void create_var(const std::string& name) {
-        factory.add_var(ibex::Variable(name.c_str()));
+    /** Returns reference to the same Variable added to the factory (avoids ExprCopy "no destination node"). */
+    ibex::Variable& get_var(const std::string& name) {
+        if (variable_map.find(name) == variable_map.end()) {
+            create_var(name);
+        }
+        return *variable_map[name];
     }
 
     void create_ctr(const ibex::NumConstraint& ctr) {
