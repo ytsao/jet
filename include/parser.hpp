@@ -344,14 +344,15 @@ private:
             make_neurons(layer, graph.output()[0].name() == node.output()[0].c_str());
             layers.push_back(layer);
         }
-        // Pass 2: add constraints (all variables are now in the factory).
-        for (size_t i = 1; i < layers.size(); ++i) {
-            if (!make_node(layers[i])) {
-                std::cerr << "Failed to make node for layer " << i << std::endl;
-                error = true;
-                return false;
-            }
-        }
+        // // Pass 2: add constraints (all variables are now in the factory).
+        // for (size_t i = 1; i < layers.size(); ++i) {
+        //   std::cout << "making node for layer " << i << std::endl;
+        //     if (!make_node(layers[i])) {
+        //         std::cerr << "Failed to make node for layer " << i << std::endl;
+        //         error = true;
+        //         return false;
+        //     }
+        // }
         google::protobuf::ShutdownProtobufLibrary();
         return true;
     }
@@ -392,7 +393,7 @@ private:
       return ibex_solver.get_statements();
     }
 
-    ibex::Variable make_variable_decl(const SV& sv) {
+    ibex::Variable& make_variable_decl(const SV& sv) {
       std::string name = std::any_cast<std::string>(sv[0]);
       return ibex_solver.get_var(name);
     }
@@ -412,17 +413,16 @@ private:
           assert (binary_operator == ">=");
           ctr = new ibex::NumConstraint(x, (x - value) >= 0);
         }
-      } catch (std::bad_any_cast) {
-        std::cerr << "Failed to make bound for " << name << std::endl;
+      } catch (const std::bad_any_cast&) {
         std::string name2 = std::any_cast<std::string>(sv[2]);
-        ibex::Variable x(name.c_str());
-        ibex::Variable x2(name2.c_str());
+        const auto& x = ibex_solver.get_var(name);
+        const auto& x2 = ibex_solver.get_var(name2);
         if (binary_operator == "<=") {
-          ctr = new ibex::NumConstraint(x, (x - x2) <= 0);
+          ctr = new ibex::NumConstraint(x, x2, (x - x2) <= 0);
         }
         else {
           assert (binary_operator == ">=");
-          ctr = new ibex::NumConstraint(x, (x - x2) >= 0);
+          ctr = new ibex::NumConstraint(x, x2, (x - x2) >= 0);
         }
       }
       return ctr;
