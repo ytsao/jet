@@ -13,10 +13,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_definitions(-Wno-error=template-body)
 
 find_package(IBEX REQUIRED)
+find_package(SCIP REQUIRED)
+find_package(GCG REQUIRED)
 
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+include_directories(/usr/include)
+link_directories(/usr/lib)
 add_executable(jet ./src/jet.cpp)
 target_include_directories(jet PRIVATE include)
 
@@ -68,3 +72,17 @@ target_include_directories(jet PRIVATE "${PROTOBUF_DIR}/installed/include" "${ON
 target_include_directories(jet INTERFACE include ${PROTOBUF_DIR}/installed/include ${ONNX_DIR})
 target_sources(jet PRIVATE ${DEPS_ONNX})
 target_link_libraries(jet PRIVATE PROTOBUF_LIB)
+
+# Z3 
+target_link_libraries(jet PRIVATE z3)
+
+# Gurobi 
+set(GUROBI_DIR "/opt/gurobi1203/linux64")
+include_directories(${GUROBI_DIR}/include)
+find_library(GUROBI_CPP_LIB NAMES gurobi_c++ PATHS "${GUROBI_DIR}/lib")
+find_library(GUROBI_C_LIB NAMES gurobi120 PATHS "${GUROBI_DIR}/lib") # 120 代表 12.0 版本
+
+target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+
+# SCIP + GCG
+target_link_libraries(jet PRIVATE gcg scip)
