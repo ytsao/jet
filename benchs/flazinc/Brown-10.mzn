@@ -1,6 +1,6 @@
 % Use this editor as a MiniZinc scratch book
 % Variables definition
-array[1..10] of var -10.0..10.0: x;
+array[1..10] of var -100000000.0..100000000.0: x;
 
 % Constraints
 % The first 9 equations follow a pattern: -11 + sum(x) + x[i] = 0
