@@ -1,7 +1,7 @@
 //Time of Generation:0.032
 Variables
 
-x[7] in [-10,10];
+x[7] in [-1e8,1e8];
 
 Constraints
 //Original System
