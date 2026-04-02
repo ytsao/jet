@@ -1,0 +1,2298 @@
+/home/szasz/work/alpha-beta-CROWN/complete_verifier/load_model.py:62: UserWarning: Customized loaders "custom.custom_model_data" should be inside the "custom" folder.
+  warnings.warn(  # Old config files may refer to custom loaders in the root folder.
+Configurations:
+
+general:
+  device: cpu
+  seed: 100
+  conv_mode: patches
+  deterministic: false
+  double_fp: true
+  loss_reduction_func: sum
+  sparse_alpha: true
+  sparse_interm: true
+  save_adv_example: false
+  eval_adv_example: false
+  show_adv_example: false
+  precompile_jit: false
+  complete_verifier: bab
+  enable_incomplete_verification: true
+  csv_name: null
+  results_file: out.txt
+  root_path: ''
+  deterministic_opt: false
+  graph_optimizer: 'Customized("custom_graph_optimizer", "default_optimizer")'
+  buffer_has_batchdim: false
+  save_output: false
+  output_file: out.pkl
+  return_optimized_model: false
+model:
+  name: 'Customized("custom.custom_model_data", "order_1_model")'
+  path: /home/szasz/work/svs-futtatas/Models/wk17a_order_pattern_1_f64_adversary.pth
+  onnx_path: null
+  onnx_path_prefix: ''
+  cache_onnx_conversion: false
+  debug_onnx: false
+  onnx_quirks: null
+  input_shape: null
+  onnx_loader: default_onnx_and_vnnlib_loader
+  onnx_optimization_flags: none
+  onnx_vnnlib_joint_optimization_flags: none
+  check_optmized: false
+  flatten_final_output: false
+  optimize_graph: null
+  with_jacobian: false
+data:
+  start: 0
+  end: 100
+  select_instance: null
+  num_outputs: 10
+  mean: 0.0
+  std: 1.0
+  pkl_path: null
+  dataset: MNIST
+  data_filter_path: null
+  data_idx_file: null
+specification:
+  type: lp
+  robustness_type: verified-acc
+  norm: .inf
+  epsilon: 0.1
+  epsilon_min: 0.0
+  vnnlib_path: null
+  vnnlib_path_prefix: ''
+  rhs_offset: null
+solver:
+  batch_size: 2048
+  auto_enlarge_batch_size: false
+  min_batch_size_ratio: 0.1
+  use_float64_in_last_iteration: false
+  early_stop_patience: 10
+  start_save_best: 0.5
+  bound_prop_method: alpha-crown
+  init_bound_prop_method: same
+  prune_after_crown: false
+  optimize_disjuncts_separately: false
+  crown:
+    batch_size: 1000000000
+    max_crown_size: 1000000000
+    relu_option: adaptive
+  alpha-crown:
+    alpha: true
+    lr_alpha: 0.1
+    iteration: 100
+    share_alphas: false
+    lr_decay: 0.98
+    full_conv_alpha: true
+    max_coeff_mul: .inf
+    matmul_share_alphas: false
+    disable_optimization: []
+  invprop:
+    apply_output_constraints_to: []
+    tighten_input_bounds: false
+    best_of_oc_and_no_oc: false
+    directly_optimize: []
+    oc_lr: 0.1
+    share_gammas: false
+  beta-crown:
+    lr_alpha: 0.01
+    lr_beta: 0.05
+    lr_decay: 0.98
+    optimizer: adam
+    iteration: 20
+    beta: true
+    beta_warmup: true
+    enable_opt_interm_bounds: false
+    all_node_split_LP: false
+  forward:
+    refine: false
+    dynamic: false
+    max_dim: 10000
+    reset_threshold: 1.0
+  multi_class:
+    label_batch_size: 32
+    skip_with_refined_bound: true
+  mip:
+    parallel_solvers: null
+    solver_threads: 1
+    refine_neuron_timeout: 15
+    refine_neuron_time_percentage: 0.8
+    early_stop: true
+    adv_warmup: true
+    mip_solver: gurobi
+    skip_unsafe: false
+bab:
+  initial_max_domains: 1
+  max_domains: .inf
+  decision_thresh: 0
+  timeout: 180
+  timeout_scale: 1
+  max_iterations: -1
+  override_timeout: null
+  get_upper_bound: false
+  pruning_in_iteration: true
+  pruning_in_iteration_ratio: 0.2
+  sort_targets: false
+  batched_domain_list: true
+  optimized_interm: ''
+  interm_transfer: true
+  recompute_interm: false
+  sort_domain_interval: -1
+  vanilla_crown: false
+  cut:
+    enabled: false
+    implication: false
+    bab_cut: false
+    lp_cut: false
+    method: null
+    lr: 0.01
+    lr_decay: 1.0
+    iteration: 100
+    bab_iteration: -1
+    early_stop_patience: -1
+    lr_beta: 0.02
+    number_cuts: 50
+    topk_cuts_in_filter: 1000
+    batch_size_primal: 100
+    max_num: 1000000000
+    patches_cut: false
+    cplex_cuts: false
+    cplex_cuts_wait: 0
+    cplex_cuts_revpickup: true
+    cut_reference_bounds: true
+    fix_intermediate_bounds: false
+  branching:
+    method: kfsb
+    candidates: 3
+    reduceop: max
+    enable_intermediate_bound_opt: false
+    branching_input_and_activation: false
+    branching_input_and_activation_order: [input, relu]
+    branching_input_iterations: 30
+    branching_relu_iterations: 50
+    nonlinear_split:
+      method: shortcut
+      branching_point_method: uniform
+      num_branches: 2
+      filter: false
+      filter_beta: false
+      filter_batch_size: 10000
+      filter_iterations: 25
+      use_min: false
+      loose_tanh_threshold: null
+      dynamic_bbps: false
+      dynamic_options: [uniform, three_left, three_right]
+    input_split:
+      enable: false
+      enhanced_bound_prop_method: alpha-crown
+      enhanced_branching_method: naive
+      enhanced_bound_patience: 100000000.0
+      attack_patience: 100000000.0
+      adv_check: 0
+      split_partitions: 2
+      sb_margin_weight: 1.0
+      sb_sum: false
+      bf_backup_thresh: -1
+      bf_rhs_offset: 0
+      bf_iters: 1000000000.0
+      bf_batch_size: 100000
+      bf_zero_crossing_score: false
+      touch_zero_score: 0
+      ibp_enhancement: false
+      catch_assertion: false
+      compare_with_old_bounds: false
+      update_rhs_with_attack: false
+      sb_coeff_thresh: 0.001
+      sort_index: null
+      sort_descending: true
+      show_progress: false
+  attack:
+    enabled: false
+    beam_candidates: 8
+    beam_depth: 7
+    max_dive_fix_ratio: 0.8
+    min_local_free_ratio: 0.2
+    mip_start_iteration: 5
+    mip_timeout: 30.0
+    adv_pool_threshold: null
+    refined_mip_attacker: false
+    refined_batch_size: null
+attack:
+  pgd_order: before
+  pgd_steps: 100
+  pgd_restarts: 100
+  pgd_batch_size: 100000000
+  pgd_early_stop: true
+  pgd_lr_decay: 0.99
+  pgd_alpha: auto
+  pgd_alpha_scale: false
+  pgd_loss_mode: null
+  enable_mip_attack: false
+  adv_saver: default_adv_saver
+  early_stop_condition: default_early_stop_condition
+  adv_example_finalizer: default_adv_example_finalizer
+  pgd_loss: default_pgd_loss
+  cex_path: ./test_cex.txt
+  attack_mode: PGD
+  attack_tolerance: 0.0
+  attack_func: attack_with_general_specs
+  gama_lambda: 10.0
+  gama_decay: 0.9
+  check_clean: false
+  input_split:
+    pgd_steps: 100
+    pgd_restarts: 30
+    pgd_alpha: auto
+  input_split_enhanced:
+    pgd_steps: 200
+    pgd_restarts: 500000
+    pgd_alpha: auto
+  input_split_check_adv:
+    pgd_steps: 5
+    pgd_restarts: 5
+    pgd_alpha: auto
+    max_num_domains: 10
+debug:
+  view_model: false
+  lp_test: null
+  rescale_vnnlib_ptb: null
+  test_optimized_bounds: false
+  test_optimized_bounds_after_n_iterations: 0
+  print_verbose_decisions: false
+
+Experiments at Mon May 19 14:39:00 2025 on szasz-System-Product-Name
+Sequential(
+  (0): Pad()
+  (1): Conv2d(1, 16, kernel_size=(4, 4), stride=(2, 2))
+  (2): ReLU()
+  (3): Pad()
+  (4): Conv2d(16, 35, kernel_size=(4, 4), stride=(2, 2))
+  (5): ReLU()
+  (6): Flatten(start_dim=1, end_dim=-1)
+  (7): Linear(in_features=1715, out_features=101, bias=True)
+  (8): ReLU()
+  (9): Linear(in_features=101, out_features=12, bias=True)
+  (10): ReLU()
+  (11): Linear(in_features=12, out_features=20, bias=True)
+  (12): ReLU()
+  (13): Linear(in_features=20, out_features=10, bias=True)
+)
+Parameters:
+  1.weight: shape torch.Size([16, 1, 4, 4])
+  1.bias: shape torch.Size([16])
+  4.weight: shape torch.Size([35, 16, 4, 4])
+  4.bias: shape torch.Size([35])
+  7.weight: shape torch.Size([101, 1715])
+  7.bias: shape torch.Size([101])
+  9.weight: shape torch.Size([12, 101])
+  9.bias: shape torch.Size([12])
+  11.weight: shape torch.Size([20, 12])
+  11.bias: shape torch.Size([20])
+  13.weight: shape torch.Size([10, 20])
+  13.bias: shape torch.Size([10])
+Trying generic MNIST/CIFAR data loader.
+Internal results will be saved to out.txt.
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 0, vnnlib ID: 0 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 999.36241619,  992.04307530,  992.91595500,  996.41093846,
+          998.88488864,  990.08193128,  993.46575155,  975.52058149,
+         1009.78894504,  992.25511225]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 999.36241619,  992.04307530,  992.91595500,  996.41093846,
+           998.88488864,  990.08193128,  993.46575155,  975.52058149,
+          1009.78894504,  992.25511225],
+         [ 999.36241619,  992.04307530,  992.91595500,  996.41093846,
+           998.88488864,  990.08193128,  993.46575155,  975.52058149,
+          1009.78894504,  992.25511225]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-23.84183469, -16.52249381, -17.39537351, -20.89035697, -23.36430714,
+          -14.56134978, -17.94517006, -34.26836354, -16.73453076]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0044 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 1, vnnlib ID: 1 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 981.79148820,  994.92623457,  996.59823629, 1008.54984142,
+          997.39158687,  984.87571643,  993.04080929,  999.84460423,
+          981.15760452,  996.62739402]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 981.79148820,  994.92623457,  996.59823629, 1008.54984142,
+           997.39158687,  984.87571643,  993.04080929,  999.84460423,
+           981.15760452,  996.62739402],
+         [ 981.79148820,  994.92623457,  996.59823629, 1008.54984142,
+           997.39158687,  984.87571643,  993.04080929,  999.84460423,
+           981.15760452,  996.62739402]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 14.80674809,   1.67200171, -11.95160514,  -0.79335059,  11.72251986,
+            3.55742700,  -3.24636795,  15.44063176,  -0.02915773]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0025 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 2, vnnlib ID: 2 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.28295480,  995.25171790, 1006.01568697,  998.43136700,
+          995.40483954,  998.64425694,  994.04281953,  996.18619387,
+          996.95373383,  997.51443330]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.28295480,  995.25171790, 1006.01568697,  998.43136700,
+           995.40483954,  998.64425694,  994.04281953,  996.18619387,
+           996.95373383,  997.51443330],
+         [ 993.28295480,  995.25171790, 1006.01568697,  998.43136700,
+           995.40483954,  998.64425694,  994.04281953,  996.18619387,
+           996.95373383,  997.51443330]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  1.96876310, -10.76396907,  -3.17964910,  -0.15312164,  -3.39253904,
+            1.20889837,  -0.93447597,  -1.70201593,  -2.26271540]]])
+number of violation:  7
+Result: unsafe-pgd in 0.0024 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 3, vnnlib ID: 3 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.10008154, 1006.42224079,  984.79304460,  995.58577361,
+          991.63262437,  989.07443788,  994.93515415,  997.32028197,
+          990.94502240,  992.88340120]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.10008154, 1006.42224079,  984.79304460,  995.58577361,
+           991.63262437,  989.07443788,  994.93515415,  997.32028197,
+           990.94502240,  992.88340120],
+         [ 994.10008154, 1006.42224079,  984.79304460,  995.58577361,
+           991.63262437,  989.07443788,  994.93515415,  997.32028197,
+           990.94502240,  992.88340120]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-12.32215925,   9.30703693,  -1.48569208,   2.46745716,   5.02564365,
+           -0.83507261,  -3.22020043,   3.15505913,   1.21668034]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 4, vnnlib ID: 4 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1002.07840711,  993.57718261,  988.77198876,  993.81480471,
+          990.22142600, 1010.50648243,  990.29022520,  994.84726493,
+          994.56432688,  993.65939143]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1002.07840711,  993.57718261,  988.77198876,  993.81480471,
+           990.22142600, 1010.50648243,  990.29022520,  994.84726493,
+           994.56432688,  993.65939143],
+         [1002.07840711,  993.57718261,  988.77198876,  993.81480471,
+           990.22142600, 1010.50648243,  990.29022520,  994.84726493,
+           994.56432688,  993.65939143]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-11.85698111,  -3.35575662,   1.44943724,  -3.59337872, -20.28505643,
+           -0.06879920,  -4.62583894,  -4.34290088,  -3.43796543]]])
+number of violation:  8
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 5, vnnlib ID: 5 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.41643299,  994.63491414, 1007.66067705,  998.44086457,
+          996.81811442, 1000.38712154,  992.45009937,  992.38381627,
+          999.31096758,  998.05489620]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.41643299,  994.63491414, 1007.66067705,  998.44086457,
+           996.81811442, 1000.38712154,  992.45009937,  992.38381627,
+           999.31096758,  998.05489620],
+         [ 995.41643299,  994.63491414, 1007.66067705,  998.44086457,
+           996.81811442, 1000.38712154,  992.45009937,  992.38381627,
+           999.31096758,  998.05489620]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -0.78151885, -13.02576292,  -3.80595043,  -2.18320028,  -5.75220741,
+            2.18481476,   2.25109787,  -4.67605344,  -3.41998206]]])
+number of violation:  7
+Result: unsafe-pgd in 0.0023 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 6, vnnlib ID: 6 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 997.99108701,  984.46138780,  991.34277441,  990.64195416,
+          990.31147451, 1005.45027543,  994.11304477,  989.07970689,
+          994.27782191,  997.90596540]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 997.99108701,  984.46138780,  991.34277441,  990.64195416,
+           990.31147451, 1005.45027543,  994.11304477,  989.07970689,
+           994.27782191,  997.90596540],
+         [ 997.99108701,  984.46138780,  991.34277441,  990.64195416,
+           990.31147451, 1005.45027543,  994.11304477,  989.07970689,
+           994.27782191,  997.90596540]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -7.67961250,   5.85008671,  -1.03129990,  -0.33047965, -15.13880092,
+           -3.80157026,   1.23176762,  -3.96634740,  -7.59449089]]])
+number of violation:  7
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 7, vnnlib ID: 7 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1002.12304560,  987.47330316,  991.31623339,  993.09297711,
+          994.41731006, 1000.09003276,  995.42057227,  989.83819279,
+          990.29334709,  995.31805395]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1002.12304560,  987.47330316,  991.31623339,  993.09297711,
+           994.41731006, 1000.09003276,  995.42057227,  989.83819279,
+           990.29334709,  995.31805395],
+         [1002.12304560,  987.47330316,  991.31623339,  993.09297711,
+           994.41731006, 1000.09003276,  995.42057227,  989.83819279,
+           990.29334709,  995.31805395]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-6.80499165,  7.84475079,  4.00182056,  2.22507684,  0.90074389,
+          -4.77197880, -0.10251832,  5.47986116,  5.02470686]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 8, vnnlib ID: 8 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.24988667,  990.12579931,  971.00400475,  986.67477429,
+          989.57592044,  988.54731702, 1004.23386910, 1002.19241640,
+          981.12179207,  997.55552381]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.24988667,  990.12579931,  971.00400475,  986.67477429,
+           989.57592044,  988.54731702, 1004.23386910, 1002.19241640,
+           981.12179207,  997.55552381],
+         [ 993.24988667,  990.12579931,  971.00400475,  986.67477429,
+           989.57592044,  988.54731702, 1004.23386910, 1002.19241640,
+           981.12179207,  997.55552381]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -4.70256965,  -1.57848230,  17.54331227,   1.87254273,  -1.02860342,
+          -15.68655208, -13.64509938,   7.42552494,  -9.00820679]]])
+number of violation:  6
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 9, vnnlib ID: 9 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1008.46058134,  988.08707735,  981.98028155,  988.34763046,
+          995.35979469, 1001.45914072,  992.42727508,  977.28599509,
+         1000.67802601,  996.37972368]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1008.46058134,  988.08707735,  981.98028155,  988.34763046,
+           995.35979469, 1001.45914072,  992.42727508,  977.28599509,
+          1000.67802601,  996.37972368],
+         [1008.46058134,  988.08707735,  981.98028155,  988.34763046,
+           995.35979469, 1001.45914072,  992.42727508,  977.28599509,
+          1000.67802601,  996.37972368]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-12.08085765,   8.29264634,  14.39944214,   8.03209322,   1.01992899,
+           -5.07941704,   3.95244860,  19.09372859,  -4.29830233]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 10, vnnlib ID: 10 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 997.11899509, 1010.18830557,  980.68346278,  997.79629354,
+          992.03899902,  984.27189254,  993.02345202,  997.46353148,
+          989.19588961,  995.39243380]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 997.11899509, 1010.18830557,  980.68346278,  997.79629354,
+           992.03899902,  984.27189254,  993.02345202,  997.46353148,
+           989.19588961,  995.39243380],
+         [ 997.11899509, 1010.18830557,  980.68346278,  997.79629354,
+           992.03899902,  984.27189254,  993.02345202,  997.46353148,
+           989.19588961,  995.39243380]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-13.06931048,  16.43553230,  -0.67729845,   5.07999606,  12.84710255,
+            4.09554306,  -0.34453640,   7.92310548,   1.72656129]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 11, vnnlib ID: 11 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 987.84933209,  999.95443716,  980.71547853,  996.00857873,
+          991.03508260,  992.39539633,  998.29658578, 1012.75918031,
+          982.08928813,  999.11399295]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 987.84933209,  999.95443716,  980.71547853,  996.00857873,
+           991.03508260,  992.39539633,  998.29658578, 1012.75918031,
+           982.08928813,  999.11399295],
+         [ 987.84933209,  999.95443716,  980.71547853,  996.00857873,
+           991.03508260,  992.39539633,  998.29658578, 1012.75918031,
+           982.08928813,  999.11399295]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 10.44725369,  -1.65785138,  17.58110725,   2.28800705,   7.26150318,
+            5.90118945, -14.46259453,  16.20729765,  -0.81740717]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 12, vnnlib ID: 12 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1007.02497328,  988.86945638,  983.37294401,  989.15029403,
+          997.52120736,  999.67136347,  995.05230493,  983.79877662,
+          997.07397449,  997.30339018]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1007.02497328,  988.86945638,  983.37294401,  989.15029403,
+           997.52120736,  999.67136347,  995.05230493,  983.79877662,
+           997.07397449,  997.30339018],
+         [1007.02497328,  988.86945638,  983.37294401,  989.15029403,
+           997.52120736,  999.67136347,  995.05230493,  983.79877662,
+           997.07397449,  997.30339018]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-9.72158310,  8.43393380, 13.93044617,  8.15309615, -0.21781718,
+          -2.36797330,  2.25108525, 13.50461356,  0.22941568]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 13, vnnlib ID: 13 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 996.48720093, 1007.47832703,  983.07524246,  993.64051547,
+          990.14799684,  988.99222534,  993.89397275,  995.78466348,
+          993.57794048,  996.54836905]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 996.48720093, 1007.47832703,  983.07524246,  993.64051547,
+           990.14799684,  988.99222534,  993.89397275,  995.78466348,
+           993.57794048,  996.54836905],
+         [ 996.48720093, 1007.47832703,  983.07524246,  993.64051547,
+           990.14799684,  988.99222534,  993.89397275,  995.78466348,
+           993.57794048,  996.54836905]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-10.99112610,  13.41195847,   2.84668546,   6.33920409,   7.49497559,
+            2.59322818,   0.70253745,   2.90926045,  -0.06116812]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 14, vnnlib ID: 14 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.024999999999999998, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.78296947,  993.24613934, 1008.23465742,  996.82744674,
+          998.79962538,  997.76856771,  995.45420053,  994.20987470,
+          994.93624920,  999.90566895]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.78296947,  993.24613934, 1008.23465742,  996.82744674,
+           998.79962538,  997.76856771,  995.45420053,  994.20987470,
+           994.93624920,  999.90566895],
+         [ 995.78296947,  993.24613934, 1008.23465742,  996.82744674,
+           998.79962538,  997.76856771,  995.45420053,  994.20987470,
+           994.93624920,  999.90566895]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -2.53683013, -14.98851808,  -3.58130740,  -5.55348603,  -4.52242836,
+           -2.20806119,  -0.96373535,  -1.69010986,  -6.65952961]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 15, vnnlib ID: 15 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 990.69327794,  986.93423786,  983.43507213,  990.70616019,
+          999.06524682,  983.91270411, 1004.20495912,  989.97527603,
+          988.60734204,  994.90406785]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 990.69327794,  986.93423786,  983.43507213,  990.70616019,
+           999.06524682,  983.91270411, 1004.20495912,  989.97527603,
+           988.60734204,  994.90406785],
+         [ 990.69327794,  986.93423786,  983.43507213,  990.70616019,
+           999.06524682,  983.91270411, 1004.20495912,  989.97527603,
+           988.60734204,  994.90406785]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -6.78057383,  -3.02153375,   0.47763198,  -6.79345608, -15.15254271,
+          -20.29225501,  -6.06257191,  -4.69463793, -10.99136374]]])
+number of violation:  8
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 16, vnnlib ID: 16 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1007.76513543,  992.38052192,  979.47991883,  991.46577692,
+          993.62188760,  999.66779039,  992.28776265,  986.44534609,
+          997.59129886,  996.92984939]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1007.76513543,  992.38052192,  979.47991883,  991.46577692,
+           993.62188760,  999.66779039,  992.28776265,  986.44534609,
+           997.59129886,  996.92984939],
+         [1007.76513543,  992.38052192,  979.47991883,  991.46577692,
+           993.62188760,  999.66779039,  992.28776265,  986.44534609,
+           997.59129886,  996.92984939]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-10.83528604,   4.54932747,  17.44993056,   5.46407246,   3.30796178,
+           -2.73794101,   4.64208673,  10.48450330,  -0.66144947]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 17, vnnlib ID: 17 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 998.48755952,  992.71893280,  989.66017740,  997.93942184,
+         1000.64873306,  988.19424752,  993.19167238,  974.97792381,
+         1009.88117769,  990.93470921]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 998.48755952,  992.71893280,  989.66017740,  997.93942184,
+          1000.64873306,  988.19424752,  993.19167238,  974.97792381,
+          1009.88117769,  990.93470921],
+         [ 998.48755952,  992.71893280,  989.66017740,  997.93942184,
+          1000.64873306,  988.19424752,  993.19167238,  974.97792381,
+          1009.88117769,  990.93470921]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-23.50963571, -17.74100898, -14.68225359, -22.96149803, -25.67080924,
+          -13.21632371, -18.21374856, -34.90325388, -15.95678539]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 18, vnnlib ID: 18 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 992.59238302,  989.00420111,  979.47451076,  994.41313715,
+         1001.70240792,  988.49614027,  998.72863335,  991.84435165,
+          984.84061623,  998.07387412]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 992.59238302,  989.00420111,  979.47451076,  994.41313715,
+          1001.70240792,  988.49614027,  998.72863335,  991.84435165,
+           984.84061623,  998.07387412],
+         [ 992.59238302,  989.00420111,  979.47451076,  994.41313715,
+          1001.70240792,  988.49614027,  998.72863335,  991.84435165,
+           984.84061623,  998.07387412]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 1.82075414,  5.40893604, 14.93862639, -7.28927076,  5.91699688,
+          -4.31549620,  2.56878550,  9.57252092, -3.66073697]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 19, vnnlib ID: 19 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.46011737,  989.95359626,  989.19688316,  990.72950399,
+          992.06333082, 1007.14294061,  994.26743283,  992.91119892,
+          994.60060309,  994.81829464]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.46011737,  989.95359626,  989.19688316,  990.72950399,
+           992.06333082, 1007.14294061,  994.26743283,  992.91119892,
+           994.60060309,  994.81829464],
+         [1000.46011737,  989.95359626,  989.19688316,  990.72950399,
+           992.06333082, 1007.14294061,  994.26743283,  992.91119892,
+           994.60060309,  994.81829464]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -8.39678655,   2.10973456,   2.86644766,   1.33382684, -15.07960979,
+           -2.20410201,  -0.84786809,  -2.53727226,  -2.75496381]]])
+number of violation:  6
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 20, vnnlib ID: 20 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1004.52240491,  989.61193623,  991.04146780,  988.69183802,
+          996.91393692, 1000.10777157,  995.10614445,  980.94734406,
+          999.34456131,  996.08639064]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1004.52240491,  989.61193623,  991.04146780,  988.69183802,
+           996.91393692, 1000.10777157,  995.10614445,  980.94734406,
+           999.34456131,  996.08639064],
+         [1004.52240491,  989.61193623,  991.04146780,  988.69183802,
+           996.91393692, 1000.10777157,  995.10614445,  980.94734406,
+           999.34456131,  996.08639064]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-8.43601428,  6.47445441,  5.04492283,  7.39455262, -0.82754628,
+          -4.02138093,  0.98024619, 15.13904658, -3.25817067]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 21, vnnlib ID: 21 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 990.42110789,  993.89671421,  984.22360875,  991.92254169,
+          992.88576379,  997.36407042, 1001.42281260, 1011.30269021,
+          981.99715462,  998.13418265]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 990.42110789,  993.89671421,  984.22360875,  991.92254169,
+           992.88576379,  997.36407042, 1001.42281260, 1011.30269021,
+           981.99715462,  998.13418265],
+         [ 990.42110789,  993.89671421,  984.22360875,  991.92254169,
+           992.88576379,  997.36407042, 1001.42281260, 1011.30269021,
+           981.99715462,  998.13418265]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[11.00170471,  7.52609839, 17.19920385,  9.50027091,  8.53704882,
+           4.05874218, -9.87987761, 19.42565798,  3.28862995]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 22, vnnlib ID: 22 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.22039470,  998.87782163,  985.20381407,  993.20513631,
+          989.76251695,  999.71542743,  998.72900860, 1011.71577452,
+          989.41739110,  995.96701554]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.22039470,  998.87782163,  985.20381407,  993.20513631,
+           989.76251695,  999.71542743,  998.72900860, 1011.71577452,
+           989.41739110,  995.96701554],
+         [ 993.22039470,  998.87782163,  985.20381407,  993.20513631,
+           989.76251695,  999.71542743,  998.72900860, 1011.71577452,
+           989.41739110,  995.96701554]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  5.50861390,  -0.14881303,  13.52519453,   5.52387229,   8.96649165,
+           -0.98641882, -12.98676592,   9.31161750,   2.76199307]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0024 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 23, vnnlib ID: 23 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.11678676,  988.37753349,  979.45563541,  986.35028659,
+          995.59457869,  988.32032191, 1005.50514054,  995.57500812,
+          981.58452491,  995.10262681]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.11678676,  988.37753349,  979.45563541,  986.35028659,
+           995.59457869,  988.32032191, 1005.50514054,  995.57500812,
+           981.58452491,  995.10262681],
+         [ 993.11678676,  988.37753349,  979.45563541,  986.35028659,
+           995.59457869,  988.32032191, 1005.50514054,  995.57500812,
+           981.58452491,  995.10262681]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -4.79646485,  -0.05721157,   8.86468650,   1.97003532,  -7.27425678,
+          -17.18481863,  -7.25468620,   6.73579701,  -6.78230490]]])
+number of violation:  6
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 24, vnnlib ID: 24 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 999.69470503,  991.82620837,  991.50340556,  992.74037806,
+          991.54085931, 1006.59983690,  993.54684285,  992.81076328,
+          996.54711790,  992.24128432]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 999.69470503,  991.82620837,  991.50340556,  992.74037806,
+           991.54085931, 1006.59983690,  993.54684285,  992.81076328,
+           996.54711790,  992.24128432],
+         [ 999.69470503,  991.82620837,  991.50340556,  992.74037806,
+           991.54085931, 1006.59983690,  993.54684285,  992.81076328,
+           996.54711790,  992.24128432]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -8.15384572,  -0.28534906,   0.03745375,  -1.19951874, -15.05897759,
+           -2.00598354,  -1.26990397,  -5.00625859,  -0.70042501]]])
+number of violation:  8
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 25, vnnlib ID: 25 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.15414042, 1008.68432732,  971.50951038,  997.85407421,
+          984.67338595,  987.97735465,  991.09442998, 1001.92892011,
+          988.31020693,  995.17168712]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.15414042, 1008.68432732,  971.50951038,  997.85407421,
+           984.67338595,  987.97735465,  991.09442998, 1001.92892011,
+           988.31020693,  995.17168712],
+         [ 995.15414042, 1008.68432732,  971.50951038,  997.85407421,
+           984.67338595,  987.97735465,  991.09442998, 1001.92892011,
+           988.31020693,  995.17168712]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-1.35301869e+01,  2.36446300e+01, -2.69993378e+00,  1.04807545e+01,
+           7.17678577e+00,  4.05971044e+00, -6.77477969e+00,  6.84393349e+00,
+          -1.75466998e-02]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 26, vnnlib ID: 26 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1001.38610389,  991.02021228,  990.99139041,  996.64680525,
+          998.48400515,  993.61204607,  993.43564559,  979.18887666,
+         1007.55348633,  991.31308040]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1001.38610389,  991.02021228,  990.99139041,  996.64680525,
+           998.48400515,  993.61204607,  993.43564559,  979.18887666,
+          1007.55348633,  991.31308040],
+         [1001.38610389,  991.02021228,  990.99139041,  996.64680525,
+           998.48400515,  993.61204607,  993.43564559,  979.18887666,
+          1007.55348633,  991.31308040]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-22.19722723, -11.83133562, -11.80251375, -17.45792859, -19.29512848,
+          -14.42316941, -14.24676893, -28.36460967, -12.12420374]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 27, vnnlib ID: 27 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1002.89525498,  988.26216659,  989.38238000,  993.36279155,
+          992.32981934, 1011.25588099,  990.23859548,  989.68957485,
+          994.25621476,  994.12623620]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1002.89525498,  988.26216659,  989.38238000,  993.36279155,
+           992.32981934, 1011.25588099,  990.23859548,  989.68957485,
+           994.25621476,  994.12623620],
+         [1002.89525498,  988.26216659,  989.38238000,  993.36279155,
+           992.32981934, 1011.25588099,  990.23859548,  989.68957485,
+           994.25621476,  994.12623620]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-10.56543564,   4.06765275,   2.94743934,  -1.03297221, -18.92606165,
+            2.09122386,   2.64024449,  -1.92639542,  -1.79641686]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 28, vnnlib ID: 28 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.54455299, 1007.48830560,  985.63148735,  994.66118457,
+          992.72213323,  986.13584379,  994.16022710,  993.32358824,
+          992.46504627,  996.61583412]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.54455299, 1007.48830560,  985.63148735,  994.66118457,
+           992.72213323,  986.13584379,  994.16022710,  993.32358824,
+           992.46504627,  996.61583412],
+         [ 994.54455299, 1007.48830560,  985.63148735,  994.66118457,
+           992.72213323,  986.13584379,  994.16022710,  993.32358824,
+           992.46504627,  996.61583412]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-12.94375261,   8.91306563,  -0.11663159,   1.82241976,   8.40870920,
+            0.38432589,   1.22096475,   2.07950672,  -2.07128113]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 29, vnnlib ID: 29 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.48600422,  990.66345402, 1004.95700416,  996.07741981,
+          997.20578007,  995.93484225,  997.19322885,  994.55290690,
+          992.28266102,  998.65959964]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.48600422,  990.66345402, 1004.95700416,  996.07741981,
+           997.20578007,  995.93484225,  997.19322885,  994.55290690,
+           992.28266102,  998.65959964],
+         [ 994.48600422,  990.66345402, 1004.95700416,  996.07741981,
+           997.20578007,  995.93484225,  997.19322885,  994.55290690,
+           992.28266102,  998.65959964]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -3.82255021, -14.29355014,  -5.41396579,  -6.54232605,  -5.27138823,
+           -6.52977483,  -3.88945288,  -1.61920700,  -7.99614562]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 30, vnnlib ID: 30 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 999.79381408,  988.29215212,  989.15856365,  995.38399446,
+         1008.04155277,  991.07403931,  996.35833117,  980.85013832,
+          997.51359671,  996.92821641]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 999.79381408,  988.29215212,  989.15856365,  995.38399446,
+          1008.04155277,  991.07403931,  996.35833117,  980.85013832,
+           997.51359671,  996.92821641],
+         [ 999.79381408,  988.29215212,  989.15856365,  995.38399446,
+          1008.04155277,  991.07403931,  996.35833117,  980.85013832,
+           997.51359671,  996.92821641]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -4.40981962,   7.09184234,   6.22543081, -12.65755832,   4.30995514,
+           -0.97433671,  14.53385614,  -2.12960225,  -1.54422195]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 31, vnnlib ID: 31 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 997.69041547,  988.75762938, 1004.60574268,  994.97859940,
+          996.46831828,  999.56201174,  996.27563315,  990.78103836,
+          996.17691639,  996.36310229]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 997.69041547,  988.75762938, 1004.60574268,  994.97859940,
+           996.46831828,  999.56201174,  996.27563315,  990.78103836,
+           996.17691639,  996.36310229],
+         [ 997.69041547,  988.75762938, 1004.60574268,  994.97859940,
+           996.46831828,  999.56201174,  996.27563315,  990.78103836,
+           996.17691639,  996.36310229]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -8.93278609, -15.84811330,  -6.22097002,  -7.71068890, -10.80438236,
+           -7.51800376,  -2.02340897,  -7.41928700,  -7.60547291]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 32, vnnlib ID: 32 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 996.69899113,  985.87684011,  986.56330462,  995.94285175,
+         1008.72210472,  990.72140176,  999.23383862,  987.32993043,
+          991.59019757,  995.91648310]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 996.69899113,  985.87684011,  986.56330462,  995.94285175,
+          1008.72210472,  990.72140176,  999.23383862,  987.32993043,
+           991.59019757,  995.91648310],
+         [ 996.69899113,  985.87684011,  986.56330462,  995.94285175,
+          1008.72210472,  990.72140176,  999.23383862,  987.32993043,
+           991.59019757,  995.91648310]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -0.75613938,  10.06601164,   9.37954713, -12.77925297,   5.22144998,
+           -3.29098687,   8.61292132,   4.35265418,   0.02636865]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 33, vnnlib ID: 33 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.65547828, 1000.79081698,  986.27054138,  995.31739765,
+          985.36170832, 1004.82282188,  990.45437718,  998.64732753,
+          989.32094875,  990.05805829]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.65547828, 1000.79081698,  986.27054138,  995.31739765,
+           985.36170832, 1004.82282188,  990.45437718,  998.64732753,
+           989.32094875,  990.05805829],
+         [ 993.65547828, 1000.79081698,  986.27054138,  995.31739765,
+           985.36170832, 1004.82282188,  990.45437718,  998.64732753,
+           989.32094875,  990.05805829]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -8.29376996, -15.42910866,  -0.90883306,  -9.95568933, -19.46111356,
+           -5.09266885, -13.28561920,  -3.95924043,  -4.69634997]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 34, vnnlib ID: 34 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.63147872,  989.32872569,  994.02951630, 1000.52694453,
+         1000.01575393,  991.12804556,  990.01389541,  975.99944825,
+         1010.96950769,  997.38631926]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.63147872,  989.32872569,  994.02951630, 1000.52694453,
+          1000.01575393,  991.12804556,  990.01389541,  975.99944825,
+          1010.96950769,  997.38631926],
+         [1000.63147872,  989.32872569,  994.02951630, 1000.52694453,
+          1000.01575393,  991.12804556,  990.01389541,  975.99944825,
+          1010.96950769,  997.38631926]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-24.63203048, -13.32927744, -18.03006805, -24.52749629, -24.01630569,
+          -15.12859731, -14.01444716, -34.97005944, -21.38687102]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 35, vnnlib ID: 35 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.15567411,  991.41765674,  996.39540992, 1008.41575679,
+          997.80771079,  985.51359715,  989.26361784,  986.13939826,
+          993.17301497,  996.55949600]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.15567411,  991.41765674,  996.39540992, 1008.41575679,
+           997.80771079,  985.51359715,  989.26361784,  986.13939826,
+           993.17301497,  996.55949600],
+         [ 994.15567411,  991.41765674,  996.39540992, 1008.41575679,
+           997.80771079,  985.51359715,  989.26361784,  986.13939826,
+           993.17301497,  996.55949600]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  2.23973582,   4.97775318, -12.02034687,  -1.41230087,  10.88181277,
+            7.13179208,  10.25601166,   3.22239495,  -0.16408607]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 36, vnnlib ID: 36 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.12574637,  993.46051442,  992.73213745, 1000.43181003,
+         1000.26586717,  990.04317391,  991.17384524,  979.82733063,
+         1007.93651836,  995.23779757]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.12574637,  993.46051442,  992.73213745, 1000.43181003,
+          1000.26586717,  990.04317391,  991.17384524,  979.82733063,
+          1007.93651836,  995.23779757],
+         [1000.12574637,  993.46051442,  992.73213745, 1000.43181003,
+          1000.26586717,  990.04317391,  991.17384524,  979.82733063,
+          1007.93651836,  995.23779757]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-20.29841574, -13.63318379, -12.90480682, -20.60447940, -20.43853653,
+          -10.21584328, -11.34651461, -28.10918773, -15.41046694]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 37, vnnlib ID: 37 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 996.48793505,  991.97672449, 1007.46015427,  994.46975261,
+          996.47328884,  999.44784701,  996.37411397,  994.10970764,
+          996.18298471,  999.45562157]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 996.48793505,  991.97672449, 1007.46015427,  994.46975261,
+           996.47328884,  999.44784701,  996.37411397,  994.10970764,
+           996.18298471,  999.45562157],
+         [ 996.48793505,  991.97672449, 1007.46015427,  994.46975261,
+           996.47328884,  999.44784701,  996.37411397,  994.10970764,
+           996.18298471,  999.45562157]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -4.51121057, -15.48342978,  -2.49302813,  -4.49656435,  -7.47112252,
+           -4.39738949,  -2.13298315,  -4.20626022,  -7.47889708]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 38, vnnlib ID: 38 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 987.64526941,  997.04263772,  998.47764784, 1005.66122770,
+         1000.03542760,  988.19440717,  992.27411014,  994.95711047,
+          991.98024715,  997.26000743]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 987.64526941,  997.04263772,  998.47764784, 1005.66122770,
+          1000.03542760,  988.19440717,  992.27411014,  994.95711047,
+           991.98024715,  997.26000743],
+         [ 987.64526941,  997.04263772,  998.47764784, 1005.66122770,
+          1000.03542760,  988.19440717,  992.27411014,  994.95711047,
+           991.98024715,  997.26000743]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[10.83237842,  1.43501011, -7.18357987, -1.55777976, 10.28324066,
+           6.20353769,  3.52053737,  6.49740069,  1.21764040]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 39, vnnlib ID: 39 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.07959427,  994.39635482, 1006.39069934,  996.81429219,
+          996.89852733,  997.98416696,  995.18269805,  996.72617922,
+          994.24889226, 1000.49515792]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.07959427,  994.39635482, 1006.39069934,  996.81429219,
+           996.89852733,  997.98416696,  995.18269805,  996.72617922,
+           994.24889226, 1000.49515792],
+         [ 995.07959427,  994.39635482, 1006.39069934,  996.81429219,
+           996.89852733,  997.98416696,  995.18269805,  996.72617922,
+           994.24889226, 1000.49515792]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -0.68323945, -11.99434452,  -2.41793738,  -2.50217251,  -3.58781214,
+           -0.78634323,  -2.32982440,   0.14746256,  -6.09880310]]])
+number of violation:  8
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 40, vnnlib ID: 40 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.80959759,  993.34384144, 1005.46713065,  998.97062601,
+          996.20012831,  994.54891988,  995.78254501,  993.94125002,
+          997.69073461,  995.66884512]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.80959759,  993.34384144, 1005.46713065,  998.97062601,
+           996.20012831,  994.54891988,  995.78254501,  993.94125002,
+           997.69073461,  995.66884512],
+         [ 993.80959759,  993.34384144, 1005.46713065,  998.97062601,
+           996.20012831,  994.54891988,  995.78254501,  993.94125002,
+           997.69073461,  995.66884512]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -0.46575614, -12.12328921,  -5.62678457,  -2.85628686,  -1.20507844,
+           -2.43870357,  -0.59740858,  -4.34689316,  -2.32500368]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 41, vnnlib ID: 41 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 999.27829939,  991.28048468,  994.98360354,  999.81487012,
+         1000.53341760,  992.81827273,  992.68681506,  981.01705896,
+         1007.27384788,  992.56817503]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 999.27829939,  991.28048468,  994.98360354,  999.81487012,
+          1000.53341760,  992.81827273,  992.68681506,  981.01705896,
+          1007.27384788,  992.56817503],
+         [ 999.27829939,  991.28048468,  994.98360354,  999.81487012,
+          1000.53341760,  992.81827273,  992.68681506,  981.01705896,
+          1007.27384788,  992.56817503]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-18.26124043, -10.26342572, -13.96654458, -18.79781116, -19.51635864,
+          -11.80121377, -11.66975610, -26.25678892, -11.55111607]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 42, vnnlib ID: 42 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.99734112,  989.28872413,  992.74744419,  988.69601630,
+          993.49837394, 1010.30588827,  993.80126391,  990.04228810,
+          997.75480729,  996.52940678]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.99734112,  989.28872413,  992.74744419,  988.69601630,
+           993.49837394, 1010.30588827,  993.80126391,  990.04228810,
+           997.75480729,  996.52940678],
+         [1000.99734112,  989.28872413,  992.74744419,  988.69601630,
+           993.49837394, 1010.30588827,  993.80126391,  990.04228810,
+           997.75480729,  996.52940678]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -7.49896718,   4.20964982,   0.75092975,   4.80235764, -16.80751433,
+           -0.30288997,   3.45608585,  -4.25643334,  -3.03103284]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 43, vnnlib ID: 43 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 987.01323209,  991.52654403,  997.46167251, 1002.95266242,
+          996.74718964,  994.25435741,  993.34274308,  994.60295425,
+          993.78640423,  994.49362177]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 987.01323209,  991.52654403,  997.46167251, 1002.95266242,
+           996.74718964,  994.25435741,  993.34274308,  994.60295425,
+           993.78640423,  994.49362177],
+         [ 987.01323209,  991.52654403,  997.46167251, 1002.95266242,
+           996.74718964,  994.25435741,  993.34274308,  994.60295425,
+           993.78640423,  994.49362177]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[10.44844042,  5.93512848, -5.49098991,  0.71448287,  3.20731510,
+           4.11892943,  2.85871826,  3.67526828,  2.96805074]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 44, vnnlib ID: 44 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.58502172,  990.09896505,  995.72216811,  995.80714971,
+         1002.23908971,  992.70152130,  998.69813574,  992.21700621,
+          991.56755140,  996.25823749]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.58502172,  990.09896505,  995.72216811,  995.80714971,
+          1002.23908971,  992.70152130,  998.69813574,  992.21700621,
+           991.56755140,  996.25823749],
+         [ 995.58502172,  990.09896505,  995.72216811,  995.80714971,
+          1002.23908971,  992.70152130,  998.69813574,  992.21700621,
+           991.56755140,  996.25823749]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 0.22212798,  5.70818465,  0.08498160, -6.43194000,  3.10562841,
+          -2.89098603,  3.59014350,  4.23959831, -0.45108778]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 45, vnnlib ID: 45 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.18822462,  992.02960985,  982.59787892,  989.26179722,
+          996.40507725,  989.32424948, 1001.89473916,  995.39710539,
+          988.90614173,  998.06126709]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.18822462,  992.02960985,  982.59787892,  989.26179722,
+           996.40507725,  989.32424948, 1001.89473916,  995.39710539,
+           988.90614173,  998.06126709],
+         [ 995.18822462,  992.02960985,  982.59787892,  989.26179722,
+           996.40507725,  989.32424948, 1001.89473916,  995.39710539,
+           988.90614173,  998.06126709]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -5.86397514,  -2.70536037,   6.72637056,   0.06245226,  -7.08082777,
+          -12.57048968,  -6.07285591,   0.41810775,  -8.73701761]]])
+number of violation:  6
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 46, vnnlib ID: 46 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.90748437,  988.18725944, 1004.64222403,  996.65647651,
+          998.54100150,  997.35808929,  996.17213248,  990.73174920,
+          992.41429973,  997.16354039]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.90748437,  988.18725944, 1004.64222403,  996.65647651,
+           998.54100150,  997.35808929,  996.17213248,  990.73174920,
+           992.41429973,  997.16354039],
+         [ 994.90748437,  988.18725944, 1004.64222403,  996.65647651,
+           998.54100150,  997.35808929,  996.17213248,  990.73174920,
+           992.41429973,  997.16354039]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -6.72022493, -16.45496459,  -8.46921706, -10.35374206,  -9.17082985,
+           -7.98487303,  -2.54448976,  -4.22704028,  -8.97628095]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 47, vnnlib ID: 47 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 986.05452709,  992.04369159,  996.58781277, 1010.92787235,
+          998.12001133,  990.19876746,  988.57132684,  995.40899981,
+          987.76463865,  997.43582645]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 986.05452709,  992.04369159,  996.58781277, 1010.92787235,
+           998.12001133,  990.19876746,  988.57132684,  995.40899981,
+           987.76463865,  997.43582645],
+         [ 986.05452709,  992.04369159,  996.58781277, 1010.92787235,
+           998.12001133,  990.19876746,  988.57132684,  995.40899981,
+           987.76463865,  997.43582645]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 10.53328568,   4.54412118, -14.34005957,  -1.53219856,   6.38904531,
+            8.01648593,   1.17881296,   8.82317412,  -0.84801368]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 48, vnnlib ID: 48 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1003.17971440,  987.54427735,  985.47242721,  987.50010876,
+          990.80504585, 1010.13120645,  993.00561555,  988.30356899,
+          994.88192881,  996.47831231]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1003.17971440,  987.54427735,  985.47242721,  987.50010876,
+           990.80504585, 1010.13120645,  993.00561555,  988.30356899,
+           994.88192881,  996.47831231],
+         [1003.17971440,  987.54427735,  985.47242721,  987.50010876,
+           990.80504585, 1010.13120645,  993.00561555,  988.30356899,
+           994.88192881,  996.47831231]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-12.37466855,   3.26076850,   5.33261864,   3.30493709, -19.32616060,
+           -2.20056969,   2.50147687,  -4.07688296,  -5.67326646]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 49, vnnlib ID: 49 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1002.22184591,  990.43754636,  984.50370559,  990.05642009,
+          987.33974472, 1011.27546992,  992.08903420,  994.99750004,
+          996.40780743,  995.36497491]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1002.22184591,  990.43754636,  984.50370559,  990.05642009,
+           987.33974472, 1011.27546992,  992.08903420,  994.99750004,
+           996.40780743,  995.36497491],
+         [1002.22184591,  990.43754636,  984.50370559,  990.05642009,
+           987.33974472, 1011.27546992,  992.08903420,  994.99750004,
+           996.40780743,  995.36497491]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-14.88210120,  -3.09780164,   2.83603912,  -2.71667537, -23.93572521,
+           -4.74928949,  -7.65775533,  -9.06806272,  -8.02523020]]])
+number of violation:  8
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 50, vnnlib ID: 50 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 989.54248693,  999.82045468,  988.45283221,  994.83713797,
+          996.59546332,  996.00874237,  999.28338915, 1008.71763739,
+          988.28789802,  996.46327422]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 989.54248693,  999.82045468,  988.45283221,  994.83713797,
+           996.59546332,  996.00874237,  999.28338915, 1008.71763739,
+           988.28789802,  996.46327422],
+         [ 989.54248693,  999.82045468,  988.45283221,  994.83713797,
+           996.59546332,  996.00874237,  999.28338915, 1008.71763739,
+           988.28789802,  996.46327422]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 9.74090222, -0.53706553, 10.83055694,  4.44625118,  2.68792583,
+           3.27464678, -9.43424824, 10.99549113,  2.82011493]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 51, vnnlib ID: 51 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 992.98925503,  989.47785768,  982.49315438,  997.17649200,
+         1008.16309966,  987.74484488,  997.09774411,  985.06751027,
+          992.35312482,  995.98228875]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 992.98925503,  989.47785768,  982.49315438,  997.17649200,
+          1008.16309966,  987.74484488,  997.09774411,  985.06751027,
+           992.35312482,  995.98228875],
+         [ 992.98925503,  989.47785768,  982.49315438,  997.17649200,
+          1008.16309966,  987.74484488,  997.09774411,  985.06751027,
+           992.35312482,  995.98228875]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  4.18723697,   7.69863432,  14.68333762, -10.98660766,   9.43164712,
+            0.07874788,  12.10898173,   4.82336717,   1.19420325]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 52, vnnlib ID: 52 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.30298895,  988.06090472,  978.06738852,  985.02096941,
+          997.35787514,  990.21537405, 1005.96787338,  993.44270057,
+          986.65244883,  993.26414022]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.30298895,  988.06090472,  978.06738852,  985.02096941,
+           997.35787514,  990.21537405, 1005.96787338,  993.44270057,
+           986.65244883,  993.26414022],
+         [ 995.30298895,  988.06090472,  978.06738852,  985.02096941,
+           997.35787514,  990.21537405, 1005.96787338,  993.44270057,
+           986.65244883,  993.26414022]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -5.08761490,   2.15446933,  12.14798553,   5.19440464,  -7.14250110,
+          -15.75249933,  -3.22732653,   3.56292522,  -3.04876617]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 53, vnnlib ID: 53 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.41329096,  988.97739961,  983.57623274,  989.72063464,
+          997.49556640,  990.56128422, 1002.35326256,  993.08399840,
+          989.20342911,  995.13813755]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.41329096,  988.97739961,  983.57623274,  989.72063464,
+           997.49556640,  990.56128422, 1002.35326256,  993.08399840,
+           989.20342911,  995.13813755],
+         [ 994.41329096,  988.97739961,  983.57623274,  989.72063464,
+           997.49556640,  990.56128422, 1002.35326256,  993.08399840,
+           989.20342911,  995.13813755]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -3.85200674,   1.58388462,   6.98505148,   0.84064958,  -6.93428218,
+          -11.79197833,  -2.52271418,   1.35785511,  -4.57685333]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 54, vnnlib ID: 54 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 985.83966822,  999.59529896,  974.07985115,  991.21539278,
+          986.42292882,  990.10545134, 1002.01138302, 1016.34207290,
+          975.65427319,  999.13821852]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 985.83966822,  999.59529896,  974.07985115,  991.21539278,
+           986.42292882,  990.10545134, 1002.01138302, 1016.34207290,
+           975.65427319,  999.13821852],
+         [ 985.83966822,  999.59529896,  974.07985115,  991.21539278,
+           986.42292882,  990.10545134, 1002.01138302, 1016.34207290,
+           975.65427319,  999.13821852]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 16.17171480,   2.41608406,  27.93153187,  10.79599024,  15.58845420,
+           11.90593168, -14.33068988,  26.35710983,   2.87316450]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 55, vnnlib ID: 55 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.06822652, 1005.88459684,  988.19518618,  994.79570155,
+          991.58889540,  989.67638134,  992.85317600,  994.96566639,
+          991.50712677,  999.46006747]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.06822652, 1005.88459684,  988.19518618,  994.79570155,
+           991.58889540,  989.67638134,  992.85317600,  994.96566639,
+           991.50712677,  999.46006747],
+         [ 993.06822652, 1005.88459684,  988.19518618,  994.79570155,
+           991.58889540,  989.67638134,  992.85317600,  994.96566639,
+           991.50712677,  999.46006747]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-12.81637031,   4.87304034,  -1.72747503,   1.47933112,   3.39184518,
+            0.21505052,  -1.89743987,   1.56109975,  -6.39184095]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0022 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 56, vnnlib ID: 56 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 999.57025560,  987.90381804,  985.34446381,  988.98605632,
+          986.27185808, 1013.69507092,  992.77098175,  995.17415933,
+          994.01689533,  994.23504045]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 999.57025560,  987.90381804,  985.34446381,  988.98605632,
+           986.27185808, 1013.69507092,  992.77098175,  995.17415933,
+           994.01689533,  994.23504045],
+         [ 999.57025560,  987.90381804,  985.34446381,  988.98605632,
+           986.27185808, 1013.69507092,  992.77098175,  995.17415933,
+           994.01689533,  994.23504045]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-13.29839751,  -1.63195995,   0.92739428,  -2.71419824, -27.42321283,
+           -6.49912366,  -8.90230125,  -7.74503725,  -7.96318237]]])
+number of violation:  8
+Result: unsafe-pgd in 0.0021 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 57, vnnlib ID: 57 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.72112043,  994.57338963, 1006.57287130,  997.51670453,
+          996.32086572,  997.99581979,  993.92908636,  992.46896890,
+          999.06998067,  997.93969408]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.72112043,  994.57338963, 1006.57287130,  997.51670453,
+           996.32086572,  997.99581979,  993.92908636,  992.46896890,
+           999.06998067,  997.93969408],
+         [ 995.72112043,  994.57338963, 1006.57287130,  997.51670453,
+           996.32086572,  997.99581979,  993.92908636,  992.46896890,
+           999.06998067,  997.93969408]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -1.14773080, -11.99948167,  -2.94331490,  -1.74747609,  -3.42243016,
+            0.64430327,   2.10442074,  -4.49659104,  -3.36630445]]])
+number of violation:  7
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 58, vnnlib ID: 58 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1008.35675131,  987.93262989,  979.67051379,  988.67252510,
+          996.99885098, 1000.24184961,  995.59760649,  982.36965163,
+          998.68606659,  993.53392822]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1008.35675131,  987.93262989,  979.67051379,  988.67252510,
+           996.99885098, 1000.24184961,  995.59760649,  982.36965163,
+           998.68606659,  993.53392822],
+         [1008.35675131,  987.93262989,  979.67051379,  988.67252510,
+           996.99885098, 1000.24184961,  995.59760649,  982.36965163,
+           998.68606659,  993.53392822]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-14.82282309,   5.60129833,  13.86341443,   4.86140312,  -3.46492276,
+           -6.70792139,  -2.06367828,  11.16427659,  -5.15213838]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 59, vnnlib ID: 59 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.03140267,  993.59327690,  992.37104516,  987.45559000,
+          993.45764041,  994.13677385, 1001.84014032,  992.97964841,
+          996.15519031,  994.16919469]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.03140267,  993.59327690,  992.37104516,  987.45559000,
+           993.45764041,  994.13677385, 1001.84014032,  992.97964841,
+           996.15519031,  994.16919469],
+         [ 994.03140267,  993.59327690,  992.37104516,  987.45559000,
+           993.45764041,  994.13677385, 1001.84014032,  992.97964841,
+           996.15519031,  994.16919469]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 0.10537118,  0.54349695,  1.76572869,  6.68118385,  0.67913344,
+          -7.70336647,  1.15712544, -2.01841646, -0.03242084]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 60, vnnlib ID: 60 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.024999999999999998, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 998.32722077,  989.85211765,  987.65433297,  997.83209909,
+         1003.23810053,  989.69472875,  994.05551490,  977.69203487,
+         1011.13802305,  993.89895351]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 998.32722077,  989.85211765,  987.65433297,  997.83209909,
+          1003.23810053,  989.69472875,  994.05551490,  977.69203487,
+          1011.13802305,  993.89895351],
+         [ 998.32722077,  989.85211765,  987.65433297,  997.83209909,
+          1003.23810053,  989.69472875,  994.05551490,  977.69203487,
+          1011.13802305,  993.89895351]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-20.63518590, -12.16008277,  -9.96229810, -20.14006421, -25.54606565,
+          -12.00269387, -16.36348002, -33.44598818, -16.20691864]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 61, vnnlib ID: 61 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.60850615,  993.11963913,  976.20767975,  995.80026288,
+          994.21955615,  984.18534376,  993.95359894,  989.54488145,
+          985.74500512, 1003.02342602]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.60850615,  993.11963913,  976.20767975,  995.80026288,
+           994.21955615,  984.18534376,  993.95359894,  989.54488145,
+           985.74500512, 1003.02342602],
+         [ 994.60850615,  993.11963913,  976.20767975,  995.80026288,
+           994.21955615,  984.18534376,  993.95359894,  989.54488145,
+           985.74500512, 1003.02342602]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -8.86350103,  -7.37463401,   9.53732537, -10.05525776,  -8.47455103,
+            1.55966136,  -8.20859382,  -3.79987633, -17.27842090]]])
+number of violation:  7
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 62, vnnlib ID: 62 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[999.82295806, 989.08916420, 982.69410728, 991.66900567, 992.69203987,
+         993.79110182, 997.41317765, 991.77867051, 994.02500562, 997.80484380]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[999.82295806, 989.08916420, 982.69410728, 991.66900567, 992.69203987,
+          993.79110182, 997.41317765, 991.77867051, 994.02500562, 997.80484380],
+         [999.82295806, 989.08916420, 982.69410728, 991.66900567, 992.69203987,
+          993.79110182, 997.41317765, 991.77867051, 994.02500562, 997.80484380]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-2.01811426,  8.71567961, 15.11073652,  6.13583813,  5.11280394,
+           4.01374198,  0.39166616,  6.02617330,  3.77983818]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 63, vnnlib ID: 63 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 996.18792993,  987.37490203,  989.18075649, 1000.11664299,
+         1004.15851066,  987.52132640,  993.77543866,  981.60241891,
+          990.88363959,  997.44456556]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 996.18792993,  987.37490203,  989.18075649, 1000.11664299,
+          1004.15851066,  987.52132640,  993.77543866,  981.60241891,
+           990.88363959,  997.44456556],
+         [ 996.18792993,  987.37490203,  989.18075649, 1000.11664299,
+          1004.15851066,  987.52132640,  993.77543866,  981.60241891,
+           990.88363959,  997.44456556]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 3.92871306, 12.74174096, 10.93588650, -4.04186767, 12.59531659,
+           6.34120433, 18.51422408,  9.23300340,  2.67207743]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 64, vnnlib ID: 64 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.08806166,  985.69104077,  987.38699279,  999.95593681,
+         1001.81039884,  993.18208235,  990.43125122,  973.40099583,
+         1011.04901596,  993.69735214]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.08806166,  985.69104077,  987.38699279,  999.95593681,
+          1001.81039884,  993.18208235,  990.43125122,  973.40099583,
+          1011.04901596,  993.69735214],
+         [1000.08806166,  985.69104077,  987.38699279,  999.95593681,
+          1001.81039884,  993.18208235,  990.43125122,  973.40099583,
+          1011.04901596,  993.69735214]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-26.68706583, -12.29004494, -13.98599697, -26.55494098, -28.40940302,
+          -19.78108652, -17.03025539, -37.64802014, -20.29635631]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 65, vnnlib ID: 65 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.73053227,  992.81006853,  991.80742165,  991.92106470,
+          996.62143956, 1002.77422445,  994.30009824,  990.71366114,
+          994.27085739,  996.28863982]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.73053227,  992.81006853,  991.80742165,  991.92106470,
+           996.62143956, 1002.77422445,  994.30009824,  990.71366114,
+           994.27085739,  996.28863982],
+         [1000.73053227,  992.81006853,  991.80742165,  991.92106470,
+           996.62143956, 1002.77422445,  994.30009824,  990.71366114,
+           994.27085739,  996.28863982]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-4.10909270,  3.81137104,  4.81401791,  4.70037486, -6.15278488,
+           2.32134132,  5.90777842,  2.35058218,  0.33279975]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 66, vnnlib ID: 66 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 992.72762941, 1002.38403696,  985.88256600,  994.65981454,
+          992.22781417,  997.54913403,  997.30471523, 1009.92401272,
+          989.89506710,  996.51214976]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 992.72762941, 1002.38403696,  985.88256600,  994.65981454,
+           992.22781417,  997.54913403,  997.30471523, 1009.92401272,
+           989.89506710,  996.51214976],
+         [ 992.72762941, 1002.38403696,  985.88256600,  994.65981454,
+           992.22781417,  997.54913403,  997.30471523, 1009.92401272,
+           989.89506710,  996.51214976]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  4.57708583,  -5.07932173,  11.42214924,   2.64490069,   5.07690107,
+           -0.24441880, -12.61929748,   7.40964813,   0.79256548]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 67, vnnlib ID: 67 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1001.39583696,  988.16500087,  987.25372248,  991.19024854,
+          993.00119163, 1007.50299685,  993.45435630,  991.32325651,
+          994.94839883,  995.65332974]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1001.39583696,  988.16500087,  987.25372248,  991.19024854,
+           993.00119163, 1007.50299685,  993.45435630,  991.32325651,
+           994.94839883,  995.65332974],
+         [1001.39583696,  988.16500087,  987.25372248,  991.19024854,
+           993.00119163, 1007.50299685,  993.45435630,  991.32325651,
+           994.94839883,  995.65332974]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -8.39464533,   4.83619076,   5.74746915,   1.81094309, -14.50180522,
+           -0.45316467,   1.67793512,  -1.94720720,  -2.65213811]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 68, vnnlib ID: 68 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.024999999999999998, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 998.18420974,  990.22612967,  989.71510154,  995.43511784,
+         1007.12807740,  990.18180153,  996.56717633,  983.69295818,
+          993.78946299,  997.95305480]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 998.18420974,  990.22612967,  989.71510154,  995.43511784,
+          1007.12807740,  990.18180153,  996.56717633,  983.69295818,
+           993.78946299,  997.95305480],
+         [ 998.18420974,  990.22612967,  989.71510154,  995.43511784,
+          1007.12807740,  990.18180153,  996.56717633,  983.69295818,
+           993.78946299,  997.95305480]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -2.74909190,   5.20898817,   5.72001630, -11.69295956,   5.25331631,
+           -1.13205849,  11.74215966,   1.64565485,  -2.51793696]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 69, vnnlib ID: 69 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.68876139, 1010.96735444,  974.61460130,  996.11114840,
+          991.88973174,  978.99366538,  999.21289614, 1001.97937357,
+          990.62445003,  989.20905350]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.68876139, 1010.96735444,  974.61460130,  996.11114840,
+           991.88973174,  978.99366538,  999.21289614, 1001.97937357,
+           990.62445003,  989.20905350],
+         [ 994.68876139, 1010.96735444,  974.61460130,  996.11114840,
+           991.88973174,  978.99366538,  999.21289614, 1001.97937357,
+           990.62445003,  989.20905350]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-16.27859306,  20.07416009,  -1.42238701,   2.79902965,  15.69509601,
+           -4.52413475,  -7.29061219,   4.06431136,   5.47970788]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 70, vnnlib ID: 70 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 999.04060635,  994.45246707,  988.86328359,  997.58041981,
+         1000.37577360,  989.37318928,  992.88167883,  976.88540356,
+         1009.78696175,  991.36914637]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 999.04060635,  994.45246707,  988.86328359,  997.58041981,
+          1000.37577360,  989.37318928,  992.88167883,  976.88540356,
+          1009.78696175,  991.36914637],
+         [ 999.04060635,  994.45246707,  988.86328359,  997.58041981,
+          1000.37577360,  989.37318928,  992.88167883,  976.88540356,
+          1009.78696175,  991.36914637]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-22.15520279, -17.56706351, -11.97788003, -20.69501626, -23.49037004,
+          -12.48778572, -15.99627527, -32.90155819, -14.48374281]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 71, vnnlib ID: 71 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.30857980, 1012.79646952,  976.40510771,  996.65543155,
+          989.00912962,  982.03747292,  993.47006889,  999.31844177,
+          987.98087265,  995.47928627]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.30857980, 1012.79646952,  976.40510771,  996.65543155,
+           989.00912962,  982.03747292,  993.47006889,  999.31844177,
+           987.98087265,  995.47928627],
+         [ 995.30857980, 1012.79646952,  976.40510771,  996.65543155,
+           989.00912962,  982.03747292,  993.47006889,  999.31844177,
+           987.98087265,  995.47928627]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-17.48788973,  18.90347208,  -1.34685176,   6.29945018,  13.27110688,
+            1.83851091,  -4.00986197,   7.32770714,  -0.17070647]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 72, vnnlib ID: 72 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 989.95508085,  994.64984119,  991.19806733, 1007.74371846,
+          999.73383325,  982.24836159,  989.40755389,  984.95871872,
+          992.86642171,  996.76297860]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 989.95508085,  994.64984119,  991.19806733, 1007.74371846,
+           999.73383325,  982.24836159,  989.40755389,  984.95871872,
+           992.86642171,  996.76297860],
+         [ 989.95508085,  994.64984119,  991.19806733, 1007.74371846,
+           999.73383325,  982.24836159,  989.40755389,  984.95871872,
+           992.86642171,  996.76297860]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  1.24298647,  -3.45177386, -16.54565114,  -8.53576593,   8.94970574,
+            1.79051343,   6.23934860,  -1.66835439,  -5.56491128]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 73, vnnlib ID: 73 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1004.24574940,  990.17769492,  993.58905783,  993.45557420,
+          995.92244006,  996.32800419,  990.87245007,  977.55037364,
+         1001.32605758,  999.87449881]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1004.24574940,  990.17769492,  993.58905783,  993.45557420,
+           995.92244006,  996.32800419,  990.87245007,  977.55037364,
+          1001.32605758,  999.87449881],
+         [1004.24574940,  990.17769492,  993.58905783,  993.45557420,
+           995.92244006,  996.32800419,  990.87245007,  977.55037364,
+          1001.32605758,  999.87449881]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-4.37125060,  9.69680389,  6.28544098,  6.41892460,  3.95205875,
+           3.54649462,  9.00204873, 22.32412516, -1.45155878]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 74, vnnlib ID: 74 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.025000000000000005, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 997.18782791,  993.05578808, 1007.56038872,  994.27642809,
+          996.74539686,  999.86888996,  995.84494660,  993.35671703,
+          996.86568677,  999.35702006]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 997.18782791,  993.05578808, 1007.56038872,  994.27642809,
+           996.74539686,  999.86888996,  995.84494660,  993.35671703,
+           996.86568677,  999.35702006],
+         [ 997.18782791,  993.05578808, 1007.56038872,  994.27642809,
+           996.74539686,  999.86888996,  995.84494660,  993.35671703,
+           996.86568677,  999.35702006]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -4.13203982, -14.50460064,  -1.22064000,  -3.68960877,  -6.81310187,
+           -2.78915851,  -0.30092895,  -3.80989868,  -6.30123198]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 75, vnnlib ID: 75 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 998.89686799,  986.74357136,  995.39800063,  995.80213503,
+         1002.72762143,  997.12436377,  994.37188712,  980.65006247,
+         1009.67419563,  996.47778523]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 998.89686799,  986.74357136,  995.39800063,  995.80213503,
+          1002.72762143,  997.12436377,  994.37188712,  980.65006247,
+          1009.67419563,  996.47778523],
+         [ 998.89686799,  986.74357136,  995.39800063,  995.80213503,
+          1002.72762143,  997.12436377,  994.37188712,  980.65006247,
+          1009.67419563,  996.47778523]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-18.24680553,  -6.09350889, -14.74793817, -15.15207257, -22.07755896,
+          -16.47430130, -13.72182465, -29.02413317, -15.82772277]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 76, vnnlib ID: 76 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.025000000000000005, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 996.82173539,  989.80107012,  991.53145052,  993.93704861,
+         1005.89874064,  993.69759066,  999.22140307,  990.64976932,
+          991.56792379,  996.69938251]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 996.82173539,  989.80107012,  991.53145052,  993.93704861,
+          1005.89874064,  993.69759066,  999.22140307,  990.64976932,
+           991.56792379,  996.69938251],
+         [ 996.82173539,  989.80107012,  991.53145052,  993.93704861,
+          1005.89874064,  993.69759066,  999.22140307,  990.64976932,
+           991.56792379,  996.69938251]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -2.88468678,   4.13597849,   2.40559809, -11.96169203,   0.23945795,
+           -5.28435446,   3.28727929,   2.36912483,  -2.76233390]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 77, vnnlib ID: 77 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.14862744,  994.34726601,  994.17093062, 1006.43703630,
+          995.10055140,  990.01482411,  989.84126372,  990.08958995,
+          997.53200268,  993.36356005]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.14862744,  994.34726601,  994.17093062, 1006.43703630,
+           995.10055140,  990.01482411,  989.84126372,  990.08958995,
+           997.53200268,  993.36356005],
+         [ 995.14862744,  994.34726601,  994.17093062, 1006.43703630,
+           995.10055140,  990.01482411,  989.84126372,  990.08958995,
+           997.53200268,  993.36356005]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -0.97769682,  -0.17633538, -12.26610568,  -0.92962078,   4.15610651,
+            4.32966690,   4.08134067,  -3.36107205,   0.80737057]]])
+number of violation:  5
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 78, vnnlib ID: 78 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1002.57244999,  991.55103998,  993.99392087,  992.06057714,
+          995.74382603, 1000.07689813,  992.94245212,  985.47876837,
+          996.97600158,  999.24310757]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1002.57244999,  991.55103998,  993.99392087,  992.06057714,
+           995.74382603, 1000.07689813,  992.94245212,  985.47876837,
+           996.97600158,  999.24310757],
+         [1002.57244999,  991.55103998,  993.99392087,  992.06057714,
+           995.74382603, 1000.07689813,  992.94245212,  985.47876837,
+           996.97600158,  999.24310757]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-3.32934241,  7.69206760,  5.24918670,  7.18253043,  3.49928154,
+          -0.83379056,  6.30065545, 13.76433920,  2.26710600]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 79, vnnlib ID: 79 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1002.74365105,  989.78317985,  988.83137774,  996.42734966,
+         1000.65652146,  992.32518151,  991.21447785,  973.72650415,
+         1010.17118294,  996.16111377]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1002.74365105,  989.78317985,  988.83137774,  996.42734966,
+          1000.65652146,  992.32518151,  991.21447785,  973.72650415,
+          1010.17118294,  996.16111377],
+         [1002.74365105,  989.78317985,  988.83137774,  996.42734966,
+          1000.65652146,  992.32518151,  991.21447785,  973.72650415,
+          1010.17118294,  996.16111377]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-29.01714689, -16.05667570, -15.10487359, -22.70084550, -26.93001731,
+          -18.59867736, -17.48797370, -36.44467879, -22.43460962]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 80, vnnlib ID: 80 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1003.11842529,  991.44980221,  987.61707469,  991.62405465,
+          995.35410642,  996.81300967,  995.33276413,  982.52632537,
+         1006.75956693,  992.44941484]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1003.11842529,  991.44980221,  987.61707469,  991.62405465,
+           995.35410642,  996.81300967,  995.33276413,  982.52632537,
+          1006.75956693,  992.44941484],
+         [1003.11842529,  991.44980221,  987.61707469,  991.62405465,
+           995.35410642,  996.81300967,  995.33276413,  982.52632537,
+          1006.75956693,  992.44941484]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-20.59209992,  -8.92347684,  -5.09074931,  -9.09772928, -12.82778104,
+          -14.28668430, -12.80643876, -24.23324155,  -9.92308946]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 81, vnnlib ID: 81 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.46232914,  997.05260657,  985.69315206,  995.24136957,
+          992.74051071,  993.86534739, 1000.41612330, 1010.32876120,
+          989.74156395,  996.07374592]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.46232914,  997.05260657,  985.69315206,  995.24136957,
+           992.74051071,  993.86534739, 1000.41612330, 1010.32876120,
+           989.74156395,  996.07374592],
+         [ 993.46232914,  997.05260657,  985.69315206,  995.24136957,
+           992.74051071,  993.86534739, 1000.41612330, 1010.32876120,
+           989.74156395,  996.07374592]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 6.95379416,  3.36351673, 14.72297124,  5.17475373,  7.67561259,
+           6.55077590, -9.91263790, 10.67455935,  4.34237738]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 82, vnnlib ID: 82 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 990.11884733,  987.19037343,  995.60757142, 1011.76159149,
+          997.98425312,  987.37532963,  986.96720662,  985.19592517,
+          994.95780393,  997.16713507]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 990.11884733,  987.19037343,  995.60757142, 1011.76159149,
+           997.98425312,  987.37532963,  986.96720662,  985.19592517,
+           994.95780393,  997.16713507],
+         [ 990.11884733,  987.19037343,  995.60757142, 1011.76159149,
+           997.98425312,  987.37532963,  986.96720662,  985.19592517,
+           994.95780393,  997.16713507]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  5.48872409,   8.41719799, -16.15402007,  -2.37668170,   8.23224179,
+            8.64036480,  10.41164625,   0.64976749,  -1.55956364]]])
+number of violation:  3
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 83, vnnlib ID: 83 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1001.37221201,  992.65045702,  990.11334169,  993.82407210,
+          995.65676614,  994.63166513,  994.86158297,  982.00278612,
+         1007.43633883,  991.37741375]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1001.37221201,  992.65045702,  990.11334169,  993.82407210,
+           995.65676614,  994.63166513,  994.86158297,  982.00278612,
+          1007.43633883,  991.37741375],
+         [1001.37221201,  992.65045702,  990.11334169,  993.82407210,
+           995.65676614,  994.63166513,  994.86158297,  982.00278612,
+          1007.43633883,  991.37741375]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-19.36942589, -10.64767090,  -8.11055557, -11.82128598, -13.65398001,
+          -12.62887901, -12.85879684, -25.43355271,  -9.37462763]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 84, vnnlib ID: 84 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 995.76783561,  992.28555677,  980.53520437,  991.83867764,
+          993.78233422,  992.89117927,  994.73376472,  995.05056260,
+          985.92913787, 1006.82632907]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 995.76783561,  992.28555677,  980.53520437,  991.83867764,
+           993.78233422,  992.89117927,  994.73376472,  995.05056260,
+           985.92913787, 1006.82632907],
+         [ 995.76783561,  992.28555677,  980.53520437,  991.83867764,
+           993.78233422,  992.89117927,  994.73376472,  995.05056260,
+           985.92913787, 1006.82632907]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -9.83869775,  -6.35641890,   5.39393349,  -5.90953977,  -7.85319635,
+           -6.96204140,  -8.80462685,  -9.12142473, -20.89719120]]])
+number of violation:  8
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 85, vnnlib ID: 85 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.34669783,  987.16666877,  986.22022566,  987.19268527,
+          989.22380966, 1011.13774620,  993.81760264,  991.66556587,
+          994.82214339,  997.06299846]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.34669783,  987.16666877,  986.22022566,  987.19268527,
+           989.22380966, 1011.13774620,  993.81760264,  991.66556587,
+           994.82214339,  997.06299846],
+         [1000.34669783,  987.16666877,  986.22022566,  987.19268527,
+           989.22380966, 1011.13774620,  993.81760264,  991.66556587,
+           994.82214339,  997.06299846]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-11.12288817,   2.05714090,   3.00358400,   2.03112440, -21.91393654,
+           -4.59379297,  -2.44175621,  -5.59833373,  -7.83918880]]])
+number of violation:  6
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 86, vnnlib ID: 86 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1000.77190013,  990.71236010,  994.53913236,  998.17186227,
+          999.26943297,  990.72453735,  991.93297219,  977.19696446,
+         1010.19198498,  996.70938561]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1000.77190013,  990.71236010,  994.53913236,  998.17186227,
+           999.26943297,  990.72453735,  991.93297219,  977.19696446,
+          1010.19198498,  996.70938561],
+         [1000.77190013,  990.71236010,  994.53913236,  998.17186227,
+           999.26943297,  990.72453735,  991.93297219,  977.19696446,
+          1010.19198498,  996.70938561]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-23.57493567, -13.51539564, -17.34216791, -20.97489781, -22.07246851,
+          -13.52757289, -14.73600774, -32.99502052, -19.51242116]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 87, vnnlib ID: 87 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 996.91124083,  987.44875897,  988.27648649,  996.54414131,
+         1004.40213684,  994.89684968,  997.42483070,  989.33918780,
+          998.86822510,  994.82745523]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 996.91124083,  987.44875897,  988.27648649,  996.54414131,
+          1004.40213684,  994.89684968,  997.42483070,  989.33918780,
+           998.86822510,  994.82745523],
+         [ 996.91124083,  987.44875897,  988.27648649,  996.54414131,
+          1004.40213684,  994.89684968,  997.42483070,  989.33918780,
+           998.86822510,  994.82745523]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-0.36709952,  9.09538234,  8.26765482, -7.85799553,  1.64729163,
+          -0.88068939,  7.20495351, -2.32408378,  1.71668608]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 88, vnnlib ID: 88 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 986.78243120,  997.51136183,  984.14456004,  995.77041054,
+          989.69238350,  999.24697085,  998.35669331, 1014.68400560,
+          986.90420133,  996.36080467]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 986.78243120,  997.51136183,  984.14456004,  995.77041054,
+           989.69238350,  999.24697085,  998.35669331, 1014.68400560,
+           986.90420133,  996.36080467],
+         [ 986.78243120,  997.51136183,  984.14456004,  995.77041054,
+           989.69238350,  999.24697085,  998.35669331, 1014.68400560,
+           986.90420133,  996.36080467]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 11.57426210,   0.84533148,  14.21213327,   2.58628277,   8.66430981,
+           -0.89027755, -16.32731229,  11.45249198,   1.99588863]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 89, vnnlib ID: 89 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.23018095,  995.63714560, 1005.58531836,  998.84788463,
+          997.29130375,  999.28596262,  993.57763839,  996.48003719,
+          995.73110550,  998.09978097]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.23018095,  995.63714560, 1005.58531836,  998.84788463,
+           997.29130375,  999.28596262,  993.57763839,  996.48003719,
+           995.73110550,  998.09978097],
+         [ 994.23018095,  995.63714560, 1005.58531836,  998.84788463,
+           997.29130375,  999.28596262,  993.57763839,  996.48003719,
+           995.73110550,  998.09978097]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ 1.40696465, -9.94817276, -3.21073903, -1.65415815, -3.64881702,
+           2.05950721, -0.84289159, -0.09395990, -2.46263537]]])
+number of violation:  7
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 90, vnnlib ID: 90 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 997.20880255,  990.67995003,  984.95616035,  994.43617083,
+         1007.08312309,  986.51493588,  997.61496035,  983.97684907,
+          990.10640316,  999.21599529]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 997.20880255,  990.67995003,  984.95616035,  994.43617083,
+          1007.08312309,  986.51493588,  997.61496035,  983.97684907,
+           990.10640316,  999.21599529],
+         [ 997.20880255,  990.67995003,  984.95616035,  994.43617083,
+          1007.08312309,  986.51493588,  997.61496035,  983.97684907,
+           990.10640316,  999.21599529]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -2.77263172,   3.75622079,   9.48001048, -12.64695227,   7.92123495,
+           -3.17878952,  10.45932176,   4.32976767,  -4.77982447]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 91, vnnlib ID: 91 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 991.07442915,  993.11553929,  984.39309691,  994.36292079,
+          996.41939768,  998.05776206, 1000.81836677, 1011.41532034,
+          984.07508096,  997.42300615]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 991.07442915,  993.11553929,  984.39309691,  994.36292079,
+           996.41939768,  998.05776206, 1000.81836677, 1011.41532034,
+           984.07508096,  997.42300615],
+         [ 991.07442915,  993.11553929,  984.39309691,  994.36292079,
+           996.41939768,  998.05776206, 1000.81836677, 1011.41532034,
+           984.07508096,  997.42300615]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[  9.74393762,   7.70282748,  16.42526986,   6.45544598,   4.39896909,
+            2.76060471, -10.59695357,  16.74328581,   3.39536062]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 92, vnnlib ID: 92 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1002.01644720,  991.68242435,  993.80371311,  993.78656128,
+          996.81371326, 1001.47591550,  992.82405972,  988.63490699,
+          997.62797581,  998.52662193]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1002.01644720,  991.68242435,  993.80371311,  993.78656128,
+           996.81371326, 1001.47591550,  992.82405972,  988.63490699,
+           997.62797581,  998.52662193],
+         [1002.01644720,  991.68242435,  993.80371311,  993.78656128,
+           996.81371326, 1001.47591550,  992.82405972,  988.63490699,
+           997.62797581,  998.52662193]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-3.48982528,  6.84419758,  4.72290882,  4.74006065,  1.71290866,
+          -2.94929357,  5.70256221,  9.89171494,  0.89864612]]])
+number of violation:  2
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 93, vnnlib ID: 93 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 998.66609839,  989.53604526,  991.98015331,  992.63259029,
+         1004.06218305,  991.03490118,  997.33690049,  980.26409812,
+          991.21837169,  995.21715164]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 998.66609839,  989.53604526,  991.98015331,  992.63259029,
+          1004.06218305,  991.03490118,  997.33690049,  980.26409812,
+           991.21837169,  995.21715164],
+         [ 998.66609839,  989.53604526,  991.98015331,  992.63259029,
+          1004.06218305,  991.03490118,  997.33690049,  980.26409812,
+           991.21837169,  995.21715164]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -6.03350810,   3.09654503,   0.65243698, -11.42959276,   1.59768911,
+           -4.70431020,  12.36849217,   1.41421860,  -2.58456135]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 94, vnnlib ID: 94 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 993.51039101,  992.12976982, 1007.42139164,  998.05931422,
+          995.25483738,  995.42917855,  994.63730731,  994.46895777,
+          992.16551847, 1001.15012286]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 993.51039101,  992.12976982, 1007.42139164,  998.05931422,
+           995.25483738,  995.42917855,  994.63730731,  994.46895777,
+           992.16551847, 1001.15012286],
+         [ 993.51039101,  992.12976982, 1007.42139164,  998.05931422,
+           995.25483738,  995.42917855,  994.63730731,  994.46895777,
+           992.16551847, 1001.15012286]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -1.38062120, -15.29162182,  -5.92954440,  -3.12506756,  -3.29940873,
+           -2.50753750,  -2.33918795,  -0.03574866,  -9.02035305]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 95, vnnlib ID: 95 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 999.92688909,  995.99756575,  982.01922955,  993.41828470,
+          990.51076969, 1005.79282875,  991.21806605,  999.84473498,
+          989.20781640,  998.60264079]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 999.92688909,  995.99756575,  982.01922955,  993.41828470,
+           990.51076969, 1005.79282875,  991.21806605,  999.84473498,
+           989.20781640,  998.60264079],
+         [ 999.92688909,  995.99756575,  982.01922955,  993.41828470,
+           990.51076969, 1005.79282875,  991.21806605,  999.84473498,
+           989.20781640,  998.60264079]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -9.41611940,  -5.48679606,   8.49154013,  -2.90751501, -15.28205906,
+           -0.70729636,  -9.33396530,   1.30295329,  -8.09187110]]])
+number of violation:  7
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 96, vnnlib ID: 96 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 997.23960108,  987.76456721, 1001.30312655,  995.57551503,
+          997.06175034,  996.86902507,  996.29244401,  988.37122933,
+          995.20153128,  995.53286273]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 997.23960108,  987.76456721, 1001.30312655,  995.57551503,
+           997.06175034,  996.86902507,  996.29244401,  988.37122933,
+           995.20153128,  995.53286273],
+         [ 997.23960108,  987.76456721, 1001.30312655,  995.57551503,
+           997.06175034,  996.86902507,  996.29244401,  988.37122933,
+           995.20153128,  995.53286273]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -9.47503387, -13.53855934,  -7.81094782,  -9.29718314,  -9.10445786,
+           -8.52787680,  -0.60666213,  -7.43696408,  -7.76829552]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 97, vnnlib ID: 97 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 994.24068782,  991.10453828,  995.01790049, 1000.85287901,
+          999.99952503,  996.77321961,  989.81046004,  985.11946189,
+         1006.17552679,  999.13923139]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 994.24068782,  991.10453828,  995.01790049, 1000.85287901,
+           999.99952503,  996.77321961,  989.81046004,  985.11946189,
+          1006.17552679,  999.13923139],
+         [ 994.24068782,  991.10453828,  995.01790049, 1000.85287901,
+           999.99952503,  996.77321961,  989.81046004,  985.11946189,
+          1006.17552679,  999.13923139]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[ -9.12122592,  -5.98507639,  -9.89843860, -15.73341711, -14.88006314,
+          -11.65375771,  -4.69099814, -21.05606490, -14.01976950]]])
+number of violation:  9
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 98, vnnlib ID: 98 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[ 989.24511206,  997.79829068,  987.96454557,  994.34065719,
+          990.90559531,  990.45211874, 1000.93097754, 1007.77006222,
+          984.36672347,  995.70665785]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[ 989.24511206,  997.79829068,  987.96454557,  994.34065719,
+           990.90559531,  990.45211874, 1000.93097754, 1007.77006222,
+           984.36672347,  995.70665785],
+         [ 989.24511206,  997.79829068,  987.96454557,  994.34065719,
+           990.90559531,  990.45211874, 1000.93097754, 1007.77006222,
+           984.36672347,  995.70665785]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[11.68586548,  3.13268686, 12.96643197,  6.59032035, 10.02538222,
+          10.47885880, -6.83908468, 16.56425407,  5.22431969]]])
+number of violation:  1
+Result: unsafe-pgd in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 99, vnnlib ID: 99 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Attack parameters: initialization=uniform, steps=100, restarts=100, alpha=0.02500000000000001, initialization=uniform, GAMA=False
+Model output of first 5 examples:
+ tensor([[1009.01616090,  987.82567840,  977.09377224,  991.47041971,
+          996.78967433, 1000.03810218,  994.01658539,  986.00629891,
+          998.23205223,  996.14683285]])
+Clean prediction incorrect, attack skipped.
+Adv example prediction (first 2 examples and 2 restarts):
+ tensor([[[1009.01616090,  987.82567840,  977.09377224,  991.47041971,
+           996.78967433, 1000.03810218,  994.01658539,  986.00629891,
+           998.23205223,  996.14683285],
+         [1009.01616090,  987.82567840,  977.09377224,  991.47041971,
+           996.78967433, 1000.03810218,  994.01658539,  986.00629891,
+           998.23205223,  996.14683285]]])
+PGD attack margin (first 2 examles and 10 specs):
+ tensor([[[-12.86932805,   8.32115446,  19.05306061,   4.67641314,  -0.64284147,
+           -3.89126933,   2.13024746,  10.14053395,  -2.08521938]]])
+number of violation:  4
+Result: unsafe-pgd in 0.0020 seconds
+############# Summary #############
+Final verified acc: 0.0% (total 100 examples)
+Problem instances count: 100 , total verified (safe/unsat): 0 , total falsified (unsafe/sat): 100 , timeout: 0
+mean time for ALL instances (total 100):0.0021080825604930134, max time: 0.00444340705871582
+mean time for verified UNSAFE instances (total 100): 0.0021080827713012697, max time: 0.00444340705871582
+unsafe-pgd (total 100), index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99]

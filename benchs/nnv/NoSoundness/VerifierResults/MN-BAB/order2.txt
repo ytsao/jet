@@ -1,0 +1,1458 @@
+
+Device Info:
+0: NVIDIA GeForce RTX 4080 SUPER
+
+Python Version:
+3.7.16 (default, Jan 17 2023, 22:20:44) 
+[GCC 11.2.0]
+
+Torch Version:
+1.13.1+cu117
+CUDA Version:
+11.7
+CUDA PATH:
+None
+CUDA Home:
+None
+
+Hostname: szasz-System-Product-Name
+
+Environment Info:
+absl-py==2.1.0
+appdirs==1.4.4
+astunparse==1.6.3
+attrs==24.2.0
+black==23.3.0
+bunch==1.0.1
+cachetools==5.5.0
+certifi @ file:///croot/certifi_1671487769961/work/certifi
+cfgv==3.3.1
+chardet==5.2.0
+charset-normalizer==3.4.1
+click==8.1.8
+coloredlogs==15.0.1
+comet-ml==3.32.6
+configobj==5.0.6
+coverage==7.2.7
+cycler==0.11.0
+dill==0.3.7
+distlib==0.3.9
+dulwich==0.22.1
+everett==3.1.0
+exceptiongroup==1.2.2
+filelock==3.12.2
+flatbuffers==1.12
+fonttools==4.38.0
+gast==0.4.0
+google-auth==2.37.0
+google-auth-oauthlib==0.4.6
+google-pasta==0.2.0
+graphviz==0.8.4
+grpcio==1.62.3
+gurobipy==9.1.2
+h5py==3.8.0
+humanfriendly==10.0
+identify==2.5.24
+idna==3.10
+importlib-metadata==6.7.0
+iniconfig==1.1.1
+jsonschema==3.2.0
+keras==2.9.0
+Keras-Preprocessing==1.1.2
+kiwisolver==1.4.5
+libclang==18.1.1
+Markdown==3.4.4
+MarkupSafe==2.1.5
+matplotlib==3.5.3
+mpmath==1.3.0
+mxnet==1.9.1
+mypy-extensions==0.4.3
+nodeenv==1.9.1
+numpy==1.21.6
+nvidia-cublas-cu11==11.10.3.66
+nvidia-cuda-nvrtc-cu11==11.7.99
+nvidia-cuda-runtime-cu11==11.7.99
+nvidia-cudnn-cu11==8.5.0.96
+nvidia-ml-py3==7.352.0
+oauthlib==3.2.2
+onnx==1.14.1
+onnxruntime==1.14.1
+opt-einsum==3.3.0
+packaging==24.0
+pandas==1.3.5
+pathspec==0.11.2
+Pillow==9.1.1
+pip==22.3.1
+platformdirs==2.6.1
+pluggy==1.2.0
+pre-commit==2.21.0
+protobuf==3.20.2
+py==1.10.0
+pyasn1==0.5.1
+pyasn1-modules==0.3.0
+pyparsing==2.4.7
+pyrsistent==0.19.3
+pytest==7.4.4
+pytest-cov==4.1.0
+python-box==6.1.0
+python-dateutil==2.9.0.post0
+pytz==2024.2
+PyYAML==5.4.1
+regex==2024.4.16
+requests==2.31.0
+requests-oauthlib==2.0.0
+requests-toolbelt==1.0.0
+rsa==4.9
+semantic-version==2.10.0
+sentry-sdk==2.20.0
+setuptools==65.6.3
+simplejson==3.19.3
+six==1.16.0
+sympy==1.10.1
+tensorboard==2.9.0
+tensorboard-data-server==0.6.1
+tensorboard-plugin-wit==1.8.1
+tensorflow==2.9.0
+tensorflow-estimator==2.9.0
+tensorflow-io-gcs-filesystem==0.34.0
+termcolor==2.3.0
+toml==0.10.2
+tomli==2.0.1
+torch==1.13.1
+torchvision==0.14.1
+tqdm==4.67.1
+typed-ast==1.4.3
+typing-extensions==3.10.0.0
+urllib3==2.0.7
+virtualenv==20.21.1
+websocket-client==1.3.3
+Werkzeug==2.2.3
+wheel==0.38.4
+wrapt==1.16.0
+wurlitzer==3.1.1
+zipp==3.4.1
+
+Args:
+random_seed: 0
+timeout: 600
+experiment_name: pattern3
+use_gpu: True
+dtype: Dtype.float64
+load_eager: False
+logger:
+  comet_options: {'api_key': '-', 'project_name': '-', 'workspace': '-', 'disabled': True}
+input_dim: (1, 28, 28)
+test_data_path: test_data/mnist_test_1000.csv
+benchmark_instances_path: 
+eps: 0.1
+network:
+  path: /home/szasz/work/svs-futtatas/Models/wk17a_order_pattern_2_f64_adversary.pth
+  n_layers: None
+  n_neurons_per_layer: None
+normalization_means: [0.0]
+normalization_stds: [1.0]
+verifier:
+  optimizer:
+    alpha:
+      optimize: True
+      lr: 0.1
+      opt_iterations: 100
+      bab_opt_iterations: 100
+    beta:
+      lr: 0.05
+    prima:
+      optimize: True
+      lr: 0.01
+      opt_iterations: 100
+      hyperparameters:
+        sparse_n: 50
+        K: 3
+        s: 1
+        num_proc_to_compute_constraints: 2
+        max_number_of_parallel_input_constraint_queries: 10000
+        max_unstable_nodes_considered_per_layer: 1000
+        min_relu_transformer_area_to_be_considered: 0.01
+        fraction_of_constraints_to_keep: 1.0
+        random_prima_groups: PrimaGroupRandomness.none
+        prima_sparsity_factor: 1.0
+      bab_opt_iterations: 100
+    lr:
+      peak_scaling_factor: 2.0
+      final_div_factor: 10.0
+    parameter_sharing_config:
+      entries: []
+    parameter_sharing_layer_id_filter: None
+  bab:
+    batch_sizes: [8, 8, 8, 8, 4, 4, 4, 4, 2, 2]
+    branching_config:
+      method: BranchingMethod.babsr
+      use_prima_contributions: False
+      use_optimized_slopes: False
+      use_beta_contributions: False
+      propagation_effect_mode: PropagationEffectMode.bias
+      use_indirect_effect: False
+      reduce_op: ReduceOp.min
+      use_abs: True
+      use_cost_adjusted_scores: False
+    recompute_intermediate_bounds_after_branching: True
+    run_BaB: True
+  backsubstitution:
+    use_dependence_sets: True
+    use_early_termination: True
+    box_pass: False
+    domain_pass: AbstractDomain.none
+    intermediate_bounds_method: IntermediateBoundsMethod.prima
+    relu_alpha_init_method: ReLUAlphaInitMethod.minimum_area
+    max_num_queries: None
+    intermediate_bound_optimization_config:
+      prima_lr: 0.01
+      alpha_lr: 0.1
+      lr_config:
+        peak_scaling_factor: 2.0
+        final_div_factor: 10.0
+      num_layers_to_optimize: inf
+      optimization_iterations: 30
+      optimize_prior_bounds: False
+      indiv_optim: False
+      adapt_optim: False
+    parameter_sharing_config: None
+    layer_ids_for_which_to_reduce_parameter_sharing: []
+    prima_hyperparameters: None
+    layer_ids_for_which_to_compute_prima_constraints: []
+  outer:
+    initial_dp: True
+    adversarial_attack: True
+    adversarial_attack_restarts: 5
+    refine_intermediate_bounds: False
+    refine_intermediate_bounds_prima: False
+    forward_dp_pass: False
+    milp_config:
+      refine_via_milp: 0
+      refine_only_unstable: True
+      pre_refine_via_ab_prima: True
+      timeout_refine_total: None
+      timeout_refine_neuron: None
+      solve_via_milp: False
+    input_domain_splitting: False
+    simplify_onnx: False
+    use_disj_adapter: True
+    instance_pre_filter_batch_size: None
+  domain_splitting:
+    initial_splits: 3
+    max_depth: 10
+    domain: AbstractDomain.dp
+    batch_size: 100
+    split_factor: 3
+    initial_split_dims: [0]
+
+====================
+Verifying instance number: 0
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.48265986463569, 14.899652435010976, 11.792917124290264, 9.461929926290225, 17.18709310703809, 14.118306232241103, 31.19330305903967, 15.590504325511295, 8.714628138897556]
+Total instance time: 0.02894878387451172
+Verified instance:  0
+Iteration time:  0.03293156623840332
+Running average verification time: 0.03293156623840332
+Correct 1 out of 1
+Verified 1 out of 1
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 1
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.284667213319706, 8.954411686986036, 8.970587498360471, 19.4680094517347, 12.490433535181864, 6.507996807708805, 24.710268689082447, 9.388849070957697, 23.43723141373929]
+Total instance time: 0.025260448455810547
+Verified instance:  1
+Iteration time:  0.028736114501953125
+Running average verification time: 0.030833840370178223
+Correct 2 out of 2
+Verified 2 out of 2
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 2
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [9.227979064005165, 6.325050919099322, 9.051708510911864, 5.823432612340719, 9.722200183630111, 7.969261984789167, 7.57844802354521, 7.19728327531048, 11.022011834481285]
+Total instance time: 0.026915788650512695
+Verified instance:  2
+Iteration time:  0.031171560287475586
+Running average verification time: 0.03094641367594401
+Correct 3 out of 3
+Verified 3 out of 3
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 3
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [19.177235029337858, 9.050248194830584, 12.193892206943488, 15.044050272174232, 9.335799569805145, 7.277987638183736, 13.488615978930232, 11.441821844073184, 10.613975040395806]
+Total instance time: 0.02505636215209961
+Verified instance:  3
+Iteration time:  0.028443098068237305
+Running average verification time: 0.030320584774017334
+Correct 4 out of 4
+Verified 4 out of 4
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 4
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.577400239280637, 18.71117604685446, 14.09741393070603, 17.802570553999054, 17.106575008327987, 12.974449916352583, 13.612391371405264, 14.53463935412735, 6.930442959676334]
+Total instance time: 0.02661275863647461
+Verified instance:  4
+Iteration time:  0.03041839599609375
+Running average verification time: 0.030340147018432618
+Correct 5 out of 5
+Verified 5 out of 5
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 5
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.365499972173891, 8.034973123424749, 9.311034557131793, 5.963345467103477, 13.727273266919182, 13.011485947976185, 7.296272003113807, 8.186095912001052, 10.547263984374824]
+Total instance time: 0.026398181915283203
+Verified instance:  5
+Iteration time:  0.030134201049804688
+Running average verification time: 0.03030582269032796
+Correct 6 out of 6
+Verified 6 out of 6
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 6
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [18.543031472413993, 11.578305671111472, 12.139739109260995, 12.375175128925473, 8.700777255665212, 13.867731947385826, 8.756826625953787, 5.22975468472817, 5.98425021570767]
+Total instance time: 0.0261232852935791
+Verified instance:  6
+Iteration time:  0.02977728843688965
+Running average verification time: 0.03023031779697963
+Correct 7 out of 7
+Verified 7 out of 7
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 7
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [12.595205227427567, 7.641280433586373, 6.378076221624906, 5.80860331029453, 0.8928172085570487, 5.3257514972610185, 10.504677941634073, 9.608204366125086, 5.169923405403476]
+Total instance time: 0.026223182678222656
+Verified instance:  7
+Iteration time:  0.030030012130737305
+Running average verification time: 0.03020527958869934
+Correct 8 out of 8
+Verified 8 out of 8
+Disproved 0 out of 0
+
+====================
+Verifying instance number: 8
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.551515529530489, 29.498030966816014, 14.640506303387951, 12.130274096262168, 12.575711959019317, -0.5194452424864702, 19.66893338567013, 4.700916377626644, 8.54519050615156]
+Adex found via initial DP
+Total instance time: 0.034937381744384766
+Disproved instance:  8
+Iteration time:  0.038243770599365234
+Running average verification time: 0.031098445256551106
+Correct 9 out of 9
+Verified 8 out of 8
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 9
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [17.38109209001392, 23.03733182401339, 17.32438632010611, 10.884667542635718, 5.006282620731136, 13.898371045555612, 27.800607593890597, 5.540572013630748, 9.832988222372016]
+Total instance time: 0.025394439697265625
+Verified instance:  9
+Iteration time:  0.02885150909423828
+Running average verification time: 0.030873751640319823
+Correct 10 out of 10
+Verified 9 out of 9
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 10
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [26.561673969777438, 10.439499468713493, 16.37492781716531, 23.033030167177195, 15.307284830333938, 11.045557759900309, 18.338605313847832, 13.488235555260555, 11.633456016291689]
+Total instance time: 0.02519369125366211
+Verified instance:  10
+Iteration time:  0.028537988662719727
+Running average verification time: 0.030661409551447086
+Correct 11 out of 11
+Verified 10 out of 10
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 11
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [8.80204612970866, 23.653106569355714, 10.61628253569845, 14.973627700761378, 14.32243408960796, 9.956286371018502, 22.840455547280538, 8.155602902348786, 18.305157195696175]
+Total instance time: 0.025600671768188477
+Verified instance:  11
+Iteration time:  0.029061555862426758
+Running average verification time: 0.030528088410695393
+Correct 12 out of 12
+Verified 11 out of 11
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 12
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.323188796328603, 20.695858058210916, 15.930202938634185, 7.341483348295704, 5.633138681576194, 8.992767967620761, 20.072877873870645, 8.368513339634378, 8.227262313161933]
+Total instance time: 0.026061296463012695
+Verified instance:  12
+Iteration time:  0.02973461151123047
+Running average verification time: 0.03046705172612117
+Correct 13 out of 13
+Verified 12 out of 12
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 13
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [20.855199111273116, 11.740698921953737, 14.54066883618709, 14.683168863173549, 11.261493022608539, 9.858417807995822, 10.280783369805524, 8.43874194346661, 7.756312711155204]
+Total instance time: 0.02533435821533203
+Verified instance:  13
+Iteration time:  0.02861332893371582
+Running average verification time: 0.030334642955235074
+Correct 14 out of 14
+Verified 13 out of 13
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 14
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.3693562323295, 10.678125006758263, 8.38551242253256, 9.746911770419231, 12.066251174530638, 13.09545338169532, 12.621974646005377, 7.83624198856807, 11.875916352664943]
+Total instance time: 0.025629281997680664
+Verified instance:  14
+Iteration time:  0.029087066650390625
+Running average verification time: 0.030251471201578777
+Correct 15 out of 15
+Verified 14 out of 14
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 15
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.188146780487848, 15.087274970578683, 9.64187278510774, 3.2246057838437294, 16.083807728341583, 10.99266154973084, 11.724019746114745, 7.34901864777468, 11.04021112778607]
+Total instance time: 0.025653839111328125
+Verified instance:  15
+Iteration time:  0.029129743576049805
+Running average verification time: 0.030181363224983215
+Correct 16 out of 16
+Verified 15 out of 15
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 16
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.235420589350904, 24.60891663774362, 14.038647737344954, 12.020844809396849, 5.94458489796714, 13.458321623234216, 18.741937549635157, 7.85951099034048, 9.260337929953]
+Total instance time: 0.025609493255615234
+Verified instance:  16
+Iteration time:  0.029072999954223633
+Running average verification time: 0.03011616538552677
+Correct 17 out of 17
+Verified 16 out of 16
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 17
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.40640564832468, 17.842574762060472, 10.28769488637168, 7.444775158338811, 19.756859969165507, 15.007569070928566, 32.48118518185958, 17.371691751438057, 9.766230127944906]
+Total instance time: 0.02556586265563965
+Verified instance:  17
+Iteration time:  0.029023408889770508
+Running average verification time: 0.030055456691318087
+Correct 18 out of 18
+Verified 17 out of 17
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 18
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [8.485892323598138, 17.719476741848457, 4.179785570851192, 8.969677491647039, 0.24349408357505364, 4.842662302930675, 12.76262584866325, 0.4887195589386675, 5.521087591588121]
+Total instance time: 0.024924755096435547
+Verified instance:  18
+Iteration time:  0.028205394744873047
+Running average verification time: 0.029958085009926243
+Correct 19 out of 19
+Verified 18 out of 18
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 19
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [12.741610273432272, 13.924635912975827, 12.638137255787862, 11.61758640511228, 9.517041932890518, 10.343517636754509, 9.326939227591748, 9.660069809660248, 4.30878500618458]
+Total instance time: 0.02655625343322754
+Verified instance:  19
+Iteration time:  0.030851125717163086
+Running average verification time: 0.030002737045288087
+Correct 20 out of 20
+Verified 19 out of 19
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 20
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [12.15205248343645, 10.444015569146636, 13.545912296604438, 5.785351649827061, 2.9069437841124186, 7.169112176233363, 20.17442027605435, 3.4179428901331192, 6.61067255147915]
+Total instance time: 0.025705575942993164
+Verified instance:  20
+Iteration time:  0.02923440933227539
+Running average verification time: 0.0299661500113351
+Correct 21 out of 21
+Verified 20 out of 20
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 21
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.450463119756664, 23.949833360194017, 16.55375886720752, 15.094731240692978, 11.554663444038704, 7.900318450677288, 25.069939214497367, 10.880504613134578, 17.759198164158075]
+Total instance time: 0.02563929557800293
+Verified instance:  21
+Iteration time:  0.02911210060119629
+Running average verification time: 0.029927329583601517
+Correct 22 out of 22
+Verified 21 out of 21
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 22
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [9.405786227865072, 18.71063952722936, 11.552779211810241, 15.617234311972616, 7.140875022524355, 9.592862358706217, 14.996600279503788, 11.079961705089096, 13.46304892337995]
+Total instance time: 0.02574014663696289
+Verified instance:  22
+Iteration time:  0.02928304672241211
+Running average verification time: 0.029899317285288936
+Correct 23 out of 23
+Verified 22 out of 22
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 23
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.484586554870646, 22.14408821223961, 16.67291157275554, 8.333923592088599, 14.337328688961922, 7.915618290917534, 21.211676895685073, 8.632558852162541, 10.80836869381251]
+Total instance time: 0.025374650955200195
+Verified instance:  23
+Iteration time:  0.02876567840576172
+Running average verification time: 0.0298520823319753
+Correct 24 out of 24
+Verified 23 out of 23
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 24
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.286619299220144, 10.247762428548937, 9.360075351144273, 10.933320219722313, 9.716083334325797, 10.40009995694237, 6.440093340661715, 11.42834216037013, 4.809040516432663]
+Total instance time: 0.026076555252075195
+Verified instance:  24
+Iteration time:  0.029677391052246094
+Running average verification time: 0.02984509468078613
+Correct 25 out of 25
+Verified 24 out of 24
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 25
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [33.92619143937822, 8.728525250768387, 20.92860883183566, 17.287083388270634, 15.018545868398785, 4.313270820880391, 17.072433022475487, 10.789445300711765, 10.6716125902421]
+Total instance time: 0.024742603302001953
+Verified instance:  25
+Iteration time:  0.028009891510009766
+Running average verification time: 0.02977450994344858
+Correct 26 out of 26
+Verified 25 out of 25
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 26
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.393988027907405, 14.339060426972935, 9.432465371084728, 7.334355576033454, 11.760400287089581, 11.593208051139559, 25.278090129174956, 14.518588210086282, 5.075994992422528]
+Total instance time: 0.02606940269470215
+Verified instance:  26
+Iteration time:  0.02967548370361328
+Running average verification time: 0.029770842304936162
+Correct 27 out of 27
+Verified 26 out of 26
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 27
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [20.20984884361232, 19.498222961199897, 15.954436141492573, 16.49954264499718, 18.952638053965988, 19.69202692367701, 15.350157854382054, 15.171057430801653, 7.147812482565391]
+Total instance time: 0.025644779205322266
+Verified instance:  27
+Iteration time:  0.02909994125366211
+Running average verification time: 0.029746881553104947
+Correct 28 out of 28
+Verified 27 out of 27
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 28
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [18.398929323348057, 10.29732590307919, 11.693781630906523, 18.51185767009824, 11.136837297920836, 12.439140026406685, 12.186621214497412, 9.04241761099518, 11.153065864443647]
+Total instance time: 0.025029659271240234
+Verified instance:  28
+Iteration time:  0.028304576873779297
+Running average verification time: 0.02969714690899027
+Correct 29 out of 29
+Verified 28 out of 28
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 29
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.158464442488976, 7.720219371366684, 6.453126266377621, 7.683482858190438, 6.682465609141552, 9.33912325688696, 11.620586905108361, 5.321571464670511, 8.864047096439007]
+Total instance time: 0.026004791259765625
+Verified instance:  29
+Iteration time:  0.02960038185119629
+Running average verification time: 0.0296939214070638
+Correct 30 out of 30
+Verified 29 out of 29
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 30
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [17.445523060380285, 15.565593543516734, 11.228843750231327, 14.14358705720373, 9.81882332296604, 24.36906390094287, 8.660774827448966, 9.854144603565523, 6.34533792195284]
+Total instance time: 0.025436878204345703
+Verified instance:  30
+Iteration time:  0.028891563415527344
+Running average verification time: 0.02966803889120779
+Correct 31 out of 31
+Verified 30 out of 30
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 31
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.666070025452155, 8.684832009194892, 7.295324318147806, 4.569053204581999, 7.4323895993487, 12.652186279689397, 7.348397330705481, 7.393393939171881, 6.123363328039488]
+Total instance time: 0.02616596221923828
+Verified instance:  31
+Iteration time:  0.030286073684692383
+Running average verification time: 0.02968735247850418
+Correct 32 out of 32
+Verified 31 out of 31
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 32
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [20.766649522281742, 19.100872442211333, 11.273040121405188, 15.378604007800398, 8.165558248797215, 19.009529780141232, 14.824072342199496, 11.558221625104897, 10.109981771983003]
+Total instance time: 0.025450944900512695
+Verified instance:  32
+Iteration time:  0.02890944480895996
+Running average verification time: 0.029663779518821022
+Correct 33 out of 33
+Verified 32 out of 32
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 33
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [0.6894204739161467, 14.736964253095627, 6.486204526902826, 16.33510009557574, 11.5701513285166, 2.9549121938153253, 12.261774476032583, 11.810014024717852, 9.115631067531215]
+Total instance time: 0.025049686431884766
+Verified instance:  33
+Iteration time:  0.028354167938232422
+Running average verification time: 0.029625261531156653
+Correct 34 out of 34
+Verified 33 out of 33
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 34
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [19.668733439630195, 14.37978504031199, 8.623922397312672, 9.24404369553991, 17.820171905514457, 18.62153631841491, 31.933183638058765, 11.472452053669619, 8.921647958275372]
+Total instance time: 0.025493144989013672
+Verified instance:  34
+Iteration time:  0.028961896896362305
+Running average verification time: 0.029606308255876814
+Correct 35 out of 35
+Verified 34 out of 34
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 35
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.440538410601357, 9.59267736600346, 8.365522431614952, 19.673987590278607, 16.55669246934149, 19.87403074552636, 12.653988196417139, 9.720647740674506, 11.534308052636437]
+Total instance time: 0.025192737579345703
+Verified instance:  35
+Iteration time:  0.028487205505371094
+Running average verification time: 0.029575222068362765
+Correct 36 out of 36
+Verified 35 out of 35
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 36
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.018086335130558, 11.910097708037746, 4.795036502276934, 5.110679247547248, 15.25474889323167, 13.191872101292901, 23.042446833069683, 9.67293288990343, 6.254855897702007]
+Total instance time: 0.02543497085571289
+Verified instance:  36
+Iteration time:  0.02896404266357422
+Running average verification time: 0.029558703706071183
+Correct 37 out of 37
+Verified 36 out of 36
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 37
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.855615834034502, 11.650132588657991, 9.096484007843118, 6.472004510793413, 9.044020697967895, 11.307874134750755, 9.608615275942638, 6.29914925227216, 8.960746168584029]
+Total instance time: 0.026110172271728516
+Verified instance:  37
+Iteration time:  0.029714584350585938
+Running average verification time: 0.029562805828295256
+Correct 38 out of 38
+Verified 37 out of 37
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 38
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [6.355838743054084, 5.383829426580581, 2.993022547678395, 14.185055118363142, 10.234978289232526, 7.665714056374295, 11.765174245383703, 6.036015045123598, 14.72318788357526]
+Total instance time: 0.025669097900390625
+Verified instance:  38
+Iteration time:  0.029128551483154297
+Running average verification time: 0.02955167110149677
+Correct 39 out of 39
+Verified 38 out of 38
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 39
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [9.845979275797447, 7.441834546875199, 6.701121006249189, 5.842848762190574, 8.595811321001507, 6.458026078695429, 10.104815043418402, 3.828430338927687, 8.6152584786677]
+Total instance time: 0.026049375534057617
+Verified instance:  39
+Iteration time:  0.029680490493774414
+Running average verification time: 0.02955489158630371
+Correct 40 out of 40
+Verified 39 out of 39
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 40
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [9.571202299960209, 4.529587665377356, 6.399165557918023, 8.504028056433349, 7.342175650325306, 9.209964935269774, 5.310007161909266, 7.033133837734674, 8.389304822993454]
+Total instance time: 0.026872634887695312
+Verified instance:  40
+Iteration time:  0.031126976013183594
+Running average verification time: 0.029593235108910536
+Correct 41 out of 41
+Verified 40 out of 40
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 41
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.254105977946555, 10.325493467718877, 5.33413608279838, 5.137046213330741, 12.650946271945188, 12.913073881228184, 23.3225191984563, 12.440230000768366, 6.583309476467045]
+Total instance time: 0.025734424591064453
+Verified instance:  41
+Iteration time:  0.029335737228393555
+Running average verification time: 0.029587104206993467
+Correct 42 out of 42
+Verified 41 out of 41
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 42
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [18.962923051857683, 15.791436286984096, 19.920064137187122, 15.057102464240169, 14.904224459998064, 17.97837088920794, 11.020424306204745, 12.019938097318875, 8.062471521856708]
+Total instance time: 0.025359153747558594
+Verified instance:  42
+Iteration time:  0.028745412826538086
+Running average verification time: 0.029567529988843343
+Correct 43 out of 43
+Verified 42 out of 42
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 43
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [9.13146595289007, 2.962341214108868, 4.300711620514109, 5.755858672689802, 6.836899729924217, 5.841890621397296, 6.994278127447264, 6.876062860962467, 13.024437596552481]
+Total instance time: 0.02562403678894043
+Verified instance:  43
+Iteration time:  0.029077768325805664
+Running average verification time: 0.02955639904195612
+Correct 44 out of 44
+Verified 43 out of 43
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 44
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [10.50888962369659, 4.125154589511082, 5.240815223963028, 7.17700414525608, 2.4529491887601873, 7.9090956900903375, 8.89812684885445, 4.607703890929039, 5.0556621373714465]
+Total instance time: 0.025846004486083984
+Verified instance:  44
+Iteration time:  0.029372692108154297
+Running average verification time: 0.029552316665649413
+Correct 45 out of 45
+Verified 44 out of 44
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 45
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [5.200916430729849, 13.51182921905605, 7.245339098459143, 2.4076585051516988, 6.9118692996572815, 2.4766071043597293, 8.011282287367479, 0.004453635727871941, 3.443897328105436]
+Total instance time: 0.026032209396362305
+Verified instance:  45
+Iteration time:  0.029635190963745117
+Running average verification time: 0.02955411828082541
+Correct 46 out of 46
+Verified 45 out of 45
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 46
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.347434736060926, 6.334594125525482, 4.12617675775815, 5.117777477954442, 6.602109670257991, 12.182838457140573, 9.521933764275879, 5.598187764632279, 7.302000555005844]
+Total instance time: 0.025972366333007812
+Verified instance:  46
+Iteration time:  0.029579639434814453
+Running average verification time: 0.02955466128410177
+Correct 47 out of 47
+Verified 46 out of 46
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 47
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.152660524970067, 10.09510242491405, 9.328648638946845, 15.057381067117612, 17.80324761187505, 11.864430666733103, 18.343437905237604, 10.812014432284593, 19.39506264450965]
+Total instance time: 0.026029586791992188
+Verified instance:  47
+Iteration time:  0.029690265655517578
+Running average verification time: 0.029557486375172932
+Correct 48 out of 48
+Verified 47 out of 47
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 48
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [20.201648197275944, 22.291151682704044, 20.639574317886257, 16.823954978868482, 14.787006410409921, 19.1855032312914, 13.506443208923184, 10.89526994149828, 5.31721079571156]
+Total instance time: 0.025447368621826172
+Verified instance:  48
+Iteration time:  0.028801918029785156
+Running average verification time: 0.029542066613022163
+Correct 49 out of 49
+Verified 48 out of 48
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 49
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.814572081494426, 23.065992560350544, 16.830092038887322, 20.11439807125381, 15.62867166422308, 11.828941060191331, 11.80937542522379, 12.214281529720836, 6.735769589732303]
+Total instance time: 0.02566361427307129
+Verified instance:  49
+Iteration time:  0.029118061065673828
+Running average verification time: 0.029533586502075194
+Correct 50 out of 50
+Verified 49 out of 49
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 50
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [6.774530145922144, 17.029519661904693, 11.504291243861339, 9.644006658648983, 10.027268603566565, 7.568052888645939, 17.09098307907157, 10.40475973991693, 15.793659133592003]
+Total instance time: 0.025703907012939453
+Verified instance:  50
+Iteration time:  0.029161453247070312
+Running average verification time: 0.029526289771584904
+Correct 51 out of 51
+Verified 50 out of 50
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 51
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.186279673989027, 21.97634729654132, 8.206072746002183, 16.20524985606237, 8.92492343427628, 19.103946821197404, 12.074090348846205, 9.321701869296195, 12.215553235002]
+Total instance time: 0.02480912208557129
+Verified instance:  51
+Iteration time:  0.027948856353759766
+Running average verification time: 0.029495954513549805
+Correct 52 out of 52
+Verified 51 out of 51
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 52
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.543798578175132, 23.105457502097654, 17.549624095024406, 6.59778935070767, 12.041912888184953, 9.827045680093377, 15.280230570345772, 10.282501783107929, 8.378798086931253]
+Total instance time: 0.02563953399658203
+Verified instance:  52
+Iteration time:  0.02911210060119629
+Running average verification time: 0.029488711986901624
+Correct 53 out of 53
+Verified 52 out of 52
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 53
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [10.344687814520327, 13.02269712296205, 8.399309714287307, 1.4399141897097438, 8.459403958110597, 6.5246140244840065, 9.124322624536369, 5.479303058239881, 5.831965372959062]
+Total instance time: 0.026268482208251953
+Verified instance:  53
+Iteration time:  0.029880046844482422
+Running average verification time: 0.02949595892870868
+Correct 54 out of 54
+Verified 53 out of 53
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 54
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.307499205578887, 35.15896256114614, 19.837119854589233, 24.530612354304317, 21.0289226714467, 11.220257723828947, 34.46806861868442, 13.102574691416022, 24.93292310391091]
+Total instance time: 0.025023460388183594
+Verified instance:  54
+Iteration time:  0.028308868408203125
+Running average verification time: 0.029474375464699484
+Correct 55 out of 55
+Verified 54 out of 54
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 55
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.25331267119388, 9.741925200862912, 12.930900461253806, 13.974796371546834, 11.573593577395341, 9.631416181591263, 12.281122795686723, 5.281413145679108, 11.181750404822887]
+Total instance time: 0.02528071403503418
+Verified instance:  55
+Iteration time:  0.028560400009155273
+Running average verification time: 0.02945805447442191
+Correct 56 out of 56
+Verified 55 out of 55
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 56
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [22.78838747612182, 25.379196441029777, 21.700188331745196, 24.253794681900075, 18.456696369060563, 15.810077478782606, 17.408040996034554, 17.227434872701927, 12.495333675878673]
+Total instance time: 0.025425195693969727
+Verified instance:  56
+Iteration time:  0.02887725830078125
+Running average verification time: 0.02944786506786681
+Correct 57 out of 57
+Verified 56 out of 56
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 57
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [10.40490638818183, 7.805792852138595, 8.709540081491038, 7.3718364305555, 10.807569161731536, 12.18226105142333, 6.43776936829937, 7.681796434260403, 9.393727256461233]
+Total instance time: 0.026377201080322266
+Verified instance:  57
+Iteration time:  0.030490636825561523
+Running average verification time: 0.02946584389127534
+Correct 58 out of 58
+Verified 57 out of 57
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 58
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [17.066133655871205, 24.554108230695, 16.795956497995824, 8.524578114699164, 5.883541416778387, 9.859407111575564, 22.287145675365718, 7.698677146450077, 12.301279504206407]
+Total instance time: 0.02559041976928711
+Verified instance:  58
+Iteration time:  0.029047727584838867
+Running average verification time: 0.029458757174217094
+Correct 59 out of 59
+Verified 58 out of 58
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 59
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [4.6975069810395045, 5.800585915207529, 10.681086799181166, 6.457254535113304, 4.79398773440775, 6.232710916380774, 1.9934975522190284, 5.340102147185686, 5.2444298887051]
+Total instance time: 0.02645134925842285
+Verified instance:  59
+Iteration time:  0.03063225746154785
+Running average verification time: 0.029478315512339273
+Correct 60 out of 60
+Verified 59 out of 59
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 60
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [18.958992278526473, 21.32473422967019, 12.20061533434871, 5.895172580530545, 19.83216895326289, 14.89336583119836, 31.21220788881624, 15.256479693970132, 11.127642318385874]
+Total instance time: 0.02534341812133789
+Verified instance:  60
+Iteration time:  0.028729915618896484
+Running average verification time: 0.029466046661627096
+Correct 61 out of 61
+Verified 60 out of 60
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 61
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [7.3759668302477275, 22.69484584909257, 4.810831053983467, 5.796987905992024, 14.87641381814676, 6.012152522846428, 10.026105161335526, 14.114672264264543, 5.684079333888542]
+Total instance time: 0.025407791137695312
+Verified instance:  61
+Iteration time:  0.028800249099731445
+Running average verification time: 0.02945530799127394
+Correct 62 out of 62
+Verified 61 out of 61
+Disproved 1 out of 1
+
+====================
+Verifying instance number: 62
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [6.149643926984337, 11.290289480300203, 3.6812269786849003, 3.5299100953247677, 3.614850511147508, -1.2513331155342273, 3.143975776895777, 2.4692009068562815, -0.8027433661035226]
+Adex found via initial DP
+Total instance time: 0.03567910194396973
+Disproved instance:  62
+Iteration time:  0.03991580009460449
+Running average verification time: 0.029621347548469665
+Correct 63 out of 63
+Verified 61 out of 61
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 63
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.626008498186913, 12.160210952611127, 2.148805015400485, 13.480036117311446, 8.482993195549335, 19.318166507357837, 10.706030458096034, 4.840748490084861, 5.360344928742675]
+Total instance time: 0.025731563568115234
+Verified instance:  63
+Iteration time:  0.029242753982543945
+Running average verification time: 0.029615432024002075
+Correct 64 out of 64
+Verified 62 out of 62
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 64
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [21.40646574165, 21.079126724629646, 8.679024573046902, 6.5923981393392745, 14.629974602478377, 17.398911006538476, 33.334384320302505, 13.417438628844605, 7.369775326843463]
+Total instance time: 0.025254249572753906
+Verified instance:  64
+Iteration time:  0.02852606773376465
+Running average verification time: 0.02959867257338304
+Correct 65 out of 65
+Verified 63 out of 63
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 65
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [5.322684348691022, 6.809112078669842, 6.543633334910322, 2.508802470164161, 4.609095171061263, 7.8663688556431755, 5.40087574147638, 3.049240286297168, -0.26552349356102134]
+No adex found via attack
+Verifying gt tuple  (4, 9, 0)
+Verifying query  sample_0_gt_tuple_4_9_0
+deep poly lower bounds: [-2.0212760347564136]
+Unstable neurons post DP: 151
+alpha lower bounds: [508.9755017707935]
+Unstable neurons post alpha: 151
+Total instance time: 1.4075958728790283
+Verified instance:  65
+Iteration time:  1.4204308986663818
+Running average verification time: 0.05067188812024666
+Correct 66 out of 66
+Verified 64 out of 64
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 66
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [4.86897496880089, 17.561985025299677, 10.358423767105645, 12.368233269711517, 8.629384034322236, 9.110564421558035, 14.694241344183387, 9.299633916945602, 12.57163606003704]
+Total instance time: 0.02571415901184082
+Verified instance:  66
+Iteration time:  0.029538869857788086
+Running average verification time: 0.05035646993722489
+Correct 67 out of 67
+Verified 65 out of 65
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 67
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [16.654083214212704, 17.041962747956884, 13.042568226861668, 10.984305840439529, 10.83066702620374, 13.44376179087624, 9.781032811363719, 9.449115406875356, 4.2475992435498835]
+Total instance time: 0.02563309669494629
+Verified instance:  67
+Iteration time:  0.02842092514038086
+Running average verification time: 0.05003388839609483
+Correct 68 out of 68
+Verified 66 out of 66
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 68
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.279063467411477, 14.20740167362267, 10.064190752270367, 13.737086449322566, 8.957308968599595, 20.600297163594874, 11.272513717360177, 7.038991089933917, 6.928472228436797]
+Total instance time: 0.025501251220703125
+Verified instance:  68
+Iteration time:  0.028286457061767578
+Running average verification time: 0.049718708231829216
+Correct 69 out of 69
+Verified 67 out of 67
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 69
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [31.06605560591975, 11.663358747304654, 15.463506166529559, 27.648674322474626, 8.692803336487305, 6.96769517303138, 16.623121191783508, 19.36750311856686, 14.012651706904185]
+Total instance time: 0.025305747985839844
+Verified instance:  69
+Iteration time:  0.028092622756958008
+Running average verification time: 0.04940976415361677
+Correct 70 out of 70
+Verified 68 out of 68
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 70
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.65648717509032, 18.882697896613678, 10.869359959302427, 7.735063278825931, 19.083757910568277, 15.032789813566485, 30.80286475026031, 17.024703932464316, 9.56728525680142]
+Total instance time: 0.025726318359375
+Verified instance:  70
+Iteration time:  0.028656482696533203
+Running average verification time: 0.04911746441478461
+Correct 71 out of 71
+Verified 69 out of 69
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 71
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [33.24547043701936, 14.467746537389475, 21.559979698188965, 27.361155137677464, 17.251708220648098, 11.461039644422222, 21.89681012115476, 15.64993952789168, 15.427695508784433]
+Total instance time: 0.02527022361755371
+Verified instance:  71
+Iteration time:  0.028537511825561523
+Running average verification time: 0.04883163173993429
+Correct 72 out of 72
+Verified 70 out of 70
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 72
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.171133737195394, 13.426431547693962, 5.922313197112979, 22.418859225828164, 14.39859657533053, 18.952935930493055, 12.68013762325219, 9.055884455437617, 15.370456417388647]
+Total instance time: 0.025586366653442383
+Verified instance:  72
+Iteration time:  0.028987646102905273
+Running average verification time: 0.048559796320248955
+Correct 73 out of 73
+Verified 71 out of 71
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 73
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [12.180479943488002, 8.365736179628781, 9.300002222289628, 7.059767835184224, 6.774737101488129, 11.58072408636698, 24.284695161484652, 1.3441972474218926, 2.799528272016922]
+Total instance time: 0.02579474449157715
+Verified instance:  73
+Iteration time:  0.02868485450744629
+Running average verification time: 0.04829121602548135
+Correct 74 out of 74
+Verified 72 out of 72
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 74
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [12.103182726472179, 11.527186352041555, 8.968737488485766, 6.088651864622771, 9.330225578062159, 11.002844480779189, 8.90698229775938, 6.189188070212014, 8.411827861837518]
+Total instance time: 0.026213645935058594
+Verified instance:  74
+Iteration time:  0.029265642166137695
+Running average verification time: 0.04803754170735677
+Correct 75 out of 75
+Verified 73 out of 73
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 75
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [19.618493427383953, 11.363123200330897, 11.637436021868403, 4.625316293002648, 9.19500653022208, 12.424135069604866, 25.113745289074657, 10.253884063048636, 7.524004097112888]
+Total instance time: 0.025963783264160156
+Verified instance:  75
+Iteration time:  0.02892470359802246
+Running average verification time: 0.047786056995391846
+Correct 76 out of 76
+Verified 74 out of 74
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 76
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.021724925485891, 10.263494864590903, 9.26400049909583, 8.443946139435274, 3.8061815586692163, 11.344601187824178, 11.624859390487332, 6.848051359349829, 7.076162832303543]
+Total instance time: 0.02648186683654785
+Verified instance:  76
+Iteration time:  0.029545068740844727
+Running average verification time: 0.04754916104403409
+Correct 77 out of 77
+Verified 75 out of 75
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 77
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [9.290441741228936, 8.744073688697696, 8.749797893047038, 11.813808890123832, 12.458100166395315, 12.51829657483054, 6.270822327458319, 10.039983508486587, 8.06176070723033]
+Total instance time: 0.025897979736328125
+Verified instance:  77
+Iteration time:  0.02884674072265625
+Running average verification time: 0.04730938642452925
+Correct 78 out of 78
+Verified 76 out of 76
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 78
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [8.43143079219456, 5.460091542558484, 8.374168788506289, 5.092333448912982, 1.3361120683830796, 7.627950225208002, 14.090482070661228, 4.459287107695253, 1.1144369057227719]
+Total instance time: 0.026488065719604492
+Verified instance:  78
+Iteration time:  0.03011488914489746
+Running average verification time: 0.04709173456023011
+Correct 79 out of 79
+Verified 77 out of 77
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 79
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [17.99630814994424, 19.2576615503591, 11.5831683331814, 6.926644060707869, 15.862166872133578, 16.116328998374307, 33.04819174992409, 11.176210551081585, 5.787153349770831]
+Total instance time: 0.025295734405517578
+Verified instance:  79
+Iteration time:  0.028597116470336914
+Running average verification time: 0.046860551834106444
+Correct 80 out of 80
+Verified 78 out of 78
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 80
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.863551116584032, 17.33870484232486, 14.210461892061431, 10.340677078786703, 7.710119065629914, 10.14986193814971, 22.325272595336497, 13.118466236719707, 2.22600553183824]
+Total instance time: 0.02607250213623047
+Verified instance:  80
+Iteration time:  0.029015064239501953
+Running average verification time: 0.046640237172444664
+Correct 81 out of 81
+Verified 79 out of 79
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 81
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.78061987176643, 21.513939647419406, 13.283699530641107, 15.127873115982144, 14.346925277360404, 8.343214353435517, 17.937222184086448, 12.343647503015383, 14.38038591774623]
+Total instance time: 0.025683879852294922
+Verified instance:  81
+Iteration time:  0.02909255027770996
+Running average verification time: 0.04642624099080155
+Correct 82 out of 82
+Verified 80 out of 80
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 82
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [22.447460784609895, 13.927286040471442, 11.872148779371534, 21.730930570472317, 22.085203682368743, 23.650516499250873, 14.759425737969607, 12.372912507573503, 19.090972722020314]
+Total instance time: 0.02532172203063965
+Verified instance:  82
+Iteration time:  0.02863311767578125
+Running average verification time: 0.04621186601110252
+Correct 83 out of 83
+Verified 81 out of 81
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 83
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [12.221449904651227, 14.890029619096305, 11.568783564789017, 10.023798422812579, 10.27037554549986, 10.331028104900806, 21.705156572136637, 14.050764918343365, 4.667461271313178]
+Total instance time: 0.026061534881591797
+Verified instance:  83
+Iteration time:  0.029610633850097656
+Running average verification time: 0.04601423229490008
+Correct 84 out of 84
+Verified 82 out of 82
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 84
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.991634613086369, 21.090830010302867, 12.59108010339324, 10.98232197144297, 9.37155923753306, 9.284875986777951, 8.32318823666192, 17.403712640944175, 8.858550496411098]
+Total instance time: 0.025804758071899414
+Verified instance:  84
+Iteration time:  0.029281139373779297
+Running average verification time: 0.04581737237818101
+Correct 85 out of 85
+Verified 83 out of 83
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 85
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [21.85336540091544, 22.27683052457958, 22.165108340443474, 19.705449443571368, 15.169911549206635, 17.13279113641735, 14.394474564090753, 11.780741602880603, 9.067029714378863]
+Total instance time: 0.02513885498046875
+Verified instance:  85
+Iteration time:  0.028433561325073242
+Running average verification time: 0.045615235040354175
+Correct 86 out of 86
+Verified 84 out of 84
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 86
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [17.298099966905493, 13.238879175384792, 10.330308379490067, 8.982756726594422, 16.557497092330777, 15.632677913564436, 29.712223240289735, 10.905878976969205, 7.205945634295782]
+Total instance time: 0.025982141494750977
+Verified instance:  86
+Iteration time:  0.029520750045776367
+Running average verification time: 0.04543024095995673
+Correct 87 out of 87
+Verified 85 out of 85
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 87
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.738542664152105, 11.848494266483133, 5.891588079618977, 5.684493645751171, 4.819199854864874, 11.65647703538282, 2.25011324550828, 7.837096355638328, 4.544519635880726]
+Total instance time: 0.02565908432006836
+Verified instance:  87
+Iteration time:  0.02896428108215332
+Running average verification time: 0.045243127779527145
+Correct 88 out of 88
+Verified 86 out of 86
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 88
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [14.30073391851418, 25.99769876624101, 15.234556981068486, 20.94937870276538, 12.208408993391847, 13.712259494152946, 22.645949722340582, 15.097108720999648, 23.25356668037586]
+Total instance time: 0.025515317916870117
+Verified instance:  88
+Iteration time:  0.029007673263549805
+Running average verification time: 0.04506070694226897
+Correct 89 out of 89
+Verified 87 out of 87
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 89
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [8.755441994313536, 5.733692745282223, 7.385221799874369, 5.358184773449809, 10.644685577698336, 7.190383840266432, 9.026270064987095, 6.4641630945839825, 10.390079551467231]
+Total instance time: 0.026254653930664062
+Verified instance:  89
+Iteration time:  0.029901981353759766
+Running average verification time: 0.0448922766579522
+Correct 90 out of 90
+Verified 88 out of 88
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 90
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.953342293858325, 19.36108221430846, 10.75157577004546, 17.113915489280135, 7.997578237787853, 20.16012004123491, 14.629221818776955, 6.092283891105119, 7.623757278023781]
+Total instance time: 0.02563166618347168
+Verified instance:  90
+Iteration time:  0.029166698455810547
+Running average verification time: 0.044719468106280316
+Correct 91 out of 91
+Verified 89 out of 89
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 91
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [15.469467878956161, 22.842731860048815, 13.783290163515886, 12.38472148428243, 10.174669858426558, 8.890365290128738, 23.56302129940311, 11.855382650208918, 17.097357129199292]
+Total instance time: 0.025871992111206055
+Verified instance:  91
+Iteration time:  0.029370546340942383
+Running average verification time: 0.04455263200013534
+Correct 92 out of 92
+Verified 90 out of 90
+Disproved 2 out of 2
+
+====================
+Verifying instance number: 92
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [6.891792721009926, 4.44907814936315, 4.204878814389138, 2.787665358575622, -1.4187101841832348, 6.042716755772492, 8.852613022889122, 1.3416193734698392, 0.9228443084989304]
+Adex found via initial DP
+Total instance time: 0.036185264587402344
+Disproved instance:  92
+Iteration time:  0.04045510292053223
+Running average verification time: 0.044508572547666485
+Correct 93 out of 93
+Verified 90 out of 90
+Disproved 3 out of 3
+
+====================
+Verifying instance number: 93
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.016821572250082, 9.090885678536157, 9.831373650659756, 10.804809172154513, 5.839411164355573, 21.93479062349387, 10.985196115101802, 7.257759459108665, 3.9796365460915237]
+Total instance time: 0.02547287940979004
+Verified instance:  93
+Iteration time:  0.02876877784729004
+Running average verification time: 0.0443411279231944
+Correct 94 out of 94
+Verified 91 out of 91
+Disproved 3 out of 3
+
+====================
+Verifying instance number: 94
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [13.262386036118267, 7.774098765118757, 9.972050802261297, 9.489224862593616, 10.947171986551146, 10.56476288493695, 13.267126641512471, 4.426897804016308, 11.342005117889675]
+Total instance time: 0.025689125061035156
+Verified instance:  94
+Iteration time:  0.029169321060180664
+Running average verification time: 0.044181424693057414
+Correct 95 out of 95
+Verified 92 out of 92
+Disproved 3 out of 3
+
+====================
+Verifying instance number: 95
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [6.630320338370222, 20.788668400243232, 9.242514214772305, 11.652233605340356, 10.689981893216887, 2.9146739166236486, 13.732350129202798, 4.036132624245336, 3.0901929488126045]
+Total instance time: 0.026011943817138672
+Verified instance:  95
+Iteration time:  0.029564619064331055
+Running average verification time: 0.044029166301091514
+Correct 96 out of 96
+Verified 93 out of 93
+Disproved 3 out of 3
+
+====================
+Verifying instance number: 96
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.581462570074404, 4.350253232412683, 2.2049529303480484, 2.7520397997731396, 3.2117400789410637, 11.168631266932156, 4.123894539559347, 4.172148590058389, 2.170195575206009]
+Total instance time: 0.02703714370727539
+Verified instance:  96
+Iteration time:  0.03124380111694336
+Running average verification time: 0.043897358412595136
+Correct 97 out of 97
+Verified 94 out of 94
+Disproved 3 out of 3
+
+====================
+Verifying instance number: 97
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [11.595731809683791, 8.102807048355324, 2.163234252634556, 3.3472292880412953, 7.142822101238437, 13.247358835729822, 16.23966692124419, 3.3585736749609953, 9.543201352379075]
+Total instance time: 0.025911808013916016
+Verified instance:  97
+Iteration time:  0.029469966888427734
+Running average verification time: 0.04375014013173629
+Correct 98 out of 98
+Verified 95 out of 95
+Disproved 3 out of 3
+
+====================
+Verifying instance number: 98
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [8.783128484494846, 17.356672626295712, 11.686512426057025, 15.161289994577569, 15.283571168584103, 5.42432996938363, 20.219854287724115, 10.454491799168546, 16.652826054134408]
+Total instance time: 0.025955915451049805
+Verified instance:  98
+Iteration time:  0.029465436935424805
+Running average verification time: 0.043605850200460414
+Correct 99 out of 99
+Verified 96 out of 96
+Disproved 3 out of 3
+
+====================
+Verifying instance number: 99
+Analyzing 1 input regions with at most 784/784 non-zero-width inputs and neurons-parameters: 5572-246749
+deep poly lower bounds: [18.973233849550265, 29.548262238413507, 14.99258583385723, 10.583359845844758, 7.518591267461552, 13.845582636423037, 20.205213561521557, 8.86879393835985, 10.848481895581724]
+Total instance time: 0.02567124366760254
+Verified instance:  99
+Iteration time:  0.029225826263427734
+Running average verification time: 0.043462049961090085
+Correct 100 out of 100
+Verified 97 out of 97
+Disproved 3 out of 3
+
+Total time:  5.252659559249878

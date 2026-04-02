@@ -1,0 +1,448 @@
+
+Device Info:
+0: NVIDIA GeForce RTX 4080 SUPER
+
+Python Version:
+3.7.16 (default, Jan 17 2023, 22:20:44) 
+[GCC 11.2.0]
+
+Torch Version:
+1.13.1+cu117
+CUDA Version:
+11.7
+CUDA PATH:
+None
+CUDA Home:
+None
+
+Hostname: szasz-System-Product-Name
+
+Environment Info:
+absl-py==2.1.0
+appdirs==1.4.4
+astunparse==1.6.3
+attrs==24.2.0
+black==23.3.0
+bunch==1.0.1
+cachetools==5.5.0
+certifi @ file:///croot/certifi_1671487769961/work/certifi
+cfgv==3.3.1
+chardet==5.2.0
+charset-normalizer==3.4.1
+click==8.1.8
+coloredlogs==15.0.1
+comet-ml==3.32.6
+configobj==5.0.6
+coverage==7.2.7
+cycler==0.11.0
+dill==0.3.7
+distlib==0.3.9
+dulwich==0.22.1
+everett==3.1.0
+exceptiongroup==1.2.2
+filelock==3.12.2
+flatbuffers==1.12
+fonttools==4.38.0
+gast==0.4.0
+google-auth==2.37.0
+google-auth-oauthlib==0.4.6
+google-pasta==0.2.0
+graphviz==0.8.4
+grpcio==1.62.3
+gurobipy==9.1.2
+h5py==3.8.0
+humanfriendly==10.0
+identify==2.5.24
+idna==3.10
+importlib-metadata==6.7.0
+iniconfig==1.1.1
+jsonschema==3.2.0
+keras==2.9.0
+Keras-Preprocessing==1.1.2
+kiwisolver==1.4.5
+libclang==18.1.1
+Markdown==3.4.4
+MarkupSafe==2.1.5
+matplotlib==3.5.3
+mpmath==1.3.0
+mxnet==1.9.1
+mypy-extensions==0.4.3
+nodeenv==1.9.1
+numpy==1.21.6
+nvidia-cublas-cu11==11.10.3.66
+nvidia-cuda-nvrtc-cu11==11.7.99
+nvidia-cuda-runtime-cu11==11.7.99
+nvidia-cudnn-cu11==8.5.0.96
+nvidia-ml-py3==7.352.0
+oauthlib==3.2.2
+onnx==1.14.1
+onnxruntime==1.14.1
+opt-einsum==3.3.0
+packaging==24.0
+pandas==1.3.5
+pathspec==0.11.2
+Pillow==9.1.1
+pip==22.3.1
+platformdirs==2.6.1
+pluggy==1.2.0
+pre-commit==2.21.0
+protobuf==3.20.2
+py==1.10.0
+pyasn1==0.5.1
+pyasn1-modules==0.3.0
+pyparsing==2.4.7
+pyrsistent==0.19.3
+pytest==7.4.4
+pytest-cov==4.1.0
+python-box==6.1.0
+python-dateutil==2.9.0.post0
+pytz==2024.2
+PyYAML==5.4.1
+regex==2024.4.16
+requests==2.31.0
+requests-oauthlib==2.0.0
+requests-toolbelt==1.0.0
+rsa==4.9
+semantic-version==2.10.0
+sentry-sdk==2.20.0
+setuptools==65.6.3
+simplejson==3.19.3
+six==1.16.0
+sympy==1.10.1
+tensorboard==2.9.0
+tensorboard-data-server==0.6.1
+tensorboard-plugin-wit==1.8.1
+tensorflow==2.9.0
+tensorflow-estimator==2.9.0
+tensorflow-io-gcs-filesystem==0.34.0
+termcolor==2.3.0
+toml==0.10.2
+tomli==2.0.1
+torch==1.13.1
+torchvision==0.14.1
+tqdm==4.67.1
+typed-ast==1.4.3
+typing-extensions==3.10.0.0
+urllib3==2.0.7
+virtualenv==20.21.1
+websocket-client==1.3.3
+Werkzeug==2.2.3
+wheel==0.38.4
+wrapt==1.16.0
+wurlitzer==3.1.1
+zipp==3.4.1
+
+Args:
+random_seed: 0
+timeout: 600
+experiment_name: pattern3
+use_gpu: True
+dtype: Dtype.float64
+load_eager: False
+logger:
+  comet_options: {'api_key': '-', 'project_name': '-', 'workspace': '-', 'disabled': True}
+input_dim: (1, 28, 28)
+test_data_path: test_data/mnist_test_1000.csv
+benchmark_instances_path: 
+eps: 0.1
+network:
+  path: /home/szasz/work/svs-futtatas/Models/wk17a_order_pattern_1_f64_adversary.pth
+  n_layers: None
+  n_neurons_per_layer: None
+normalization_means: [0.0]
+normalization_stds: [1.0]
+verifier:
+  optimizer:
+    alpha:
+      optimize: True
+      lr: 0.1
+      opt_iterations: 100
+      bab_opt_iterations: 100
+    beta:
+      lr: 0.05
+    prima:
+      optimize: True
+      lr: 0.01
+      opt_iterations: 100
+      hyperparameters:
+        sparse_n: 50
+        K: 3
+        s: 1
+        num_proc_to_compute_constraints: 2
+        max_number_of_parallel_input_constraint_queries: 10000
+        max_unstable_nodes_considered_per_layer: 1000
+        min_relu_transformer_area_to_be_considered: 0.01
+        fraction_of_constraints_to_keep: 1.0
+        random_prima_groups: PrimaGroupRandomness.none
+        prima_sparsity_factor: 1.0
+      bab_opt_iterations: 100
+    lr:
+      peak_scaling_factor: 2.0
+      final_div_factor: 10.0
+    parameter_sharing_config:
+      entries: []
+    parameter_sharing_layer_id_filter: None
+  bab:
+    batch_sizes: [8, 8, 8, 8, 4, 4, 4, 4, 2, 2]
+    branching_config:
+      method: BranchingMethod.babsr
+      use_prima_contributions: False
+      use_optimized_slopes: False
+      use_beta_contributions: False
+      propagation_effect_mode: PropagationEffectMode.bias
+      use_indirect_effect: False
+      reduce_op: ReduceOp.min
+      use_abs: True
+      use_cost_adjusted_scores: False
+    recompute_intermediate_bounds_after_branching: True
+    run_BaB: True
+  backsubstitution:
+    use_dependence_sets: True
+    use_early_termination: True
+    box_pass: False
+    domain_pass: AbstractDomain.none
+    intermediate_bounds_method: IntermediateBoundsMethod.prima
+    relu_alpha_init_method: ReLUAlphaInitMethod.minimum_area
+    max_num_queries: None
+    intermediate_bound_optimization_config:
+      prima_lr: 0.01
+      alpha_lr: 0.1
+      lr_config:
+        peak_scaling_factor: 2.0
+        final_div_factor: 10.0
+      num_layers_to_optimize: inf
+      optimization_iterations: 30
+      optimize_prior_bounds: False
+      indiv_optim: False
+      adapt_optim: False
+    parameter_sharing_config: None
+    layer_ids_for_which_to_reduce_parameter_sharing: []
+    prima_hyperparameters: None
+    layer_ids_for_which_to_compute_prima_constraints: []
+  outer:
+    initial_dp: True
+    adversarial_attack: True
+    adversarial_attack_restarts: 5
+    refine_intermediate_bounds: False
+    refine_intermediate_bounds_prima: False
+    forward_dp_pass: False
+    milp_config:
+      refine_via_milp: 0
+      refine_only_unstable: True
+      pre_refine_via_ab_prima: True
+      timeout_refine_total: None
+      timeout_refine_neuron: None
+      solve_via_milp: False
+    input_domain_splitting: False
+    simplify_onnx: False
+    use_disj_adapter: True
+    instance_pre_filter_batch_size: None
+  domain_splitting:
+    initial_splits: 3
+    max_depth: 10
+    domain: AbstractDomain.dp
+    batch_size: 100
+    split_factor: 3
+    initial_split_dims: [0]
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Network fails on test image, skipping.
+
+Total time:  0.8279962539672852
