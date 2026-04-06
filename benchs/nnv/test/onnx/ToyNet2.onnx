@@ -1,0 +1,38 @@
+pytorch2.6.0:Ì	
+d
+onnx::MatMul_0
+onnx::MatMul_18 /layers/layers.0/MatMul_output_0/layers/layers.0/MatMul"MatMul
+k
+layers.0.bias
+ /layers/layers.0/MatMul_output_0/layers/layers.0/Add_output_0/layers/layers.0/Add"Add
+\
+/layers/layers.0/Add_output_0/layers/layers.1/Relu_output_0/layers/layers.1/Relu"Relu
+t
+/layers/layers.1/Relu_output_0
+onnx::MatMul_19 /layers/layers.2/MatMul_output_0/layers/layers.2/MatMul"MatMul
+k
+layers.2.bias
+ /layers/layers.2/MatMul_output_0/layers/layers.2/Add_output_0/layers/layers.2/Add"Add
+\
+/layers/layers.2/Add_output_0/layers/layers.3/Relu_output_0/layers/layers.3/Relu"Relu
+t
+/layers/layers.3/Relu_output_0
+onnx::MatMul_20 /layers/layers.4/MatMul_output_0/layers/layers.4/MatMul"MatMul
+P
+layers.4.bias
+ /layers/layers.4/MatMul_output_017/layers/layers.4/Add"Add
+main_graph*!Blayers.0.biasJÝ¾<!è;çF¾*!Blayers.2.biasJH‰=>Ë-=> ',¾*!Blayers.4.biasJÚŽ¿·ø=Ï†l¾*UBonnx::MatMul_18J<"f=Þ
+¾C¢:=†Y4¿öD?LÄ¿íž|½>¿¤$?«µË<
+ƒ²=Ä€=9ü=,,¾B 	=*=Bonnx::MatMul_19J$`qÝ¼Âû‚>ô¨?äð>½4µ¾«v=?+Ÿ¿#”¿ï7ê>*=Bonnx::MatMul_20J$èÙÔ¾9ý>D¾¨+?ÞtË>b>ŽË€>ãG¿:]Ö½Z(
+onnx::MatMul_0
+
+
+
+
+b
+17
+
+
+
+
+B
