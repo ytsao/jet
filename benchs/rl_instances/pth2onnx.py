@@ -10,7 +10,7 @@ model = nn.Sequential(
     nn.Linear(in_features=512, out_features=512, bias=True),
     nn.ReLU(),
     nn.Linear(in_features=512, out_features=4, bias=True),
-    NormalParamExtractor("biased_softplus")
+    # NormalParamExtractor("biased_softplus")
 ) 
 
 # 2. load .pth weights
