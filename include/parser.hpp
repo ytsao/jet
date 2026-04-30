@@ -233,12 +233,7 @@ private:
                         layer.input_width = layers[0].input_width;
                         layer.source_layers.push_back(layer_index_map[input_name]);
                     }
-                    else if (tensor.dims().size() == 4 && layer.type == LayerType::Conv) {
-                        extractIntAttributes(node, layer);
-                        layer.conv_weights = extract4DTensorData(tensor);
-                        updateConvMaxPoolLayerInfo(layer, input_height, input_width);
-                    }
-                    else { 
+                    else {
                         std::cerr << "Unknown behavior!" << std::endl; 
                         error = true;
                         return false;
@@ -248,16 +243,9 @@ private:
                 else if (layer.type == LayerType::Div) { continue; }
                 else if (layer.type == LayerType::Flatten) { layer.source_layers.push_back(layer_index_map[input_name]); } 
                 else if (layer.type == LayerType::Relu) { layer.source_layers.push_back(layer_index_map[input_name]); }
-                else if (layer.type == LayerType::MaxPool) { 
-                    updateConvMaxPoolLayerInfo(layer, input_height, input_width); 
-                    layer.source_layers.push_back(layer_index_map[input_name]);
-                } 
                 else if (layer.type == LayerType::Gemm) { layer.source_layers.push_back(layer_index_map[input_name]); }
                 else if (layer.type == LayerType::MatMul) { layer.source_layers.push_back(layer_index_map[input_name]); }
-                else if (layer.type == LayerType::Conv) { layer.source_layers.push_back(layer_index_map[input_name]); }
-                else if (layer.type == LayerType::Add) { layer.source_layers.push_back(layer_index_map[input_name]); }  
-                else if (layer.type == LayerType::Dropout) { layer.source_layers.push_back(layer_index_map[input_name]); }
-                else if (layer.type == LayerType::BatchNormalization){ layer.source_layers.push_back(layer_index_map[input_name]); } 
+                else if (layer.type == LayerType::Add) { layer.source_layers.push_back(layer_index_map[input_name]); }
             }
 
 #ifndef NDEBUG
@@ -273,15 +261,14 @@ private:
             make_neurons(layer, graph.output()[0].name() == node.output()[0].c_str());
             layers.push_back(layer);
         }
-        // // Pass 2: add constraints (all variables are now in the factory).
-        // for (size_t i = 1; i < layers.size(); ++i) {
-        //   std::cout << "making node for layer " << i << std::endl;
-        //     if (!make_node(layers[i])) {
-        //         std::cerr << "Failed to make node for layer " << i << std::endl;
-        //         error = true;
-        //         return false;
-        //     }
-        // }
+        // Pass 2: add constraints (all variables are now in the factory).
+        for (size_t i = 1; i < layers.size(); ++i) {
+            if (!make_node(layers[i])) {
+                std::cerr << "Failed to make node for layer " << i << std::endl;
+                error = true;
+                return false;
+            }
+        }
         google::protobuf::ShutdownProtobufLibrary();
         return true;
     }
@@ -333,14 +320,14 @@ private:
       ibex::NumConstraint* ctr = nullptr;
 
       try{
-        const auto& x = ibex_solver.get_var(name);
         double value = std::any_cast<double>(sv[2]);
+        const auto& x = ibex_solver.get_var(name);
         if (binary_operator == "<=") {
-          ctr = new ibex::NumConstraint(x, (x - value) <= 0);
+          ctr = new ibex::NumConstraint(x, x <= value);
         }
         else {
           assert (binary_operator == ">=");
-          ctr = new ibex::NumConstraint(x, (x - value) >= 0);
+          ctr = new ibex::NumConstraint(x, x >= value);
         }
       } catch (const std::bad_any_cast&) {
         std::string name2 = std::any_cast<std::string>(sv[2]);
@@ -400,11 +387,7 @@ private:
       else if (node.op_type() == "MatMul") { return LayerType::MatMul; } 
       else if (node.op_type() == "Add") { return LayerType::Add; } 
       else if (node.op_type() == "Gemm") { return LayerType::Gemm; } 
-      else if (node.op_type() == "Conv") { return LayerType::Conv; } 
-      else if (node.op_type() == "Relu") { return LayerType::Relu; } 
-      else if (node.op_type() == "MaxPool") { return LayerType::MaxPool; }
-      else if (node.op_type() == "Dropout") { return LayerType::Dropout; }
-      else if (node.op_type() == "BatchNormalization") { return LayerType::BatchNormalization; }
+      else if (node.op_type() == "Relu") { return LayerType::Relu; }
       else { return LayerType::Unknown; }
     }
 
@@ -416,11 +399,7 @@ private:
       else if (layer.type == LayerType::MatMul) { layer.size = layer.weights.size(); }
       else if (layer.type == LayerType::Add) { layer.size = layer.biases.size(); }
       else if (layer.type == LayerType::Gemm) { layer.size = layer.weights.size(); }
-      else if (layer.type == LayerType::Conv) { layer.size = layer.output_channels * layer.conv_output_height * layer.conv_output_width; }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
-      else if (layer.type == LayerType::MaxPool) { layer.size = layer.output_channels * layer.conv_output_height * layer.conv_output_width; }
-      else if (layer.type == LayerType::Dropout) { layer.size = layers[layer.source_layers[0]].size; }
-      else if (layer.type == LayerType::BatchNormalization) { layer.size = layers[layer.source_layers[0]].size; }
       else { return false; }
       return true;
     }
@@ -451,11 +430,7 @@ private:
       else if (layer.type == LayerType::MatMul) { return make_matmul_node(layer); } 
       else if (layer.type == LayerType::Add) { return make_add_node(layer); } 
       else if (layer.type == LayerType::Gemm) { return make_gemm_node(layer); } 
-      else if (layer.type == LayerType::Conv) { return make_conv_node(layer); } 
-      else if (layer.type == LayerType::Relu) { return make_relu_node(layer); } 
-      else if (layer.type == LayerType::MaxPool) { return make_maxpool_node(layer); } 
-      else if (layer.type == LayerType::Dropout) { return make_dropout_node(layer); } 
-      else if (layer.type == LayerType::BatchNormalization) { return make_batch_normalization_node(layer); }
+      else if (layer.type == LayerType::Relu) { return make_relu_node(layer); }
       else { return false; }
     }
 
@@ -549,17 +524,6 @@ private:
       return true;
     }
 
-    bool make_conv_node(const Layer& layer) {
-      assert(layer.source_layers.size() == 1);
-      for (size_t i = 0; i < layer.size; ++i) {
-          // create eq constraint 
-          for (size_t j = 0; j < layers[layer.source_layers[0]].size; ++j) {
-            // TODO: implement this 
-          }
-      }
-      return true;
-    }
-
     bool make_constant_node(const Layer& layer) { return true; }
 
     bool make_relu_node(const Layer& layer) {
@@ -567,35 +531,6 @@ private:
       for (size_t i = 0; i < layer.size; ++i) {
           // create eq constraint 
           ibex_solver.create_relu_eq(ibex_solver.get_var(layer.neurons[i]), ibex_solver.get_var(layers[layer.source_layers[0]].neurons[i]));
-      }
-      return true;
-    }
-
-    bool make_maxpool_node(const Layer& layer) {
-      assert(layer.source_layers.size() == 1);
-      for (size_t i = 0; i < layer.size; ++i) {
-          // create eq constraint 
-          for (size_t j = 0; j < layers[layer.source_layers[0]].size; ++j) {
-              // TODO: implement this 
-          }
-      }
-      return true;
-    }
-
-    bool make_dropout_node(const Layer& layer) {
-      assert(layer.source_layers.size() == 1);
-      for (size_t i = 0; i < layer.size; ++i) {
-          // create eq constraint 
-          // TODO: implement this 
-      }
-      return true;
-    }
-
-    bool make_batch_normalization_node(const Layer& layer) {
-      assert(layer.source_layers.size() == 1);
-      for (size_t i = 0; i < layer.size; ++i) {
-          // create eq constraint 
-          // TODO: implement this 
       }
       return true;
     }
@@ -655,17 +590,6 @@ private:
   void updateBiasTensor(Layer &layer) {
     if (layer.type == LayerType::Gemm || layer.type == LayerType::Add) {
       layer.size = layer.biases.size();
-    }
-    else if (layer.type == LayerType::Conv) {
-      tensor1d expanded_biases; 
-      expanded_biases.reserve(layer.size);
-      size_t spatial_size = layer.conv_output_height * layer.conv_output_width;
-      for (size_t i = 0; i < layer.biases.size(); ++i) {
-        for (size_t j = 0; j < spatial_size; ++j) {
-          expanded_biases.emplace_back(layer.biases[i]);
-        }
-      }
-      layer.biases = expanded_biases;
     }
 
     return;

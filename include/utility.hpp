@@ -2,7 +2,6 @@
 #define UTILITY_HPP
 
 #include <ibex_CtcFixPoint.h>
-#include <ibex_CtcFwdBwd.h>
 #include "ibex.h"
 
 #include <fstream>
@@ -18,9 +17,8 @@ namespace jet {
 inline bool save_system_to_file(const ibex::System& system, const char* path) {
 	std::ofstream f(path);
 	if (!f.good()) return false;
-	f << system.minibex(true);
-	// f << system.minibex(false);
-	return f.good(); 
+	f << system.minibex();
+	return f.good();
 }
 
 inline void print_usage(const char* prog) {
@@ -53,56 +51,30 @@ static void fly(ibex::System& system, bool use_hc4, const char* label) {
 		ibex::CtcFixPoint fp(hc4);
 		ibex::LargestFirst bisection(system.nb_var, 1e-5);
 		ibex::CellStack buffer;
-		ibex::Vector eps_x_min(system.nb_var, 1e-5);
-		ibex::Vector eps_x_max(system.nb_var, 1e-3);
+		ibex::Vector eps_x_min(system.nb_var, 1e-7);
+		ibex::Vector eps_x_max(system.nb_var, 1e-7);
 		ibex::Solver solver(system, fp, bisection, buffer, eps_x_min, eps_x_max);
 		solver.time_limit = 300;
-		std::cout << "ibex HC4 solving " << label << " ..." << std::endl;
+    	solver.boundary_test = solver.ALL_FALSE;
 		ibex::IntervalVector init_box = system.box;
-		std::cout << "init_box: " << init_box << std::endl;
 		hc4.contract(init_box);
-		std::cout << "after hc4 contract, init_box: " << init_box << std::endl;
 		solver.solve(init_box);
 		solver.report();
 		jet::print_solutions(system, solver.get_data());
 	} else {
 		ibex::DefaultSolver dsolver(system);
 		dsolver.time_limit = 300;
-		std::cout << "ibex default solver solving " << label << " ..." << std::endl;
+		dsolver.boundary_test = dsolver.ALL_FALSE;
 		dsolver.solve(system.box);
 		dsolver.report();
 		jet::print_solutions(system, dsolver.get_data());
 	}
 }
 
-static void fly(jet::Parser& parser, const bool use_hc4, const char* label) {
-	if (use_hc4) {
-		ibex::System& sys = parser.get_system();
-		ibex::CtcHC4 hc4(sys);
-		ibex::CtcFixPoint fp(hc4);
-		ibex::LargestFirst bisection(sys.nb_var, 1e-5);
-		ibex::CellStack buffer;
-		ibex::Vector eps_x_min(sys.nb_var, 1e-5);
-		ibex::Vector eps_x_max(sys.nb_var, 1e-3);
-		ibex::Solver solver(sys, fp, bisection, buffer, eps_x_min, eps_x_max);
-		solver.time_limit = 300;
-		std::cout << "ibex HC4 solving " << label << " ..." << std::endl;
-		ibex::IntervalVector init_box = sys.box;
-		std::cout << "init_box: " << init_box << std::endl;
-		hc4.contract(init_box);
-		std::cout << "after hc4 contract, init_box: " << init_box << std::endl;
-		solver.solve(init_box);
-		solver.report();
-		jet::print_solutions(sys, solver.get_data());
-	}
-	else {
-		ibex::DefaultSolver dsolver(parser.get_system());
-		dsolver.time_limit = 300;
-		std::cout << "ibex default solver solving " << label << " ..." << std::endl;
-		dsolver.solve(parser.get_system().box);
-		dsolver.report();
-		jet::print_solutions(parser.get_system(), dsolver.get_data());
-	}
+static void fly(jet::Parser& parser, const bool use_hc4, const char* filename) {
+	save_system_to_file(parser.get_system(), filename);
+	ibex::System sys(filename);
+	fly(sys, use_hc4, filename);
 }
 
 } // namespace jet

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(MyIbexProject)
+project(Jet)
 
 # When no build type is set, default to Debug so breakpoints work in the IDE
 if(NOT CMAKE_BUILD_TYPE)
