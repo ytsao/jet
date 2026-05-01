@@ -18,10 +18,11 @@
 #include <ibex_CtcHC4.h>
 #include <ibex_CtcUnion.h>
 #include <ibex_NumConstraint.h>
+#include <ibex_SystemFactory.h>
+
 #include "peglib.h"
 
 #include "network.hpp"
-#include "ccsp4nnv.hpp"
 
 namespace jet {
 
