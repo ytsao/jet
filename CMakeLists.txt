@@ -21,7 +21,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include_directories(/usr/include)
 link_directories(/usr/lib)
-add_executable(jet ./src/jet.cpp)
+add_executable(jet ./src/jet.cpp
+        include/ibex.hpp
+        include/gurobi.hpp
+        include/scip.hpp
+        include/z3.hpp)
 target_include_directories(jet PRIVATE include)
 
 # Use IBEX target (provides includes + link); fallback to ibex for older configs
