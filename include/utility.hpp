@@ -6,7 +6,7 @@
 
 #include <fstream>
 #include <iostream>
-#include "parser.hpp"
+#include "ibex.hpp"
 
 
 namespace jet {
@@ -71,8 +71,8 @@ static void fly(ibex::System& system, bool use_hc4, const char* label) {
 	}
 }
 
-static void fly(jet::Parser& parser, const bool use_hc4, const char* filename) {
-	save_system_to_file(parser.get_system(), filename);
+static void fly(jet::IBEX& ibex_verifier, const bool use_hc4, const char* filename) {
+	save_system_to_file(ibex_verifier.get_system(), filename);
 	ibex::System sys(filename);
 	fly(sys, use_hc4, filename);
 }

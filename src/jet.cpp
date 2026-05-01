@@ -1,4 +1,4 @@
-#include "parser.hpp"
+#include "ibex.hpp"
 #include "utility.hpp"
 #include <filesystem>
 
@@ -24,9 +24,9 @@ int main(int argc, char** argv) {
 	}
 
 	if (!onnx_path.empty()) {
-		jet::Parser parser(vnnlib_path, onnx_path);
-		if (parser.execute()) {
-			jet::fly(parser, use_hc4, instance_name.c_str());
+		jet::IBEX ibex_verifier(vnnlib_path, onnx_path);
+		if (ibex_verifier.execute()) {
+			jet::fly(ibex_verifier, use_hc4, instance_name.c_str());
 		}
 	} else {
 		std::ifstream f(input_path);
