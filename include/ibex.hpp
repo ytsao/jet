@@ -112,8 +112,8 @@ public:
     if (variable_map.find(name) != variable_map.end()) {
       return;
     }
-    variable_map[name.c_str()] = ibex::Variable(name.c_str());
-    factory.add_var(variable_map[name.c_str()]);
+    variable_map[name] = ibex::Variable(name.c_str());
+    factory.add_var(variable_map[name]);
   }
 
   ibex::Variable& get_var(const std::string& name) {

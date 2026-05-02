@@ -1,4 +1,5 @@
 #include "ibex.hpp"
+#include "gurobi.hpp"
 #include "utility.hpp"
 #include <filesystem>
 
@@ -13,22 +14,32 @@ int main(int argc, char** argv) {
 	const std::string vnnlib_path = argv[2];
 	const std::string onnx_path = argc == 4 ? argv[3] : "";
 	std::filesystem::path p(vnnlib_path);
-	const std::string instance_name = p.stem().string() + ".bch";
-	const bool use_hc4 = (solver_arg == "hc4");
-	const bool use_default = (solver_arg == "default");
+	const bool use_hc4 = (solver_arg == "ibex-hc4");
+	const std::vector<std::string> supported_solvers = {"ibex-default", "ibex-hc4", "gurobi"};
 
-	if (!use_hc4 && !use_default) {
-		std::cerr << "Error: solver must be 'hc4' or 'default', got '" << solver_arg << "'\n";
+	if (!use_hc4 && std::find(supported_solvers.begin(), supported_solvers.end(), solver_arg) == supported_solvers.end()) {
+		std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi], got '" << solver_arg << "'\n";
 		jet::print_usage(argv[0]);
 		return 1;
 	}
 
 	if (!onnx_path.empty()) {
-		jet::IBEX ibex_verifier(vnnlib_path, onnx_path);
-		if (ibex_verifier.execute()) {
-			jet::fly(ibex_verifier, use_hc4, instance_name.c_str());
+		if (solver_arg == "ibex-default" || solver_arg == "ibex-hc4") {
+			jet::IBEX ibex_verifier(vnnlib_path, onnx_path);
+			const std::string instance_name = p.stem().string() + ".bch";
+			if (ibex_verifier.execute()) {
+				jet::fly(ibex_verifier, use_hc4, instance_name.c_str());
+			}
 		}
-	} else {
+		else if (solver_arg == "gurobi") {
+			jet::GUROBI gurobi_verifier(vnnlib_path, onnx_path);
+			const std::string instance_name = p.stem().string() + ".lp";
+			if (gurobi_verifier.execute()) {
+				jet::fly(gurobi_verifier, instance_name.c_str());
+			}
+		}
+	}
+	else {
 		std::ifstream f(input_path);
 		if (!f.good()) {
 			std::cerr << "Error: cannot open file '" << input_path << "'\n";

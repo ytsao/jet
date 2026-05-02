@@ -77,5 +77,10 @@ static void fly(jet::IBEX& ibex_verifier, const bool use_hc4, const char* filena
 	fly(sys, use_hc4, filename);
 }
 
+static void fly(jet::GUROBI& gurobi_verifier, const char* filename) {
+	gurobi_verifier.write(filename);
+	gurobi_verifier.solve();
+}
+
 } // namespace jet
 #endif // UTILITY_HPP
