@@ -1,5 +1,9 @@
+// Copyright 2026 Yi-Nung Tsao
+
 #include "ibex.hpp"
 #include "gurobi.hpp"
+// #include "scip.hpp" // compile error with IBEX, they use same object name.
+#include "z3.hpp"
 #include "utility.hpp"
 #include <filesystem>
 
@@ -15,10 +19,10 @@ int main(int argc, char** argv) {
 	const std::string onnx_path = argc == 4 ? argv[3] : "";
 	std::filesystem::path p(vnnlib_path);
 	const bool use_hc4 = (solver_arg == "ibex-hc4");
-	const std::vector<std::string> supported_solvers = {"ibex-default", "ibex-hc4", "gurobi"};
+	const std::vector<std::string> supported_solvers = {"ibex-default", "ibex-hc4", "gurobi", "z3"};
 
 	if (!use_hc4 && std::find(supported_solvers.begin(), supported_solvers.end(), solver_arg) == supported_solvers.end()) {
-		std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi], got '" << solver_arg << "'\n";
+		std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi, z3], got '" << solver_arg << "'\n";
 		jet::print_usage(argv[0]);
 		return 1;
 	}
@@ -36,6 +40,13 @@ int main(int argc, char** argv) {
 			const std::string instance_name = p.stem().string() + ".lp";
 			if (gurobi_verifier.execute()) {
 				jet::fly(gurobi_verifier, instance_name.c_str());
+			}
+		}
+		else if (solver_arg == "z3") {
+			jet::Z3 z3_verifier(vnnlib_path, onnx_path);
+			const std::string instance_name = p.stem().string() + ".smt2";
+			if (z3_verifier.execute()) {
+				jet::fly(z3_verifier, instance_name.c_str());
 			}
 		}
 	}

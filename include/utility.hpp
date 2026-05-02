@@ -82,5 +82,10 @@ static void fly(jet::GUROBI& gurobi_verifier, const char* filename) {
 	gurobi_verifier.solve();
 }
 
+static void fly(jet::Z3& z3_verifier, const char* filename) {
+	z3_verifier.write(filename);
+	z3_verifier.solve();
+}
+
 } // namespace jet
 #endif // UTILITY_HPP
