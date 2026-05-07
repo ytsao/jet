@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(MyIbexProject)
+project(Jet)
 
 # When no build type is set, default to Debug so breakpoints work in the IDE
 if(NOT CMAKE_BUILD_TYPE)
@@ -21,7 +21,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include_directories(/usr/include)
 link_directories(/usr/lib)
-add_executable(jet ./src/jet.cpp)
+add_executable(jet ./src/jet.cpp
+        include/ibex.hpp
+        include/gurobi.hpp
+        include/scip.hpp
+        include/z3.hpp)
 target_include_directories(jet PRIVATE include)
 
 # Use IBEX target (provides includes + link); fallback to ibex for older configs

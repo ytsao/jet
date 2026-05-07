@@ -48,3 +48,5 @@ include/protobuf-3.19.2
 
 data/
 __pycache__/
+.idea/
+.vscode/

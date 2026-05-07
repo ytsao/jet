@@ -20,12 +20,8 @@ enum class LayerType {
   MatMul,
   Add,
   Gemm,
-  Conv,
   Flatten,
   Relu,
-  MaxPool,           
-  BatchNormalization, 
-  Dropout,            
   Unknown
 };
 
