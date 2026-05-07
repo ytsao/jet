@@ -1,0 +1,5 @@
+sat_relu,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v30_c38.onnx,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v30_c38.vnnlib,11.871541932,timeout,310.773729471
+sat_relu,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v30_c38.onnx,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v30_c38.vnnlib,4.627749864,unsat,119.680311567
+sat_relu,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v65_c187.onnx,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v65_c187.vnnlib,4.770246851,timeout,307.819509966
+sat_relu,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v65_c187.onnx,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v65_c187.vnnlib,4.734465373,unknown,6.865382347
+sat_relu,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/test/onnx/test_nano.onnx,/home/users/ytsao/code/vnncomp2025_benchmarks/benchmarks/test/vnnlib/test_nano.vnnlib,4.615544368,prepare_instance_error_1,-1
