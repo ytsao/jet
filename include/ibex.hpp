@@ -192,6 +192,11 @@ private:
         std::ifstream input(onnx_model_directory, std::ios::in | std::ios::binary);
         onnx::ModelProto model;
 
+        if (!input.is_open()) {
+            std::cerr << "Failed to open onnx file: " << onnx_model_directory << std::endl;
+            error = true;
+            return false;
+        }
         if (!model.ParseFromIstream(&input)) {
             std::cerr << "Failed to parse onnx file." << std::endl;
             error = true;

@@ -84,20 +84,25 @@ public:
     out.close();
   }
 
-  bool solve() {
+  bool solve(const double timeout, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+    std::string result = "";
+    std::string runtime = "";
+
+    solver.set("timeout", (unsigned int)timeout);
     z3::check_result status = solver.check();
-    std::cout << "check status = " << status << std::endl;
-    if (status == z3::sat) {
-      std::cout << "SAT" << std::endl;
-      return true;
+    z3::stats stats = solver.statistics();
+    for (unsigned i = 0; i < stats.size(); i++) {
+      if (std::string(stats.key(i)) == "time") {
+        runtime = std::to_string(stats.double_value(i));
+      }
     }
-    else if (status == z3::unsat) {
-      std::cout << "UNSAT" << std::endl;
-    }
-    else if (status == z3::unknown) {
-      std::cout << "UNKNOWN" << std::endl;
-    }
-    return false;
+
+    if (status == z3::sat) { result = "sat"; }
+    else if (status == z3::unsat) { result = "unsat"; }
+    else if (status == z3::unknown) { result = "unknown"; }
+
+    result_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
+    return result == "sat" ? true : false;
   }
 
 private:
@@ -152,7 +157,12 @@ private:
     bool nparse() {
         std::ifstream input(onnx_model_directory, std::ios::in | std::ios::binary);
         onnx::ModelProto network;
-
+        std::cout << "onnx model directory: " << onnx_model_directory << std::endl;
+        if (!input.is_open()) {
+            std::cerr << "Failed to open onnx file: " << onnx_model_directory << std::endl;
+            error = true;
+            return false;
+        }
         if (!network.ParseFromIstream(&input)) {
             std::cerr << "Failed to parse onnx file." << std::endl;
             error = true;
@@ -167,7 +177,7 @@ private:
         std::cout << "number of initializers (weights/biases): " << graph.initializer_size() << std::endl;
 #endif
 
-// Create a map from tensor name to TensorProto for fast lookup
+        // Create a map from tensor name to TensorProto for fast lookup
         // As long as the parameters (weights, biases, etc.) exist, the input_name will be stored in tensor_map
         std::unordered_map<std::string, onnx::TensorProto> tensor_map;
         for (const auto& initializer : graph.initializer()) {
