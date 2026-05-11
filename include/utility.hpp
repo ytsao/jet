@@ -47,6 +47,7 @@ static void print_solutions(const ibex::System& system, const ibex::CovSolverDat
 	std::string runtime = std::to_string(data.time());
 	if (data.nb_solution() > 0) result = "sat";
 	else if (data.nb_unknown() > 0) result = "unknown";
+	else if (data.nb_pending() > 0) result = "timeout";
 	else result = "unsat";
 	result_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
 }

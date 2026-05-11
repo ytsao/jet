@@ -535,7 +535,7 @@ private:
           // create eq constraint
         GRBVar& out = get_var(layer.neurons[i]);
         GRBVar vars[] = {get_var(layers[layer.source_layers[0]].neurons[i])};
-        model.addGenConstrMax(out, vars, 1, 0.0, "relu");
+        model.addGenConstrMax(out, vars, 1, 0.0);
       }
       return true;
     }
