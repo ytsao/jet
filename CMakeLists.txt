@@ -13,8 +13,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_definitions(-Wno-error=template-body)
 
 find_package(IBEX REQUIRED)
-find_package(SCIP REQUIRED)
-find_package(GCG REQUIRED)
+#find_package(SCIP REQUIRED)
+#find_package(GCG REQUIRED)
 
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -24,7 +24,7 @@ link_directories(/usr/lib)
 add_executable(jet ./src/jet.cpp
         include/ibex.hpp
         include/gurobi.hpp
-        include/scip.hpp
+#        include/scip.hpp
         include/z3.hpp)
 target_include_directories(jet PRIVATE include)
 
@@ -89,4 +89,4 @@ find_library(GUROBI_C_LIB NAMES gurobi120 PATHS "${GUROBI_DIR}/lib") # 120 ä»£è¡
 target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
 
 # SCIP + GCG
-target_link_libraries(jet PRIVATE gcg scip)
+# target_link_libraries(jet PRIVATE gcg scip)

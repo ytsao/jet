@@ -85,19 +85,23 @@ public:
     model.write(filename);
   }
 
-  bool solve() {
+  bool solve(const double timeout, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+    std::string result = "";
+    std::string runtime = "";
+
+    model.set(GRB_DoubleParam_TimeLimit, timeout);
     model.optimize();
+    runtime = std::to_string(model.get(GRB_DoubleAttr_Runtime));
+
     int status = model.get(GRB_IntAttr_Status);
 
-    if (status == GRB_OPTIMAL) {
-      std::cout << "optimal (SAT)" << std::endl;
-      return true;
-    }
-    else if (status == GRB_INFEASIBLE) std::cout << "infeasible (UNSAT)" << std::endl;
-    else if (status == GRB_UNBOUNDED) std::cout << "unbounded" << std::endl;
-    else if (status == GRB_TIME_LIMIT) std::cout << "timeout" << std::endl;
-    else std::cout << "solving is terminated, the status is " << status << std::endl;
-    return false;
+    if (status == GRB_OPTIMAL) { result = "sat"; }
+    else if (status == GRB_INFEASIBLE) { result = "unsat"; }
+    else if (status == GRB_UNBOUNDED) { result = "unknown"; }
+    else if (status == GRB_TIME_LIMIT) { result = "unknown"; }
+
+    result_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
+    return result == "sat" ? true : false;
   }
 
 private:
@@ -153,6 +157,11 @@ private:
         std::ifstream input(onnx_model_directory, std::ios::in | std::ios::binary);
         onnx::ModelProto network;
 
+        if (!input.is_open()) {
+            std::cerr << "Failed to open onnx file: " << onnx_model_directory << std::endl;
+            error = true;
+            return false;
+        }
         if (!network.ParseFromIstream(&input)) {
             std::cerr << "Failed to parse onnx file." << std::endl;
             error = true;
@@ -526,7 +535,7 @@ private:
           // create eq constraint
         GRBVar& out = get_var(layer.neurons[i]);
         GRBVar vars[] = {get_var(layers[layer.source_layers[0]].neurons[i])};
-        model.addGenConstrMax(out, vars, 1, 0.0, "relu");
+        model.addGenConstrMax(out, vars, 1, 0.0);
       }
       return true;
     }

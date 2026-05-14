@@ -27,7 +27,7 @@ python abcrown --config [your_config_file]
 ```bash
 cd neuralsat
 conda activate neuralsat
-python main.py --net [your_network_file] --spec [your_vnnlib_file] --disable_attack
+python main.py --net [your_network_file] --spec [your_vnnlib_file] --disable_attack --device [cpu/cuda]
 ```
 
 ```bash
