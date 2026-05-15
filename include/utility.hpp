@@ -75,6 +75,7 @@ static void fly(ibex::System& system, const double timeout, bool use_hc4, const 
 		dsolver.solve(system.box);
 		dsolver.report();
 		jet::print_solutions(system, dsolver.get_data(), onnx_path, vnnlib_path, result_csv);
+		dsolver.flush();
 	}
 }
 

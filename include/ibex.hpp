@@ -56,8 +56,12 @@ class IBEX {
 public:
   IBEX(const std::string& vnnlib_directory, const std::string& onnx_model_directory): vnnlib_directory(vnnlib_directory), onnx_model_directory(onnx_model_directory), error(false), system(nullptr), statements(nullptr) {}
   ~IBEX() {
-    delete system;
+    for (auto* constraint : num_constraint_storage_) {
+      delete constraint;
+    }
+    num_constraint_storage_.clear();
     delete statements;
+    delete system;
   }
 
   bool execute() {
