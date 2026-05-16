@@ -45,6 +45,7 @@
 compile_commands.json
 include/onnx-1.15.0 
 include/protobuf-3.19.2
+include/protobuf-cpp*
 
 data/
 __pycache__/
