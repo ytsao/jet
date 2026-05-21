@@ -1,11 +1,8 @@
-<table>
-  <tr>
-    <!-- 左邊放標題 -->
-    <td><h1>Jet</h1></td>
-    <!-- 右邊放徽章或圖片 -->
-    <td><img src="pictures/jet.png" width="50" alt="logo"></td>
-  </tr>
-</table>
+<p align="right">
+    <img src="pictures/jet.png" width="120"/>
+</p>
+
+# Jet
 
 Attention please, Jet is landing at [lattice-land](https://github.com/lattice-land).
 
