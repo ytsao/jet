@@ -1,4 +1,11 @@
-# Jet
+<table>
+  <tr>
+    <!-- 左邊放標題 -->
+    <td><h1>Jet</h1></td>
+    <!-- 右邊放徽章或圖片 -->
+    <td><img src="pictures/jet.png" width="50" alt="logo"></td>
+  </tr>
+</table>
 
 Attention please, Jet is landing at [lattice-land](https://github.com/lattice-land).
 
@@ -10,20 +17,29 @@ Currently, Jet is mainly used for [neural network verification problems](https:/
 
 Due to floating-point issues, to make a sound neural network verification tools is not an easy task. 
 Therefore, we propose to use **continuous constraint programming** for **sound neural network verification**. 
-In theory, ...
+In theory, continuous constraint programming solving techniques use an interval $[\ell, u]$ to overapproximate a real number $r$ such that $r \in [\ell,u]$.
+This overapproximation ensures the sound representation for real numbers. Moreover, we need to use directed rounding modes to ensure the soundness during computation. Because, in computation, it will introduce floating-point errors, we have to take into them account. Otherwise, the verification result might be suffered from floating-point rounding issue. 
+
+Indeed, using interval to overapproximate real number is not a new idea. Some existing solvers have implemented this idea already such as [IBEX](https://github.com/ibex-team/ibex-lib) and [RealPaver](https://github.com/realpaver/realpaver). However, this is the first work to propose to use this idea from **continuous constraint programming** to ensure **sound neural network verification**.
+
 
 # Setup
  
-Basically, the all implementations of Jet have been integrated in its ancestor, Turbo. So, you can directly follow the installation instructions in [HERE](https://github.com/lattice-land/.github).
+Basically, the all implementations of Jet are done in its ancestor, Turbo. So, you can directly follow the installation instructions in [HERE](https://github.com/lattice-land/.github). But, at this point, you should switch all the repositories to `nnv` branch, respectively. For the complete integration, we are still working in progress.
 
-In this repository, we provide the details about how to compare Jet or your neural network verification tools with  others. 
-Indeed, you can use the scripts from [VNN-COMP](https://github.com/VNN-COMP). They provided a general script for running different verifiers and benchmarks. But, the limitation for this workflow is that if you want to use parallel execution to multiple instances, you will have data race issue. Therefore, we provide this new workflow to users to be able to run their experiments in parallel without issues. 
+In this repository, we mainly provide the details about how to compare Jet or your neural network verification tools with others. 
+Of course, you can directly use the scripts from [VNN-COMP](https://github.com/VNN-COMP). They provided a general script for running different verifiers and benchmarks. 
+But, the limitation for this workflow is that if you want to use parallel execution to multiple instances, you will have data race issue. Therefore, we provide this new workflow to users to be able to run their experiments in parallel without issues. 
 
-We compare Jet with selected neural network verification tools such as [alpha-beta-CROWN](https://github.com/Verified-Intelligence/alpha-beta-CROWN/tree/main), [NeuralSAT](https://github.com/dynaroars/neuralsat), [PyRAT](https://git.frama-c.com/pub/pyrat/-/tree/main), and [Marabou](https://github.com/NeuralNetworkVerification/Marabou). You can follow the installation instructions from their original repository.
-Here, We only provide different scripts to execute these tools, respectively.
+We compare Jet with selected neural network verification tools such as [alpha-beta-CROWN](https://github.com/Verified-Intelligence/alpha-beta-CROWN/tree/main), [NeuralSAT](https://github.com/dynaroars/neuralsat), [PyRAT](https://git.frama-c.com/pub/pyrat/-/tree/main), and [Marabou](https://github.com/NeuralNetworkVerification/Marabou). Please follow the installation instructions from their original repository.
+Here, we only provide different scripts to execute these tools, respectively.
 
-In addition, we also compare Jet with other constraint solvers, [IBEX](https://github.com/ibex-team/ibex-lib), [Gurobi](https://www.gurobi.com/), and [Z3](https://github.com/Z3Prover/z3).
-The installation for these tools can simply use ...
+In addition, we also compare Jet with other constraint solvers, [IBEX](https://ibex-team.github.io/ibex-lib/install-cmake.html), [Gurobi](https://www.gurobi.com/), and [Z3](https://github.com/Z3Prover/z3). These constraint solvers have linked in the cmake file of Jet. We now assume you have already installed these tools.
+
+Let's start to fly!
+
+# How to use?
+
 
 ```bash 
 cd alpha-beta-crown/
