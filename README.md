@@ -1,5 +1,5 @@
 <p align="right">
-    <img src="pictures/jet.png" width="120"/>
+    <img src="pictures/jet.png" width="200"/>
 </p>
 
 # Jet
