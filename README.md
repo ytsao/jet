@@ -37,12 +37,14 @@ Let's start to fly!
 
 # How to use?
 
+We need to use another repository, [vnn-bench](https://github.com/ytsao/vnn_bench/tree/main). In vnn-bench, we provide a benchmark workflow across different verifiviers on either HPC or your local environment.
+There are different scripts for running different verifiviers. These scripts are named by `run_[verifier]_[device].sh`
 
-```bash 
+<!-- ```bash 
 cd alpha-beta-crown/
 conda activate alpha-beta-crown 
 cd complete_verifier
-python vnncomp_main.py [CATEGORY] [ONNX] [VNNLIB] [RESULT_FILE] [TIMEOUT] --TRY_CROWN
+python vnncomp_main.py [CATEGORY] [ONNX] [VNNLIB] [RESULT_FILE] [TIMEOUT] --NOPGD --TRY_CROWN
 ```
 
 ```bash
@@ -74,7 +76,7 @@ cd build
 cmake ..
 make
 ./jet [solver_name] [your_instances_file(csv)] [category] 
-```
+``` -->
 
 # Benchmarks
 
