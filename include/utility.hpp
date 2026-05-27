@@ -31,28 +31,60 @@ inline void print_usage(const char* prog) {
               << "Example 2: " << prog << " hc4 ../benchs/solver/polynom/Brown-05.vnnlib ../benchs/solver/polynom/Brown-05.onnx\n";
 }
 
-static void print_solutions(const ibex::System& system, const ibex::CovSolverData& data, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
-	// if (data.nb_solution() == 0) {
-	// 	std::cout << "No solutions found." << std::endl;
-	// } else {
-	// 	for (int i = 0; i < data.nb_solution(); ++i) {
-	// 		std::cout << "--- Solution #" << i + 1 << " ---" << std::endl;
-	// 		const ibex::IntervalVector& sol_box = data.solution(i);
-	// 		for (int j = 0; j < system.nb_var; ++j) {
-	// 			std::cout << system.var_names()[j] << " = " << sol_box[j] << std::endl;
-	// 		}
-	// 	}
-	// }
+static void print_solutions(const ibex::System& system, const ibex::CovSolverData& data, const std::string& bch_path, std::ofstream& results_csv) {
+	if (data.nb_solution() == 0) {
+		std::cout << "No solutions found." << std::endl;
+	} else {
+		for (int i = 0; i < data.nb_solution(); ++i) {
+			std::cout << "--- Solution #" << i + 1 << " ---" << std::endl;
+			const ibex::IntervalVector& sol_box = data.solution(i);
+			for (int j = 0; j < system.nb_var; ++j) {
+				std::cout << system.var_names()[j] << " = " << sol_box[j] << std::endl;
+			}
+		}
+	}
+	results_csv << bch_path << "," << bch_path << "," << data.nb_solution() << std::to_string(data.time()) << std::endl;
+}
+
+static void print_solutions(const ibex::System& system, const ibex::CovSolverData& data, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
 	std::string result = "";
 	std::string runtime = std::to_string(data.time());
 	if (data.nb_solution() > 0) result = "sat";
 	else if (data.nb_unknown() > 0) result = "unknown";
 	else if (data.nb_pending() > 0) result = "timeout";
 	else result = "unsat";
-	result_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
+	results_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
 }
 
-static void fly(ibex::System& system, const double timeout, bool use_hc4, const char* label, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+static void fly(ibex::System& system, const double timeout, bool use_hc4, const std::string& bch_path, std::ofstream& results_csv){
+	if (use_hc4) {
+		ibex::CtcHC4 hc4(system);
+		ibex::CtcFixPoint fp(hc4);
+		ibex::LargestFirst bisection(system.nb_var, 1e-5);
+		ibex::CellStack buffer;
+		ibex::Vector eps_x_min(system.nb_var, 1e-7);
+		ibex::Vector eps_x_max(system.nb_var, 1e-7);
+		ibex::Solver solver(system, fp, bisection, buffer, eps_x_min, eps_x_max);
+		solver.time_limit = timeout;
+    	solver.boundary_test = solver.ALL_FALSE;
+		ibex::IntervalVector init_box = system.box;
+		hc4.contract(init_box);
+		solver.solve(init_box);
+		solver.report();
+		jet::print_solutions(system, solver.get_data(), bch_path, results_csv);
+	} else {
+		ibex::DefaultSolver dsolver(system);
+		dsolver.time_limit = timeout;
+		dsolver.boundary_test = dsolver.ALL_FALSE;
+		dsolver.time_limit = timeout;
+		dsolver.solve(system.box);
+		dsolver.report();
+		jet::print_solutions(system, dsolver.get_data(), bch_path, results_csv);
+		dsolver.flush();
+	}
+}
+
+static void fly(ibex::System& system, const double timeout, bool use_hc4, const char* label, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
     if (use_hc4) {
 		ibex::CtcHC4 hc4(system);
 		ibex::CtcFixPoint fp(hc4);
@@ -67,32 +99,33 @@ static void fly(ibex::System& system, const double timeout, bool use_hc4, const 
 		hc4.contract(init_box);
 		solver.solve(init_box);
 		solver.report();
-		jet::print_solutions(system, solver.get_data(), onnx_path, vnnlib_path, result_csv);
+		jet::print_solutions(system, solver.get_data(), onnx_path, vnnlib_path, results_csv);
 	} else {
 		ibex::DefaultSolver dsolver(system);
 		dsolver.time_limit = timeout;
 		dsolver.boundary_test = dsolver.ALL_FALSE;
+		dsolver.time_limit = timeout;
 		dsolver.solve(system.box);
 		dsolver.report();
-		jet::print_solutions(system, dsolver.get_data(), onnx_path, vnnlib_path, result_csv);
+		jet::print_solutions(system, dsolver.get_data(), onnx_path, vnnlib_path, results_csv);
 		dsolver.flush();
 	}
 }
 
-static void fly(jet::IBEX& ibex_verifier, const double timeout, const bool use_hc4, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+static void fly(jet::IBEX& ibex_verifier, const double timeout, const bool use_hc4, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
 	save_system_to_file(ibex_verifier.get_system(), filename);
 	ibex::System sys(filename);
-	fly(sys, timeout, use_hc4, filename, onnx_path, vnnlib_path, result_csv);
+	fly(sys, timeout, use_hc4, filename, onnx_path, vnnlib_path, results_csv);
 }
 
-static void fly(jet::GUROBI& gurobi_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+static void fly(jet::GUROBI& gurobi_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
 	gurobi_verifier.write(filename);
-	gurobi_verifier.solve(timeout, onnx_path, vnnlib_path, result_csv);
+	gurobi_verifier.solve(timeout, onnx_path, vnnlib_path, results_csv);
 }
 
-static void fly(jet::Z3& z3_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+static void fly(jet::Z3& z3_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
 	z3_verifier.write(filename);
-	z3_verifier.solve(timeout, onnx_path, vnnlib_path, result_csv);
+	z3_verifier.solve(timeout, onnx_path, vnnlib_path, results_csv);
 }
 
 } // namespace jet
