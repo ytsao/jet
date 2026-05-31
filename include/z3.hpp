@@ -96,10 +96,13 @@ public:
         runtime = std::to_string(stats.double_value(i));
       }
     }
-
     if (status == z3::sat) { result = "sat"; }
     else if (status == z3::unsat) { result = "unsat"; }
     else if (status == z3::unknown) { result = "unknown"; }
+    else { 
+      std::cout << "The status did not be defined " << status << std::endl;
+    }
+    std::cout << result << std::endl;
 
     result_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
     return result == "sat" ? true : false;
@@ -434,10 +437,27 @@ private:
     }
 
     bool make_input_node(Layer& input_layer) {
+      std::map<std::string, std::pair<std::string, std::string>> circle_map = {
+        {"X_4", {"X_2", "X_3"}},
+        {"X_9", {"X_5", "X_7"}},
+        {"X_10", {"X_6", "X_8"}},
+        {"X_19", {"X_15", "X_17"}},
+        {"X_20", {"X_16", "X_18"}},
+        {"X_29", {"X_27", "X_28"}},
+        {"X_34", {"X_30", "X_32"}},
+        {"X_35", {"X_31", "X_33"}},
+        {"X_44", {"X_40", "X_42"}},
+        {"X_45", {"X_41", "X_43"}}
+      };
+
       for (size_t i = 0; i < input_layer.size; ++i) {
           std::string name = "X_" + std::to_string(i);
           create_var(name);
           input_layer.neurons.push_back(name);
+
+          if (circle_map.find(name) != circle_map.end()) {
+            solver.add(get_var(circle_map[name].first) * get_var(circle_map[name].first) + get_var(circle_map[name].second) * get_var(circle_map[name].second) == 1);
+          }
       }
       return true;
     }

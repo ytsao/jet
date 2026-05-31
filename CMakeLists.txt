@@ -81,12 +81,38 @@ target_link_libraries(jet PRIVATE PROTOBUF_LIB)
 target_link_libraries(jet PRIVATE z3)
 
 # Gurobi 
-set(GUROBI_DIR "/opt/gurobi1203/linux64")
-include_directories(${GUROBI_DIR}/include)
-find_library(GUROBI_CPP_LIB NAMES gurobi_c++ PATHS "${GUROBI_DIR}/lib")
-find_library(GUROBI_C_LIB NAMES gurobi120 PATHS "${GUROBI_DIR}/lib") # 120 代表 12.0 版本
+# set(GUROBI_DIR "/opt/gurobi1203/linux64")
+# include_directories(${GUROBI_DIR}/include)
+# find_library(GUROBI_CPP_LIB NAMES gurobi_c++ PATHS "${GUROBI_DIR}/lib")
+# find_library(GUROBI_C_LIB NAMES gurobi120 PATHS "${GUROBI_DIR}/lib") # 120 代表 12.0 版本
+
+# target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+
+
+if(NOT DEFINED GUROBI_DIR)
+  if(DEFINED ENV{GUROBI_HOME})
+    set(GUROBI_DIR "$ENV{GUROBI_HOME}")
+  else()
+    set(GUROBI_DIR "/opt/gurobi1203/linux64")
+  endif()
+endif()
+
+message(STATUS "Using Gurobi directory: ${GUROBI_DIR}")
+
+# 引入標頭檔路徑
+target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
+
+# 尋找 C++ 庫
+find_library(GUROBI_CPP_LIB NAMES gurobi_c++ PATHS "${GUROBI_DIR}/lib" NO_DEFAULT_PATH)
+
+# 修正：讓 CMake 自動尋找包含完整版本號的 C 庫，避免抓錯
+find_library(GUROBI_C_LIB 
+             NAMES gurobi120 gurobi libgurobi120.so.12.0.3
+             PATHS "${GUROBI_DIR}/lib" 
+             NO_DEFAULT_PATH)
+
+# 偵錯檢查：確保編譯前就發現路徑是否有抓錯
+message(STATUS "Found Gurobi CPP Lib: ${GUROBI_CPP_LIB}")
+message(STATUS "Found Gurobi C Lib: ${GUROBI_C_LIB}")
 
 target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
-
-# SCIP + GCG
-# target_link_libraries(jet PRIVATE gcg scip)
