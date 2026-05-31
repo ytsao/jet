@@ -2,13 +2,13 @@
     <img src="pictures/jet.png" width="250"/>
 </p>
 
-# Jet
+# JET
 
-Attention please, Jet is landing at [lattice-land](https://github.com/lattice-land).
+Attention please, JET is landing at [lattice-land](https://github.com/lattice-land).
 
-**Jet is a first GPU-based continuous constraint solver**. It is extended from [Turbo](https://github.com/ptal/turbo/tree/main), a GPU-based discrete constraint solver.
+**JET is a first GPU-based continuous constraint solver**. It is extended from [Turbo](https://github.com/ptal/turbo/tree/main), a GPU-based discrete constraint solver.
 
-Currently, Jet is mainly used for [neural network verification problems](https://mattlanders.net/nn-verification.html), but it can also be applied to other general continuous constraint satisfaction problems and verification problems.
+Currently, JET is mainly used for [neural network verification problems](https://mattlanders.net/nn-verification.html), but it can also be applied to other general continuous constraint satisfaction problems and verification problems.
 
 # Purpose 
 
@@ -22,16 +22,16 @@ Indeed, using interval to overapproximate real number is not a new idea. Some ex
 
 # Setup
  
-Basically, the all implementations of Jet are done in its ancestor, Turbo. So, you can directly follow the installation instructions in [HERE](https://github.com/lattice-land/.github). But, at this point, you should switch all the repositories to `nnv` branch, respectively. For the complete integration, we are still working in progress.
+Basically, the all implementations of JET are done in its ancestor, Turbo. So, you can directly follow the installation instructions in [HERE](https://github.com/lattice-land/.github). But, at this point, you should switch all the repositories to `nnv` branch, respectively. For the complete integration, we are still working in progress.
 
-In this repository, we mainly provide the details about how to compare Jet or your neural network verification tools with others. 
+In this repository, we mainly provide the details about how to compare JET or your neural network verification tools with others. 
 Of course, you can directly use the scripts from [VNN-COMP](https://github.com/VNN-COMP). They provided a general script for running different verifiers and benchmarks. 
 But, the limitation for this workflow is that if you want to use parallel execution to multiple instances, you will have data race issue. Therefore, we provide this new workflow to users to be able to run their experiments in parallel without issues. 
 
-We compare Jet with selected neural network verification tools such as [alpha-beta-CROWN](https://github.com/Verified-Intelligence/alpha-beta-CROWN/tree/main), [NeuralSAT](https://github.com/dynaroars/neuralsat), [PyRAT](https://git.frama-c.com/pub/pyrat/-/tree/main), and [Marabou](https://github.com/NeuralNetworkVerification/Marabou). Please follow the installation instructions from their original repository.
+We compare JET with selected neural network verification tools such as [alpha-beta-CROWN](https://github.com/Verified-Intelligence/alpha-beta-CROWN/tree/main), [NeuralSAT](https://github.com/dynaroars/neuralsat), [PyRAT](https://git.frama-c.com/pub/pyrat/-/tree/main), and [Marabou](https://github.com/NeuralNetworkVerification/Marabou). Please follow the installation instructions from their original repository.
 Here, we only provide different scripts to execute these tools, respectively.
 
-In addition, we also compare Jet with other constraint solvers, [IBEX](https://ibex-team.github.io/ibex-lib/install-cmake.html), [Gurobi](https://www.gurobi.com/), and [Z3](https://github.com/Z3Prover/z3). These constraint solvers have linked in the cmake file of Jet. We now assume you have already installed these tools.
+In addition, we also compare JET with other constraint solvers, [IBEX](https://ibex-team.github.io/ibex-lib/install-cmake.html), [Gurobi](https://www.gurobi.com/), and [Z3](https://github.com/Z3Prover/z3). These constraint solvers have linked in the cmake file of Jet. We now assume you have already installed these tools.
 
 Let's start to fly!
 
@@ -90,7 +90,7 @@ This is the first experimental results. We test all verifiers as following on SA
 | **IBEX**      | 2 | 0 | 0 | 98 | 0 |
 | **Z3**        | 36 | 7 | 0 | 57 | 0 |
 | **Gurobi**    | 50 | 50 | 0 | 0 | 0 |
-| **Jet**       | 18 | 4 | 22 | 55 | 0 |
+| **JET**       | 18 | 4 | 22 | 55 | 0 |
 
 
 
