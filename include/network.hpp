@@ -20,6 +20,7 @@ enum class LayerType {
   MatMul,
   Add,
   Gemm,
+  Conv,
   Flatten,
   Relu,
   Unknown
@@ -42,6 +43,11 @@ struct Layer {
   // for leaky relu, in GNN, we will need this parameter.
   float alpha; 
 
+  // for pads nodes 
+  tensor1d pads; // this is also for Conv nodes.
+  std::string pads_mode;
+  float pads_value;
+
   tensor1d sub_values;
   tensor1d div_values;
 
@@ -49,14 +55,14 @@ struct Layer {
   tensor2d weights;
   tensor4d conv_weights;
 
+  size_t batch_size;
   size_t input_dim;
   size_t output_dim;
 
   size_t input_height;
   size_t input_width;
 
-  size_t kernel_height;
-  size_t kernel_width;
+  tensor1d kernel_shape;
 
   size_t input_channels;
   size_t output_channels;
@@ -66,12 +72,11 @@ struct Layer {
   size_t conv_output_height;
   size_t conv_output_width;
 
-  size_t dilations;
+  tensor1d dilations;
   size_t group;
-  size_t pads;
-  size_t strides;
+  tensor1d strides;
   bool transA;
-  bool transB;
+  bool transB = false;
 };
 
 } // namespace jet

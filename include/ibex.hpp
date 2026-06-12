@@ -271,15 +271,17 @@ private:
                     const auto& tensor = tensor_map[input_name];
                     if (tensor.dims().size() == 1) {
                         layer.biases = extract1DTensorData(tensor);
+                        updateBiasTensor(layer);
                     }
                     else if (tensor.dims().size() == 2) {
                         extractIntAttributes(node, layer);
                         extractFloatAttributes(node, layer);
-                        if (layer.type == LayerType::MatMul) layer.weights = extract2DTensorData(tensor, i == 1);
-                        else if (layer.type == LayerType::Gemm) {
-                            layer.transB = false;
-                            layer.weights = extract2DTensorData(tensor, layer.transB);
-                        }
+                        // if (layer.type == LayerType::MatMul) layer.weights = extract2DTensorData(tensor, i == 1);
+                        // else if (layer.type == LayerType::Gemm) {
+                        //     layer.transB = false;
+                        //     layer.weights = extract2DTensorData(tensor, layer.transB);
+                        // }
+                        layer.weights = extract2DTensorData(tensor, layer.transB);
                     }
                     else if (tensor.dims().size() == 4 && layer.type == LayerType::Sub) {
                         layer.sub_values = extract1DTensorData(tensor);
@@ -456,9 +458,9 @@ private:
       else if (layer.type == LayerType::Div) { layer.size = layer.div_values.size(); }
       else if (layer.type == LayerType::Constant) { return true; }
       else if (layer.type == LayerType::Flatten) { layer.size = layers[layer.source_layers[0]].size; }
-      else if (layer.type == LayerType::MatMul) { layer.size = layer.weights.size(); }
+      else if (layer.type == LayerType::MatMul) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Add) { layer.size = layer.biases.size(); }
-      else if (layer.type == LayerType::Gemm) { layer.size = layer.weights.size(); }
+      else if (layer.type == LayerType::Gemm) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
       else { return false; }
       return true;
@@ -495,18 +497,18 @@ private:
     }
 
     bool make_input_node(Layer& input_layer) {
-      std::map<std::string, std::pair<std::string, std::string>> circle_map = {
-        {"X_4", {"X_2", "X_3"}},
-        {"X_9", {"X_5", "X_7"}},
-        {"X_10", {"X_6", "X_8"}},
-        {"X_19", {"X_15", "X_17"}},
-        {"X_20", {"X_16", "X_18"}},
-        {"X_29", {"X_27", "X_28"}},
-        {"X_34", {"X_30", "X_32"}},
-        {"X_35", {"X_31", "X_33"}},
-        {"X_44", {"X_40", "X_42"}},
-        {"X_45", {"X_41", "X_43"}}
-      };
+      // std::map<std::string, std::pair<std::string, std::string>> circle_map = {
+      //   {"X_4", {"X_2", "X_3"}},
+      //   {"X_9", {"X_5", "X_7"}},
+      //   {"X_10", {"X_6", "X_8"}},
+      //   {"X_19", {"X_15", "X_17"}},
+      //   {"X_20", {"X_16", "X_18"}},
+      //   {"X_29", {"X_27", "X_28"}},
+      //   {"X_34", {"X_30", "X_32"}},
+      //   {"X_35", {"X_31", "X_33"}},
+      //   {"X_44", {"X_40", "X_42"}},
+      //   {"X_45", {"X_41", "X_43"}}
+      // };
 
       for (size_t i = 0; i < input_layer.size; ++i) {
           std::string name = "X_" + std::to_string(i);
@@ -573,11 +575,21 @@ private:
     }
 
     bool make_add_node(const Layer& layer) {
-      assert(layer.source_layers.size() == 1);
-      for (size_t i = 0; i < layer.size; ++i) {
-          // create eq constraint
-          // x = x + bias
+      assert(layer.source_layers.size() > 0);
+      if (layer.source_layers.size() == 1) {
+        for(size_t i = 0; i < layer.size; ++i) {
           create_eq_constraint(get_var(layer.neurons[i]), get_var(layers[layer.source_layers[0]].neurons[i]) + layer.biases[i]);
+        }
+      }
+      else{
+        for(size_t i = 0; i < layer.size; ++i){
+          ibex::Variable& out = get_var(layer.neurons[i]);
+          const ibex::ExprNode* rhs = &(get_var(layers[layer.source_layers[0]].neurons[0]) + layer.biases[i]);
+          for(size_t sidx = 1; sidx < layer.source_layers.size(); ++sidx) {
+            rhs = &((*rhs) + get_var(layers[layer.source_layers[sidx]].neurons[i]));
+          }
+          create_eq_constraint(out, *rhs);
+        }
       }
       return true;
     }
@@ -587,9 +599,9 @@ private:
       const auto& src = layers[layer.source_layers[0]];
       for (size_t i = 0; i < layer.size; ++i) {
           ibex::Variable& out = get_var(layer.neurons[i]);
-          const ibex::ExprNode* rhs = &(get_var(src.neurons[0]) * layer.weights[i][0]);
+          const ibex::ExprNode* rhs = &(get_var(src.neurons[0]) * layer.weights[0][i]);
           for (size_t j = 1; j < src.size; ++j)
-            rhs = &((*rhs) + (get_var(src.neurons[j]) * layer.weights[i][j]));
+            rhs = &((*rhs) + (get_var(src.neurons[j]) * layer.weights[j][i]));
           create_eq_constraint(out, *rhs);
       }
       return true;
@@ -600,9 +612,9 @@ private:
       const auto& src = layers[layer.source_layers[0]];
       for (size_t i = 0; i < layer.size; ++i) {
           ibex::Variable& out = get_var(layer.neurons[i]);
-          const ibex::ExprNode* rhs = &(get_var(src.neurons[0]) * layer.weights[i][0]);
+          const ibex::ExprNode* rhs = &(get_var(src.neurons[0]) * layer.weights[0][i]);
           for (size_t j = 1; j < src.size; ++j)
-            rhs = &((*rhs) + (get_var(src.neurons[j]) * layer.weights[i][j]));
+            rhs = &((*rhs) + (get_var(src.neurons[j]) * layer.weights[j][i]));
           rhs = &((*rhs) + layer.biases[i]);
           create_eq_constraint(out, *rhs);
       }
@@ -622,22 +634,28 @@ private:
 
     void extractIntAttributes(const onnx::NodeProto& node, Layer& layer) {
       for (const auto& attr : node.attribute()) {
+        const std::string& attr_name = attr.name();
+
+        if (attr_name == "transB") { layer.transB = attr.i(); }
+        else if (attr_name == "transA") { layer.transA = attr.i(); }
+        else if (attr_name == "group") { layer.group = attr.i(); }
+
         if (attr.ints_size() > 0) {
-          const std::string& attr_name = attr.name();
-          if (attr_name == "dilations") { layer.dilations = attr.ints()[0]; }
-          else if (attr_name == "group") { layer.group = attr.ints()[0]; }
-          else if (attr_name == "kernel_shape") {
-            layer.kernel_height = attr.ints()[0];
-            layer.kernel_width = attr.ints()[0];
-          }
-          else if (attr_name == "pads") { layer.pads = attr.ints()[0]; }
-          else if (attr_name == "strides") { layer.strides = attr.ints()[0]; }
-          else if (attr_name == "transA") { layer.transA = attr.ints()[0]; }
-          else if (attr_name == "transB") { layer.transB = attr.ints()[0]; }
-          else { std::cout << "Unknown int attribute " << std::endl; }
-        }
+          if (attr_name == "dilations") { extractIntArrayAttributes(attr, layer.dilations); }
+          else if (attr_name == "kernel_shape") { extractIntArrayAttributes(attr, layer.kernel_shape); }
+          else if (attr_name == "pads") { extractIntArrayAttributes(attr, layer.pads); }
+          else if (attr_name == "strides") { extractIntArrayAttributes(attr, layer.strides); }
+        } 
       }
 
+      return;
+    }
+
+    void extractIntArrayAttributes(const onnx::AttributeProto& attr, tensor1d& data) {
+      size_t size = attr.ints_size();
+      for(size_t i = 0; i < size; ++i) {
+        data.push_back(attr.ints()[i]);
+      }
       return;
     }
 
@@ -676,6 +694,17 @@ private:
     if (layer.type == LayerType::Gemm || layer.type == LayerType::Add) {
       layer.size = layer.biases.size();
     }
+    else if (layer.type == LayerType::Conv) {
+      tensor1d expanded_biases; 
+      expanded_biases.reserve(layer.size);
+      size_t spatial_size = layer.conv_output_height * layer.conv_output_width;
+      for (size_t i = 0; i < layer.biases.size(); ++i) {
+        for (size_t j = 0; j < spatial_size; ++j) {
+          expanded_biases.emplace_back(layer.biases[i]);
+        }
+      }
+      layer.biases = expanded_biases;
+    }
 
     return;
   }
@@ -686,14 +715,12 @@ private:
     layer.input_channels = layer.conv_weights[0].size();
     layer.conv_input_height = input_height;
     layer.conv_input_width = input_width;
-    layer.kernel_height = layer.conv_weights[0][0].size();
-    layer.kernel_width = layer.conv_weights[0][0][0].size();
-    layer.conv_output_height = (input_height + 2 * layer.pads - layer.kernel_height) / layer.strides + 1;
-    layer.conv_output_width = (input_width + 2 * layer.pads - layer.kernel_width) / layer.strides + 1;
-
-    input_height = static_cast<size_t>(std::floor((layer.conv_input_height + 2 * layer.pads - layer.dilations * (layer.kernel_height - 1) - 1) / layer.strides + 1));
-    input_width = static_cast<size_t>(std::floor((layer.conv_input_width + 2 * layer.pads - layer.dilations * (layer.kernel_width - 1) - 1) / layer.strides + 1));
-
+    layer.conv_output_height = (input_height + layer.pads[0] + layer.pads[2] - layer.kernel_shape[0]) / layer.strides[0] + 1;
+    layer.conv_output_width = (input_width + layer.pads[1] + layer.pads[3] - layer.kernel_shape[1]) / layer.strides[1] + 1;
+    
+    input_height = std::floor((layer.conv_input_height + layer.pads[0] + layer.pads[2] - layer.dilations[0] * (layer.kernel_shape[0] - 1) - 1) / layer.strides[0] + 1);
+    input_width = std::floor((layer.conv_input_width + layer.pads[1] + layer.pads[3] - layer.dilations[1] * (layer.kernel_shape[1] - 1) - 1) / layer.strides[1] + 1);
+  
     return;
   }
 

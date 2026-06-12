@@ -116,3 +116,15 @@ message(STATUS "Found Gurobi CPP Lib: ${GUROBI_CPP_LIB}")
 message(STATUS "Found Gurobi C Lib: ${GUROBI_C_LIB}")
 
 target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+
+# onnxruntime
+get_filename_component(ONNXRUNTIME_ROOT 
+  "${CMAKE_CURRENT_LIST_DIR}/include/onnxruntime-linux-x64-gpu-1.26.0" 
+  ABSOLUTE
+)
+include_directories(${ONNXRUNTIME_ROOT}/include)
+add_library(ort_cpu SHARED IMPORTED)
+set_target_properties(ort_cpu PROPERTIES
+    IMPORTED_LOCATION "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so"
+)
+target_link_libraries(jet PRIVATE ort_cpu)

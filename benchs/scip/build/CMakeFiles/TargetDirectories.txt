@@ -1,3 +1,0 @@
-/home/ytsao/code/research/lattice-land/jet/benchs/scip/build/CMakeFiles/scip_unsound.dir
-/home/ytsao/code/research/lattice-land/jet/benchs/scip/build/CMakeFiles/edit_cache.dir
-/home/ytsao/code/research/lattice-land/jet/benchs/scip/build/CMakeFiles/rebuild_cache.dir

@@ -7,6 +7,8 @@
 #include "utility.hpp"
 #include <filesystem>
 
+//#include "test_onnxruntime.hpp"
+
 bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout, std::ofstream& results_csv) {
 	std::ifstream f(bch_path);
 	if (!f.good()) {
@@ -101,6 +103,30 @@ bool batch_instances(const std::string& solver_arg, const std::string& category,
 }
 
 int main(int argc, char** argv) {
+	// // 初始化 CPU 環境
+	//    Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "CPU_Test");
+	//    Ort::SessionOptions session_options; // 保持預設即為純 CPU 模式
+	//
+	//    const char* model_path = "../benchs/nnv/no_soundness/Models/ONNX/wk17a_32bit_adversary.onnx";
+	//
+	//    try {
+	//        // 載入 CPU 模型
+	//        Ort::Session session(env, model_path, session_options);
+	//        std::cout << "成功在 Laptop CPU 上載入模型！" << std::endl;
+	//
+	//        // 模擬測試數據：1 個樣本，784 個輸入神經元
+	//        int batch_size = 1;
+	//        int num_inputs = 784;
+	//        std::vector<float> h_input_centers(num_inputs, 0.1f); // 假設目前區間中心點都是 0.5
+	//
+	//        // 執行反向傳播提取梯度
+	//        back_propagation_cpu(h_input_centers.data(), batch_size, num_inputs, session);
+	//
+	//    } catch (const std::exception& e) {
+	//        std::cerr << "執行失敗: " << e.what() << std::endl;
+	//    }
+	// return 0;
+	//
 	if (argc != 3 && argc != 4 && argc != 5) {
 		jet::print_usage(argv[0]);
 		return 1;
