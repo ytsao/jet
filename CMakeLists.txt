@@ -1,33 +1,48 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.14) # 提升至 3.14 以支援更完善的子專案結構
 project(Jet)
 
-# When no build type is set, default to Debug so breakpoints work in the IDE
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
-endif()
-set(CMAKE_CXX_FLAGS_DEBUG "-g -O0" CACHE STRING "C++ flags for Debug")
+#include(CheckCXXCompilerFlag)
 
-set(CMAKE_CXX_STANDARD 17)
+# 抑制舊版 GAOL（IBEX 內部依賴）觸發的現代 CMake 附檔名警告
+#if(POLICY CMP0115)
+#    cmake_policy(SET CMP0115 OLD)
+#endif()
+
+# 檢查編譯器是否支援 GCC 15 的專屬參數，支援才加入
+#check_cxx_compiler_flag("-Wno-error=template-body" COMPILER_SUPPORTS_TEMPLATE_BODY)
+#if(COMPILER_SUPPORTS_TEMPLATE_BODY)
+#    add_compile_options(-Wno-error=template-body)
+#endif()
+
+# 強制關閉所有編譯器優化，回復到最安全的 Debug 狀態
+set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+set(CMAKE_CXX_FLAGS_RELEASE "-O0" CACHE STRING "Force no optimization")
+set(CMAKE_CXX_FLAGS "-O0 -g" CACHE STRING "Force no optimization")
+
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # 或者加入忽略該警告的標籤
-add_definitions(-Wno-error=template-body)
+#add_definitions(-Wno-error=template-body)
 
-find_package(IBEX REQUIRED)
-#find_package(SCIP REQUIRED)
-#find_package(GCG REQUIRED)
+# ==============================================================================
+# 1. LOCAL IBEX INTEGRATION (免去系統安裝權限限制)
+# ==============================================================================
+set(IBEX_SOURCE_DIR "/project/home/p201230/ibex-lib-ibex-2.9.1")
+add_subdirectory(${IBEX_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/ibex_build)
 
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include_directories(/usr/include)
 link_directories(/usr/lib)
+
+# 建立核心執行檔
 add_executable(jet ./src/jet.cpp
-        include/ibex.hpp
-        include/gurobi.hpp
-#        include/scip.hpp
-        include/z3.hpp)
+	include/ibex.hpp
+	include/z3.hpp)
 target_include_directories(jet PRIVATE include)
 
+# 連結本地編譯的 IBEX 庫
+# target_link_libraries(jet PRIVATE ibex)
 # Use IBEX target (provides includes + link); fallback to ibex for older configs
 if(TARGET Ibex::ibex)
   target_link_libraries(jet PRIVATE Ibex::ibex)
@@ -46,6 +61,32 @@ elseif(NOT IBEX_INCS AND IBEX_INCLUDE_DIR)
   target_include_directories(jet PRIVATE ${IBEX_INCLUDE_DIR})
 endif()
 
+
+# ==============================================================================
+# 2. GUROBI ON MELUXINA (自動偵測模組環境)
+# ==============================================================================
+#set(GUROBI_DIR "$ENV{GUROBI_HOME}")
+#if(NOT GUROBI_DIR)
+#    set(GUROBI_DIR "/opt/gurobi1203/linux64") # 備用路徑
+#endif()
+#message(STATUS "Using Gurobi directory: ${GUROBI_DIR}")
+
+#find_library(GUROBI_CPP_LIB NAMES gurobi_c++ HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
+#find_library(GUROBI_C_LIB NAMES gurobi gurobi120 gurobi110 HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
+
+#if(NOT GUROBI_CPP_LIB OR NOT GUROBI_C_LIB)
+#    message(FATAL_ERROR "Gurobi libraries missing! Checked: ${GUROBI_DIR}")
+#else()
+#    message(STATUS "Found GUROBI_CPP_LIB: ${GUROBI_CPP_LIB}")
+#    message(STATUS "Found GUROBI_C_LIB: ${GUROBI_C_LIB}")
+#endif()
+
+#target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
+#target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+
+# ==============================================================================
+# 3. THIRD PARTY: PROTOBUF & ONNX
+# ==============================================================================
 set(NNV_TOOLS_DIR "${CMAKE_CURRENT_LIST_DIR}/include")
 set(PROTOBUF_VERSION 3.19.2)
 set(PROTOBUF_DEFAULT_DIR "${NNV_TOOLS_DIR}/protobuf-${PROTOBUF_VERSION}")
@@ -77,45 +118,11 @@ target_include_directories(jet INTERFACE include ${PROTOBUF_DIR}/installed/inclu
 target_sources(jet PRIVATE ${DEPS_ONNX})
 target_link_libraries(jet PRIVATE PROTOBUF_LIB)
 
+# ==============================================================================
+# 4. THIRD PARTY: Z3 & ONNXRUNTIME
+# ==============================================================================
 # Z3 
 target_link_libraries(jet PRIVATE z3)
-
-# Gurobi 
-# set(GUROBI_DIR "/opt/gurobi1203/linux64")
-# include_directories(${GUROBI_DIR}/include)
-# find_library(GUROBI_CPP_LIB NAMES gurobi_c++ PATHS "${GUROBI_DIR}/lib")
-# find_library(GUROBI_C_LIB NAMES gurobi120 PATHS "${GUROBI_DIR}/lib") # 120 代表 12.0 版本
-
-# target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
-
-
-if(NOT DEFINED GUROBI_DIR)
-  if(DEFINED ENV{GUROBI_HOME})
-    set(GUROBI_DIR "$ENV{GUROBI_HOME}")
-  else()
-    set(GUROBI_DIR "/opt/gurobi1203/linux64")
-  endif()
-endif()
-
-message(STATUS "Using Gurobi directory: ${GUROBI_DIR}")
-
-# 引入標頭檔路徑
-target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
-
-# 尋找 C++ 庫
-find_library(GUROBI_CPP_LIB NAMES gurobi_c++ PATHS "${GUROBI_DIR}/lib" NO_DEFAULT_PATH)
-
-# 修正：讓 CMake 自動尋找包含完整版本號的 C 庫，避免抓錯
-find_library(GUROBI_C_LIB 
-             NAMES gurobi120 gurobi libgurobi120.so.12.0.3
-             PATHS "${GUROBI_DIR}/lib" 
-             NO_DEFAULT_PATH)
-
-# 偵錯檢查：確保編譯前就發現路徑是否有抓錯
-message(STATUS "Found Gurobi CPP Lib: ${GUROBI_CPP_LIB}")
-message(STATUS "Found Gurobi C Lib: ${GUROBI_C_LIB}")
-
-target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
 
 # onnxruntime
 get_filename_component(ONNXRUNTIME_ROOT 
@@ -127,4 +134,9 @@ add_library(ort_cpu SHARED IMPORTED)
 set_target_properties(ort_cpu PROPERTIES
     IMPORTED_LOCATION "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so"
 )
-target_link_libraries(jet PRIVATE ort_cpu)
+
+find_package(Threads REQUIRED)
+target_link_libraries(jet PRIVATE ort_cpu Threads::Threads)
+#target_link_libraries(jet PRIVATE ort_cpu)
+
+

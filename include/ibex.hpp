@@ -128,7 +128,9 @@ public:
   }
 
   void create_ctr(const ibex::NumConstraint& ctr) {
+	  std::cout << "we're here\n";
     factory.add_ctr(ctr);
+    std::cout << "good \n";
   }
 
   void create_eq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
@@ -341,6 +343,7 @@ private:
     }
 
     static ibex::NumConstraint* g(const std::any& any) {
+	    std::cout << "This is g function\n";
       return std::any_cast<ibex::NumConstraint*>(any);
     }
 
@@ -407,6 +410,7 @@ private:
     }
 
     ibex::CtcCompo* make_constraint(const SV& sv) {
+	    std::cout << "make constraint: " << sv.token_to_string() << std::endl;
       std::string logic_operator = std::any_cast<std::string>(sv[0]);
       // Add each bound/constraint to the Ibex system so get_system() reflects all constraints
       for (size_t i = 1; i < sv.size(); ++i) {
@@ -422,6 +426,7 @@ private:
     }
 
     ibex::CtcUnion* make_assertion(const SV& sv) {
+	    std::cout << "make assertion: " << sv.token_to_string() << std::endl;
       if (sv.size() == 1) {
         auto ctc = *g(sv[0]);
         create_ctr(ctc);

@@ -1,7 +1,7 @@
 // Copyright 2026 Yi-Nung Tsao
 
 #include "ibex.hpp"
-#include "gurobi.hpp"
+// #include "gurobi.hpp"
 // #include "scip.hpp" // compile error with IBEX, they use same object name.
 #include "z3.hpp"
 #include "utility.hpp"
@@ -33,8 +33,10 @@ bool bch_instance(const std::string& solver_arg, const std::string& category, co
 	return true;
 }
 
-bool single_instance(const std::string& solver_arg, const std::string& category, const std::string& onnx_path, const std::string& vnnlib_path, const double timeout, std::ofstream& results_csv) {
-	std::filesystem::path p(vnnlib_path);
+bool single_instance(const std::string& solver_arg, const std::string& category, const std::string& onnx_path, const std::string& vnnlib_path, const double timeout, std::ofstream& results_csv, const std::string& safe_onnx = "", const std::string& safe_vnnlib = "") {
+	std::string onnx_name = safe_onnx == "" ? onnx_path : safe_onnx;
+	std::string vnnlib_name = safe_vnnlib == "" ? vnnlib_path : safe_vnnlib;
+	std::cout << "onnx_name : " << onnx_name << " vnnlib_name : " << vnnlib_name << std::endl;
 	const bool use_hc4 = (solver_arg == "ibex-hc4");
 	const std::vector<std::string> supported_solvers = {"ibex-default", "ibex-hc4", "gurobi", "z3"};
 
@@ -47,24 +49,27 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 	if (!onnx_path.empty()) {
 		if (solver_arg == "ibex-default" || solver_arg == "ibex-hc4") {
 			jet::IBEX ibex_verifier(vnnlib_path, onnx_path);
-			const std::string instance_name = "./" + solver_arg + "/" + p.stem().string() + ".bch";
+			const std::string instance_name = "./" + solver_arg + "/" + onnx_name + "_" + vnnlib_name + ".bch";
 			if (ibex_verifier.execute()) {
 				jet::fly(ibex_verifier, timeout, use_hc4, instance_name.c_str(), onnx_path, vnnlib_path, results_csv);
 			}
+			std::filesystem::remove(instance_name);
 		}
 		else if (solver_arg == "gurobi") {
-			jet::GUROBI gurobi_verifier(vnnlib_path, onnx_path);
-			const std::string instance_name = "./gurobi/" + p.stem().string() + ".lp";
+			/*jet::GUROBI gurobi_verifier(vnnlib_path, onnx_path);
+			const std::string instance_name = "./gurobi/" + onnx_name + "_" + vnnlib_name + ".lp";
 			if (gurobi_verifier.execute()) {
 				jet::fly(gurobi_verifier, timeout, instance_name.c_str(), onnx_path, vnnlib_path, results_csv);
 			}
+			std::filesystem::remove(instance_name);*/
 		}
 		else if (solver_arg == "z3") {
 			jet::Z3 z3_verifier(vnnlib_path, onnx_path);
-			const std::string instance_name = "./z3/" + p.stem().string() + ".smt2";
+			const std::string instance_name = "./z3/" + onnx_name + "_" + vnnlib_name + ".smt2";
 			if (z3_verifier.execute()) {
 				jet::fly(z3_verifier, timeout * 1000, instance_name.c_str(), onnx_path, vnnlib_path, results_csv);
 			}
+			std::filesystem::remove(instance_name);
 		}
 	}
 	// else {
@@ -73,7 +78,7 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 	return true;
 }
 
-bool batch_instances(const std::string& solver_arg, const std::string& category, const std::string& csv_path, std::ofstream& results_csv) {
+bool batch_instances(const std::string& solver_arg, const std::string& category, const std::string& csv_path) {
 	const std::string dir_path = "../../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
 	std::string onnx_path = "";
 	std::string vnnlib_path = "";
@@ -91,13 +96,27 @@ bool batch_instances(const std::string& solver_arg, const std::string& category,
 		while (std::getline(ss, cell, ',')) {
 			row.push_back(cell);
 		}
+		std::string safe_onnx = row[0];
+		std::string safe_vnnlib = row[1];
+		std::replace(safe_onnx.begin(), safe_onnx.end(), '/', '_');
+		std::replace(safe_vnnlib.begin(), safe_vnnlib.end(), '/', '_');
 		onnx_path = dir_path + row[0];
 		vnnlib_path = dir_path + row[1];
+		
+		std::ofstream result_csv(solver_arg + "_" + category + "_" + safe_onnx + "_" + safe_vnnlib + ".csv");
+		if(!result_csv.is_open()){
+			std::cerr << "Error: Cannot open file " << solver_arg + "_" + category + "_" + safe_onnx + "_" + safe_vnnlib + ".csv for writing\n";
+			return false;
+		}
+		result_csv << "onnx_path, vnnlib_path, result, time\n";
 		timeout = std::stod(row[2]);
 		std::cout << "onnx_path: " << onnx_path << " vnnlib_path: " << vnnlib_path << " timeout: " << timeout << std::endl;
 
-		if (!single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv)) 
+		if (!single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, result_csv, safe_onnx, safe_vnnlib)) {
+			result_csv.close();
 			return false;
+		}
+		result_csv.close();
 	}
 	return true;
 }
@@ -127,7 +146,7 @@ int main(int argc, char** argv) {
 	//    }
 	// return 0;
 	//
-	if (argc != 3 && argc != 4 && argc != 5) {
+	if (argc < 3 || argc > 6) {
 		jet::print_usage(argv[0]);
 		return 1;
 	}
@@ -137,9 +156,16 @@ int main(int argc, char** argv) {
 	const std::string csv_path = argv[3];
 	const std::string bch_path = argv[3]; 
 	const bool is_csv = argc == 4 ? true : false;
-	std::string vnnlib_path = argc == 5 ? argv[3] : "";
-	std::string onnx_path = argc == 5 ? argv[4] : "";
-	const double timeout = 9999999;
+	std::string vnnlib_path = argc >= 5 ? argv[3] : "";
+	std::string onnx_path = argc >= 5 ? argv[4] : "";
+	const double timeout = argc == 6 ? std::stod(argv[5]) : 999999;
+	const std::string dir_path = "../../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
+	std::string safe_vnnlib = vnnlib_path;
+	std::string safe_onnx = onnx_path;
+	std::replace(safe_vnnlib.begin(), safe_vnnlib.end(), '/', '_');
+	std::replace(safe_onnx.begin(), safe_onnx.end(), '/', '_');
+	vnnlib_path = dir_path + vnnlib_path;
+	onnx_path = dir_path + onnx_path;
 
 	// create a output csv file, its name is [solver_arg + category].csv
 	std::ofstream results_csv(solver_arg + "_" + category + ".csv");
@@ -153,10 +179,16 @@ int main(int argc, char** argv) {
 	switch(argc) {
 		case 3:
 			result = bch_instance(solver_arg, category, bch_path, timeout, results_csv);
+			break;
 		case 4: 
-			result = batch_instances(solver_arg, category, csv_path, results_csv);
+			result = batch_instances(solver_arg, category, csv_path);
+			break;
 		case 5: 
-			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv);	
+			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib);	
+			break;
+		case 6:
+			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib);
+			break;	
 	}
 
 	return 0;

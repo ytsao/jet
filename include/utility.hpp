@@ -16,6 +16,7 @@ namespace jet {
  *  Ibex does not provide an official "save to .bch" API; this is the standard way to persist a system. */
 inline bool save_system_to_file(const ibex::System& system, const char* path) {
 	std::ofstream f(path);
+	std::cout << path << std::endl;
 	if (!f.good()) return false;
 	f << system.minibex();
 	return f.good();
@@ -114,15 +115,16 @@ static void fly(ibex::System& system, const double timeout, bool use_hc4, const 
 }
 
 static void fly(jet::IBEX& ibex_verifier, const double timeout, const bool use_hc4, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
+	std::cout << "We are here to fly\n";
 	save_system_to_file(ibex_verifier.get_system(), filename);
 	ibex::System sys(filename);
 	fly(sys, timeout, use_hc4, filename, onnx_path, vnnlib_path, results_csv);
 }
 
-static void fly(jet::GUROBI& gurobi_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
+/*static void fly(jet::GUROBI& gurobi_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
 	gurobi_verifier.write(filename);
 	gurobi_verifier.solve(timeout, onnx_path, vnnlib_path, results_csv);
-}
+}*/
 
 static void fly(jet::Z3& z3_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
 	z3_verifier.write(filename);
