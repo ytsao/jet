@@ -190,7 +190,7 @@ private:
         // Shape of input.
         const onnx::ValueInfoProto& graph_input = graph.input(0);
         const auto& input_shape = graph_input.type().tensor_type().shape();  // <batch_size, num_input_channels, input_H, input_W>;
-        size_t batch_size = input_shape.dim(0).dim_value();
+	size_t batch_size = input_shape.dim(0).dim_value() != 0 ? input_shape.dim(0).dim_value() : 1;
         size_t input_channels = input_shape.dim().size() > 1 ? input_shape.dim(1).dim_value() : 1;
         size_t input_height = input_shape.dim().size() > 2 ? input_shape.dim(2).dim_value() : 1;
         size_t input_width = input_shape.dim().size() > 3 ? input_shape.dim(3).dim_value() : 1;
@@ -401,7 +401,7 @@ private:
       else if (layer.type == LayerType::Constant) { return true; }
       else if (layer.type == LayerType::Flatten) { layer.size = layers[layer.source_layers[0]].size; }
       else if (layer.type == LayerType::MatMul) { layer.size = layer.weights[0].size(); }
-      else if (layer.type == LayerType::Add) { layer.size = layer.biases.size(); }
+      else if (layer.type == LayerType::Add) { layer.size = layers[layer.source_layers[0]].size; }
       else if (layer.type == LayerType::Gemm) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
       else { return false; }
