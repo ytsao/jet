@@ -1,0 +1,102 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-06-16T12:47:58.170119"}}
+cpu-bind=MASK - aion-0129, task  0  0 [2047780]: mask 0x8 set
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v6_c30.onnx
+onnx model name: torch-jit-export
+number of nodes: 3
+number of initializers (weights/biases): 4
+Node: 5| OpType: Gemm
+  Output: 5
+Node: 6| OpType: Relu
+  Output: 6
+Node: 7| OpType: Gemm
+  Output: 7
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+unsat
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-06-16T12:47:58.978243"}}
+cpu-bind=MASK - aion-0129, task  0  0 [2047855]: mask 0x8 set
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v6_c30.onnx
+onnx model name: torch-jit-export
+number of nodes: 3
+number of initializers (weights/biases): 4
+Node: 5| OpType: Gemm
+  Output: 5
+Node: 6| OpType: Relu
+  Output: 6
+Node: 7| OpType: Gemm
+  Output: 7
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+unsat
