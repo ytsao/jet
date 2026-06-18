@@ -1,0 +1,121 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_medical_perturbations_0.onnx_vnnlib_medical_hyperrectangle_722.vnnlib_20", "vnn_verifier": "z3", "network_filename": "onnx_medical_perturbations_0.onnx", "vnnlib_filename": "vnnlib_medical_hyperrectangle_722.vnnlib", "timeout": "20", "datetime": "2026-06-17T19:16:22.865764"}}
+cpu-bind=MASK - aion-0127, task  0  0 [1580405]: mask 0x1 set
+onnx_name : onnx_medical_perturbations_0.onnx vnnlib_name : vnnlib_medical_hyperrectangle_722.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/onnx/medical/perturbations_0.onnx
+onnx model name: tf2onnx
+number of nodes: 5
+number of initializers (weights/biases): 4
+Node: StatefulPartitionedCall/model_47/dense_1/MatMul:0| OpType: MatMul
+  Output: StatefulPartitionedCall/model_47/dense_1/MatMul:0
+Node: StatefulPartitionedCall/model_47/dense_1/BiasAdd:0| OpType: Add
+  Output: StatefulPartitionedCall/model_47/dense_1/BiasAdd:0
+Node: StatefulPartitionedCall/model_47/dense_1/Relu:0| OpType: Relu
+  Output: StatefulPartitionedCall/model_47/dense_1/Relu:0
+Node: StatefulPartitionedCall/model_47/predictions/MatMul:0| OpType: MatMul
+  Output: StatefulPartitionedCall/model_47/predictions/MatMul:0
+Node: predictions| OpType: Add
+  Output: predictions
+nparse success
+--------------------------------
+sv = ; medical perturbations property.
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+(declare-const X_6 Real)
+(declare-const X_7 Real)
+(declare-const X_8 Real)
+(declare-const X_9 Real)
+(declare-const X_10 Real)
+(declare-const X_11 Real)
+(declare-const X_12 Real)
+(declare-const X_13 Real)
+(declare-const X_14 Real)
+(declare-const X_15 Real)
+(declare-const X_16 Real)
+(declare-const X_17 Real)
+(declare-const X_18 Real)
+(declare-const X_19 Real)
+(declare-const X_20 Real)
+(declare-const X_21 Real)
+(declare-const X_22 Real)
+(declare-const X_23 Real)
+(declare-const X_24 Real)
+(declare-const X_25 Real)
+(declare-const X_26 Real)
+(declare-const X_27 Real)
+(declare-const X_28 Real)
+(declare-const X_29 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input constraints:
+(assert (>= X_0 0.20658771013894178))
+(assert (<= X_0 0.255883702316257))
+
+(assert (>= X_1 -0.3777043002298412))
+(assert (<= X_1 -0.2240424700574198))
+
+(assert (>= X_2 -0.06229196817137294))
+(assert (<= X_2 -0.003272088127468719))
+
+(assert (>= X_3 0.152670519946607))
+(assert (<= X_3 0.23684794176287133))
+
+(assert (>= X_4 -0.09053430961406814))
+(assert (<= X_4 0.030206129861635154))
+
+(assert (>= X_5 -0.18186437929864097))
+(assert (<= X_5 0.14495881023574045))
+
+(assert (>= X_6 -0.06907942671194585))
+(assert (<= X_6 0.0933172573099094))
+
+(assert (>= X_7 -0.17077410859442343))
+(assert (<= X_7 0.03440116932411118))
+
+(assert (>= X_8 0.0016454814234283))
+(assert (<= X_8 0.14491540687240148))
+
+(assert (>= X_9 -0.08724935137280979))
+(assert (<= X_9 0.09563099188069912))
+
+(assert (>= X_10 -0.12324786263670037))
+(assert (<= X_10 0.013054853285960615))
+
+(assert (>= X_11 -0.07991453160745861))
+(assert (<= X_11 0.0016137385458117968))
+
+(assert (>= X_12 0.04541127971193491))
+(assert (<= X_12 0.12569826903250716))
+
+(assert (>= X_13 -0.1572586803626183))
+(assert (<= X_13 -0.06752911542329627))
+
+(assert (>= X_14 -0.0070536397569520015))
+(assert (<= X_14 0.15288077307317893))
+
+(assert (>= X_15 -0.010331867749964651))
+(assert (<= X_15 0.07356940685054654))
+
+(assert (>= X_16 0.009058048841531354))
+(assert (<= X_16 0.1376267035741614))
+
+(assert (>= X_17 -0.03892835797857447))
+(assert (<= X_17 -0.007966160940542324))
+
+(assert (>= X_18 -0.1723909680187382))
+(assert (<= X_18 -0.04261754823443162))
+
+(assert (>= X_19 -0.07523914935630235))
+(assert (<= X_19 -0.03910252678784741))
+
+
+--------------------------------
+pparse success
+unknown

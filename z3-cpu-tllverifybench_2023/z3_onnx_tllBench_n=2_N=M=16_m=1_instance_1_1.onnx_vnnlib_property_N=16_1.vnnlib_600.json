@@ -1,0 +1,115 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_tllBench_n=2_N=M=16_m=1_instance_1_1.onnx_vnnlib_property_N=16_1.vnnlib_600", "vnn_verifier": "z3", "network_filename": "onnx_tllBench_n=2_N=M=16_m=1_instance_1_1.onnx", "vnnlib_filename": "vnnlib_property_N=16_1.vnnlib", "timeout": "600", "datetime": "2026-06-17T18:51:53.674187"}}
+cpu-bind=MASK - aion-0297, task  0  0 [2073513]: mask 0x2 set
+onnx_name : onnx_tllBench_n=2_N=M=16_m=1_instance_1_1.onnx vnnlib_name : vnnlib_property_N=16_1.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/tllverifybench_2023/onnx/tllBench_n=2_N=M=16_m=1_instance_1_1.onnx
+onnx model name: tf2onnx
+number of nodes: 44
+number of initializers (weights/biases): 29
+Node: model_31/linearLayer/MatMul:0| OpType: MatMul
+  Output: model_31/linearLayer/MatMul:0
+Node: model_31/linearLayer/BiasAdd:0| OpType: Add
+  Output: model_31/linearLayer/BiasAdd:0
+Node: model_31/selectionLayer/MatMul:0| OpType: MatMul
+  Output: model_31/selectionLayer/MatMul:0
+Node: model_31/selectionLayer/BiasAdd:0| OpType: Add
+  Output: model_31/selectionLayer/BiasAdd:0
+Node: model_31/minBank0_0/MatMul:0| OpType: MatMul
+  Output: model_31/minBank0_0/MatMul:0
+Node: model_31/minBank0_0/BiasAdd:0| OpType: Add
+  Output: model_31/minBank0_0/BiasAdd:0
+Node: model_31/minBank0_0/Relu:0| OpType: Relu
+  Output: model_31/minBank0_0/Relu:0
+Node: model_31/minBank0_1/MatMul:0| OpType: MatMul
+  Output: model_31/minBank0_1/MatMul:0
+Node: model_31/minBank0_1/BiasAdd:0| OpType: Add
+  Output: model_31/minBank0_1/BiasAdd:0
+Node: model_31/minBank1_0/MatMul:0| OpType: MatMul
+  Output: model_31/minBank1_0/MatMul:0
+Node: model_31/minBank1_0/BiasAdd:0| OpType: Add
+  Output: model_31/minBank1_0/BiasAdd:0
+Node: model_31/minBank1_0/Relu:0| OpType: Relu
+  Output: model_31/minBank1_0/Relu:0
+Node: model_31/minBank1_1/MatMul:0| OpType: MatMul
+  Output: model_31/minBank1_1/MatMul:0
+Node: model_31/minBank1_1/BiasAdd:0| OpType: Add
+  Output: model_31/minBank1_1/BiasAdd:0
+Node: model_31/minBank2_0/MatMul:0| OpType: MatMul
+  Output: model_31/minBank2_0/MatMul:0
+Node: model_31/minBank2_0/BiasAdd:0| OpType: Add
+  Output: model_31/minBank2_0/BiasAdd:0
+Node: model_31/minBank2_0/Relu:0| OpType: Relu
+  Output: model_31/minBank2_0/Relu:0
+Node: model_31/minBank2_1/MatMul:0| OpType: MatMul
+  Output: model_31/minBank2_1/MatMul:0
+Node: model_31/minBank2_1/BiasAdd:0| OpType: Add
+  Output: model_31/minBank2_1/BiasAdd:0
+Node: model_31/minBank3_0/MatMul:0| OpType: MatMul
+  Output: model_31/minBank3_0/MatMul:0
+Node: model_31/minBank3_0/BiasAdd:0| OpType: Add
+  Output: model_31/minBank3_0/BiasAdd:0
+Node: model_31/minBank3_0/Relu:0| OpType: Relu
+  Output: model_31/minBank3_0/Relu:0
+Node: model_31/minBank3_1/MatMul:0| OpType: MatMul
+  Output: model_31/minBank3_1/MatMul:0
+Node: model_31/minBank3_1/BiasAdd:0| OpType: Add
+  Output: model_31/minBank3_1/BiasAdd:0
+Node: model_31/maxBank0_0/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank0_0/MatMul:0
+Node: model_31/maxBank0_0/BiasAdd:0| OpType: Add
+  Output: model_31/maxBank0_0/BiasAdd:0
+Node: model_31/maxBank0_0/Relu:0| OpType: Relu
+  Output: model_31/maxBank0_0/Relu:0
+Node: model_31/maxBank0_1/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank0_1/MatMul:0
+Node: model_31/maxBank0_1/BiasAdd:0| OpType: Add
+  Output: model_31/maxBank0_1/BiasAdd:0
+Node: model_31/maxBank1_0/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank1_0/MatMul:0
+Node: model_31/maxBank1_0/BiasAdd:0| OpType: Add
+  Output: model_31/maxBank1_0/BiasAdd:0
+Node: model_31/maxBank1_0/Relu:0| OpType: Relu
+  Output: model_31/maxBank1_0/Relu:0
+Node: model_31/maxBank1_1/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank1_1/MatMul:0
+Node: model_31/maxBank1_1/BiasAdd:0| OpType: Add
+  Output: model_31/maxBank1_1/BiasAdd:0
+Node: model_31/maxBank2_0/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank2_0/MatMul:0
+Node: model_31/maxBank2_0/BiasAdd:0| OpType: Add
+  Output: model_31/maxBank2_0/BiasAdd:0
+Node: model_31/maxBank2_0/Relu:0| OpType: Relu
+  Output: model_31/maxBank2_0/Relu:0
+Node: model_31/maxBank2_1/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank2_1/MatMul:0
+Node: model_31/maxBank2_1/BiasAdd:0| OpType: Add
+  Output: model_31/maxBank2_1/BiasAdd:0
+Node: model_31/maxBank3_0/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank3_0/MatMul:0
+Node: model_31/maxBank3_0/BiasAdd:0| OpType: Add
+  Output: model_31/maxBank3_0/BiasAdd:0
+Node: model_31/maxBank3_0/Relu:0| OpType: Relu
+  Output: model_31/maxBank3_0/Relu:0
+Node: model_31/maxBank3_1/MatMul:0| OpType: MatMul
+  Output: model_31/maxBank3_1/MatMul:0
+Node: maxBank3_1| OpType: Add
+  Output: maxBank3_1
+nparse success
+--------------------------------
+sv = (declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const Y_0 Real)
+
+; Input Constraints:
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 2))
+(assert (>= X_1 -2))
+
+; Output property:
+; Min output sample: -4.878850936889648. Max output sample: -0.7342519760131836
+(assert (>= Y_0 -4.7042429554794225))
+
+--------------------------------
+pparse success
+unknown

@@ -1,0 +1,95 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_tllBench_n=2_N=M=8_m=1_instance_0_1.onnx_vnnlib_property_N=8_1.vnnlib_600", "vnn_verifier": "z3", "network_filename": "onnx_tllBench_n=2_N=M=8_m=1_instance_0_1.onnx", "vnnlib_filename": "vnnlib_property_N=8_1.vnnlib", "timeout": "600", "datetime": "2026-06-17T18:51:53.652591"}}
+cpu-bind=MASK - aion-0297, task  0  0 [2073511]: mask 0x1 set
+onnx_name : onnx_tllBench_n=2_N=M=8_m=1_instance_0_1.onnx vnnlib_name : vnnlib_property_N=8_1.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/tllverifybench_2023/onnx/tllBench_n=2_N=M=8_m=1_instance_0_1.onnx
+onnx model name: tf2onnx
+number of nodes: 34
+number of initializers (weights/biases): 23
+Node: model_1/linearLayer/MatMul:0| OpType: MatMul
+  Output: model_1/linearLayer/MatMul:0
+Node: model_1/linearLayer/BiasAdd:0| OpType: Add
+  Output: model_1/linearLayer/BiasAdd:0
+Node: model_1/selectionLayer/MatMul:0| OpType: MatMul
+  Output: model_1/selectionLayer/MatMul:0
+Node: model_1/selectionLayer/BiasAdd:0| OpType: Add
+  Output: model_1/selectionLayer/BiasAdd:0
+Node: model_1/minBank0_0/MatMul:0| OpType: MatMul
+  Output: model_1/minBank0_0/MatMul:0
+Node: model_1/minBank0_0/BiasAdd:0| OpType: Add
+  Output: model_1/minBank0_0/BiasAdd:0
+Node: model_1/minBank0_0/Relu:0| OpType: Relu
+  Output: model_1/minBank0_0/Relu:0
+Node: model_1/minBank0_1/MatMul:0| OpType: MatMul
+  Output: model_1/minBank0_1/MatMul:0
+Node: model_1/minBank0_1/BiasAdd:0| OpType: Add
+  Output: model_1/minBank0_1/BiasAdd:0
+Node: model_1/minBank1_0/MatMul:0| OpType: MatMul
+  Output: model_1/minBank1_0/MatMul:0
+Node: model_1/minBank1_0/BiasAdd:0| OpType: Add
+  Output: model_1/minBank1_0/BiasAdd:0
+Node: model_1/minBank1_0/Relu:0| OpType: Relu
+  Output: model_1/minBank1_0/Relu:0
+Node: model_1/minBank1_1/MatMul:0| OpType: MatMul
+  Output: model_1/minBank1_1/MatMul:0
+Node: model_1/minBank1_1/BiasAdd:0| OpType: Add
+  Output: model_1/minBank1_1/BiasAdd:0
+Node: model_1/minBank2_0/MatMul:0| OpType: MatMul
+  Output: model_1/minBank2_0/MatMul:0
+Node: model_1/minBank2_0/BiasAdd:0| OpType: Add
+  Output: model_1/minBank2_0/BiasAdd:0
+Node: model_1/minBank2_0/Relu:0| OpType: Relu
+  Output: model_1/minBank2_0/Relu:0
+Node: model_1/minBank2_1/MatMul:0| OpType: MatMul
+  Output: model_1/minBank2_1/MatMul:0
+Node: model_1/minBank2_1/BiasAdd:0| OpType: Add
+  Output: model_1/minBank2_1/BiasAdd:0
+Node: model_1/maxBank0_0/MatMul:0| OpType: MatMul
+  Output: model_1/maxBank0_0/MatMul:0
+Node: model_1/maxBank0_0/BiasAdd:0| OpType: Add
+  Output: model_1/maxBank0_0/BiasAdd:0
+Node: model_1/maxBank0_0/Relu:0| OpType: Relu
+  Output: model_1/maxBank0_0/Relu:0
+Node: model_1/maxBank0_1/MatMul:0| OpType: MatMul
+  Output: model_1/maxBank0_1/MatMul:0
+Node: model_1/maxBank0_1/BiasAdd:0| OpType: Add
+  Output: model_1/maxBank0_1/BiasAdd:0
+Node: model_1/maxBank1_0/MatMul:0| OpType: MatMul
+  Output: model_1/maxBank1_0/MatMul:0
+Node: model_1/maxBank1_0/BiasAdd:0| OpType: Add
+  Output: model_1/maxBank1_0/BiasAdd:0
+Node: model_1/maxBank1_0/Relu:0| OpType: Relu
+  Output: model_1/maxBank1_0/Relu:0
+Node: model_1/maxBank1_1/MatMul:0| OpType: MatMul
+  Output: model_1/maxBank1_1/MatMul:0
+Node: model_1/maxBank1_1/BiasAdd:0| OpType: Add
+  Output: model_1/maxBank1_1/BiasAdd:0
+Node: model_1/maxBank2_0/MatMul:0| OpType: MatMul
+  Output: model_1/maxBank2_0/MatMul:0
+Node: model_1/maxBank2_0/BiasAdd:0| OpType: Add
+  Output: model_1/maxBank2_0/BiasAdd:0
+Node: model_1/maxBank2_0/Relu:0| OpType: Relu
+  Output: model_1/maxBank2_0/Relu:0
+Node: model_1/maxBank2_1/MatMul:0| OpType: MatMul
+  Output: model_1/maxBank2_1/MatMul:0
+Node: maxBank2_1| OpType: Add
+  Output: maxBank2_1
+nparse success
+--------------------------------
+sv = (declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const Y_0 Real)
+
+; Input Constraints:
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 2))
+(assert (>= X_1 -2))
+
+; Output property:
+; Min output sample: -8.628959655761719. Max output sample: 27.89947509765625
+(assert (>= Y_0 46.47270274277648))
+
+--------------------------------
+pparse success
+unsat
