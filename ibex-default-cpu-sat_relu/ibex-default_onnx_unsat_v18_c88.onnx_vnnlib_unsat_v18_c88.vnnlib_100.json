@@ -1,6 +1,6 @@
 {"type": "ibex-default", "ibex-default": "start"}
-{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_unsat_v18_c88.onnx_vnnlib_unsat_v18_c88.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_unsat_v18_c88.onnx", "vnnlib_filename": "vnnlib_unsat_v18_c88.vnnlib", "timeout": "100", "datetime": "2026-06-16T13:42:23.936613"}}
-cpu-bind=MASK - aion-0129, task  0  0 [2057184]: mask 0x4 set
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_unsat_v18_c88.onnx_vnnlib_unsat_v18_c88.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_unsat_v18_c88.onnx", "vnnlib_filename": "vnnlib_unsat_v18_c88.vnnlib", "timeout": "100", "datetime": "2026-06-17T19:25:50.350862"}}
+cpu-bind=MASK - aion-0336, task  0  0 [1532065]: mask 0x4 set
 onnx_name : onnx_unsat_v18_c88.onnx vnnlib_name : vnnlib_unsat_v18_c88.vnnlib
 onnx model name: torch-jit-export
 number of nodes: 3
@@ -12,197 +12,6 @@ Node: 6| OpType: Relu
 Node: 7| OpType: Gemm
   Output: 7
 nparse success
-make assertion: (assert (<= X_0 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_0 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_1 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_1 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_2 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_2 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_3 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_3 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_4 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_4 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_5 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_5 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_6 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_6 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_7 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_7 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_8 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_8 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_9 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_9 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_10 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_10 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_11 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_11 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_12 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_12 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_13 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_13 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_14 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_14 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_15 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_15 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_16 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_16 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_17 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_17 0.0))
-
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= Y_0 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= Y_1 0.0))
-
-This is g function
-we're here
-good 
 --------------------------------
 sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 18 variables and UNSAT verdict
 
@@ -273,17 +82,14 @@ sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 18 variables and UNSAT verdict
 (assert (<= Y_1 0.0))
 
 --------------------------------
-statements size: 
 pparse success
-We are here to fly
-./ibex-default/onnx_unsat_v18_c88.onnx_vnnlib_unsat_v18_c88.vnnlib.bch
 [31m time limit 100s. reached 
 [0m
  number of solution boxes:	--
  number of boundary boxes:	--
  number of unknown boxes:	--
- number of pending boxes:	30
- cpu time used:			100.126s
- number of cells:		203
+ number of pending boxes:	31
+ cpu time used:			100.325s
+ number of cells:		209
 
 timeout

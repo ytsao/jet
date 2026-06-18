@@ -1,6 +1,6 @@
 {"type": "ibex-default", "ibex-default": "start"}
-{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-06-16T13:16:21.307204"}}
-cpu-bind=MASK - aion-0131, task  0  0 [2041110]: mask 0x10 set
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-06-17T18:59:42.874985"}}
+cpu-bind=MASK - aion-0342, task  0  0 [1557303]: mask 0x4 set
 onnx_name : onnx_sat_v6_c27.onnx vnnlib_name : vnnlib_sat_v6_c27.vnnlib
 onnx model name: torch-jit-export
 number of nodes: 3
@@ -12,77 +12,6 @@ Node: 6| OpType: Relu
 Node: 7| OpType: Gemm
   Output: 7
 nparse success
-make assertion: (assert (<= X_0 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_0 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_1 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_1 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_2 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_2 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_3 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_3 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_4 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_4 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_5 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_5 0.0))
-
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= Y_0 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= Y_1 0.0))
-
-This is g function
-we're here
-good 
 --------------------------------
 sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
 
@@ -117,25 +46,20 @@ sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
 (assert (<= Y_1 0.0))
 
 --------------------------------
-statements size: 
 pparse success
-We are here to fly
-./ibex-default/onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib.bch
 [31m done! but some boxes have 'unknown' status.
 [0m
  number of solution boxes:	1
  number of boundary boxes:	--
  number of unknown boxes:	1
  number of pending boxes:	--
- cpu time used:			0.819943s
+ cpu time used:			0.822798s
  number of cells:		3
 
 sat
-free(): invalid pointer
-srun: error: aion-0131: task 0: Aborted (core dumped)
 {"type": "ibex-default", "ibex-default": "start"}
-{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-06-16T13:16:23.142784"}}
-cpu-bind=MASK - aion-0131, task  0  0 [2041145]: mask 0x10 set
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-06-17T18:59:44.547864"}}
+cpu-bind=MASK - aion-0342, task  0  0 [1557326]: mask 0x4 set
 onnx_name : onnx_sat_v6_c27.onnx vnnlib_name : vnnlib_sat_v6_c27.vnnlib
 onnx model name: torch-jit-export
 number of nodes: 3
@@ -147,77 +71,6 @@ Node: 6| OpType: Relu
 Node: 7| OpType: Gemm
   Output: 7
 nparse success
-make assertion: (assert (<= X_0 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_0 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_1 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_1 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_2 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_2 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_3 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_3 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_4 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_4 0.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= X_5 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= X_5 0.0))
-
-
-This is g function
-we're here
-good 
-make assertion: (assert (>= Y_0 1.0))
-
-This is g function
-we're here
-good 
-make assertion: (assert (<= Y_1 0.0))
-
-This is g function
-we're here
-good 
 --------------------------------
 sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
 
@@ -252,19 +105,14 @@ sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
 (assert (<= Y_1 0.0))
 
 --------------------------------
-statements size: 
 pparse success
-We are here to fly
-./ibex-default/onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib.bch
 [31m done! but some boxes have 'unknown' status.
 [0m
  number of solution boxes:	1
  number of boundary boxes:	--
  number of unknown boxes:	1
  number of pending boxes:	--
- cpu time used:			0.821074s
+ cpu time used:			0.818543s
  number of cells:		3
 
 sat
-free(): invalid pointer
-srun: error: aion-0131: task 0: Aborted (core dumped)

@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --time=12:00:00
+#SBATCH --time=8:00:00
 #SBATCH --partition=batch
 #SBATCH --nodes=2
 #SBATCH --exclusive

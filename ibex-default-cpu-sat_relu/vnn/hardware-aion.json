@@ -1,5 +1,5 @@
 {
-  "id" : "aion-0129",
+  "id" : "aion-0336",
   "class" : "system",
   "claimed" : true,
   "description" : "Computer",
@@ -33,7 +33,7 @@
           "businfo" : "cpu@0",
           "version" : "23.49.0",
           "units" : "Hz",
-          "size" : 1938122000,
+          "size" : 1584379000,
           "capacity" : 2600000000,
           "width" : 64,
           "configuration" : {
@@ -185,7 +185,8 @@
           "businfo" : "cpu@1",
           "version" : "23.49.0",
           "units" : "Hz",
-          "size" : 2608633000,
+          "size" : 1617510000,
+          "capacity" : 2600000000,
           "width" : 64,
           "configuration" : {
             "microcode" : "137367676"
@@ -1594,7 +1595,7 @@
                   "businfo" : "pci@0000:61:00.0",
                   "logicalname" : "ib0",
                   "version" : "00",
-                  "serial" : "00:00:02:da:fe:80:00:00:00:00:00:00:08:00:00:00:00:00:00:00",
+                  "serial" : "00:00:02:d1:fe:80:00:00:00:00:00:00:08:00:00:00:00:00:00:00",
                   "width" : 64,
                   "clock" : 33000000,
                   "configuration" : {
@@ -1604,7 +1605,7 @@
                     "driverversion" : "25.10-2.4.1",
                     "duplex" : "full",
                     "firmware" : "20.33.1048 (BL_12001644)",
-                    "ip" : "172.19.12.45",
+                    "ip" : "172.19.13.81",
                     "latency" : "0",
                     "link" : "yes",
                     "multicast" : "yes"
@@ -2837,7 +2838,7 @@
                   "businfo" : "pci@0000:e1:00.0",
                   "logicalname" : "enp225s0f0",
                   "version" : "01",
-                  "serial" : "08:00:38:c0:25:fd",
+                  "serial" : "08:00:38:c2:1b:bf",
                   "units" : "bit/s",
                   "size" : 1000000000,
                   "width" : 32,
@@ -2849,7 +2850,7 @@
                     "driverversion" : "4.18.0-553.129.1.el8_10.x86_64",
                     "duplex" : "full",
                     "firmware" : "1.63.0",
-                    "ip" : "172.21.12.45",
+                    "ip" : "172.21.13.81",
                     "latency" : "0",
                     "link" : "yes",
                     "multicast" : "yes",

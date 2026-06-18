@@ -1,0 +1,115 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_pendulum_pretrain_inv.onnx_vnnlib_prop_pendulum.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_pendulum_pretrain_inv.onnx", "vnnlib_filename": "vnnlib_prop_pendulum.vnnlib", "timeout": "100", "datetime": "2026-06-17T18:57:55.212991"}}
+cpu-bind=MASK - aion-0078, task  0  0 [1554211]: mask 0x4 set
+onnx_name : onnx_pendulum_pretrain_inv.onnx vnnlib_name : vnnlib_prop_pendulum.vnnlib
+onnx model name: /home/yangyujie/code/Cersyve.jl/example/../onnx/pendulum_pretrain_inv.onnx
+number of nodes: 39
+number of initializers (weights/biases): 52
+Node: dense_0| OpType: Gemm
+  Output: dense_0
+Node: dense_0_relu| OpType: Relu
+  Output: dense_0_relu
+Node: dense_1| OpType: Gemm
+  Output: dense_1
+Node: dense_1_relu| OpType: Relu
+  Output: dense_1_relu
+Node: dense_2| OpType: Gemm
+  Output: dense_2
+Node: dense_3| OpType: Gemm
+  Output: dense_3
+Node: dense_4| OpType: Gemm
+  Output: dense_4
+Node: dense_5| OpType: Gemm
+  Output: dense_5
+Node: dense_6| OpType: Gemm
+  Output: dense_6
+Node: dense_7| OpType: Gemm
+  Output: dense_7
+Node: dense_8| OpType: Gemm
+  Output: dense_8
+Node: dense_8_relu| OpType: Relu
+  Output: dense_8_relu
+Node: dense_9| OpType: Gemm
+  Output: dense_9
+Node: dense_10| OpType: Gemm
+  Output: dense_10
+Node: dense_10_relu| OpType: Relu
+  Output: dense_10_relu
+Node: dense_11| OpType: Gemm
+  Output: dense_11
+Node: dense_12| OpType: Gemm
+  Output: dense_12
+Node: dense_13| OpType: Gemm
+  Output: dense_13
+Node: add_0| OpType: Add
+  Output: add_0
+Node: dense_14| OpType: Gemm
+  Output: dense_14
+Node: dense_14_relu| OpType: Relu
+  Output: dense_14_relu
+Node: dense_15| OpType: Gemm
+  Output: dense_15
+Node: dense_15_relu| OpType: Relu
+  Output: dense_15_relu
+Node: dense_16| OpType: Gemm
+  Output: dense_16
+Node: dense_17| OpType: Gemm
+  Output: dense_17
+Node: add_1| OpType: Add
+  Output: add_1
+Node: dense_18| OpType: Gemm
+  Output: dense_18
+Node: dense_18_relu| OpType: Relu
+  Output: dense_18_relu
+Node: dense_19| OpType: Gemm
+  Output: dense_19
+Node: dense_20| OpType: Gemm
+  Output: dense_20
+Node: dense_20_relu| OpType: Relu
+  Output: dense_20_relu
+Node: dense_21| OpType: Gemm
+  Output: dense_21
+Node: dense_22| OpType: Gemm
+  Output: dense_22
+Node: dense_22_relu| OpType: Relu
+  Output: dense_22_relu
+Node: dense_23| OpType: Gemm
+  Output: dense_23
+Node: dense_23_relu| OpType: Relu
+  Output: dense_23_relu
+Node: dense_24| OpType: Gemm
+  Output: dense_24
+Node: dense_25| OpType: Gemm
+  Output: dense_25
+Node: add_2| OpType: Add
+  Output: add_2
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property pendulum
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 0.7853981633974483))
+(assert (>= X_0 -0.7853981633974483))
+(assert (<= X_1 4))
+(assert (>= X_1 -4))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+[31m time limit 100s. reached 
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	41
+ cpu time used:			102.057s
+ number of cells:		81
+
+timeout

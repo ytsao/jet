@@ -1,0 +1,65 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_point_mass_finetune_con.onnx_vnnlib_prop_point_mass.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_point_mass_finetune_con.onnx", "vnnlib_filename": "vnnlib_prop_point_mass.vnnlib", "timeout": "100", "datetime": "2026-06-17T18:59:58.253268"}}
+cpu-bind=MASK - aion-0251, task  0  0 [1143176]: mask 0x2 set
+onnx_name : onnx_point_mass_finetune_con.onnx vnnlib_name : vnnlib_prop_point_mass.vnnlib
+onnx model name: /home/yangyujie/code/Cersyve.jl/example/../onnx/point_mass_finetune_con.onnx
+number of nodes: 11
+number of initializers (weights/biases): 14
+Node: dense_0| OpType: Gemm
+  Output: dense_0
+Node: dense_0_relu| OpType: Relu
+  Output: dense_0_relu
+Node: dense_1| OpType: Gemm
+  Output: dense_1
+Node: dense_1_relu| OpType: Relu
+  Output: dense_1_relu
+Node: dense_2| OpType: Gemm
+  Output: dense_2
+Node: dense_3| OpType: Gemm
+  Output: dense_3
+Node: dense_4| OpType: Gemm
+  Output: dense_4
+Node: dense_4_relu| OpType: Relu
+  Output: dense_4_relu
+Node: dense_5| OpType: Gemm
+  Output: dense_5
+Node: dense_6| OpType: Gemm
+  Output: dense_6
+Node: add_0| OpType: Add
+  Output: add_0
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property point_mass
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 1))
+(assert (>= X_0 -1))
+(assert (<= X_1 1))
+(assert (>= X_1 -1))
+(assert (<= X_2 1))
+(assert (>= X_2 -1))
+(assert (<= X_3 1))
+(assert (>= X_3 -1))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+[31m time limit 100s. reached 
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	797
+ cpu time used:			100.076s
+ number of cells:		1593
+
+timeout

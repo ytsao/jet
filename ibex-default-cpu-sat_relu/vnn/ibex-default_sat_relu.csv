@@ -1,0 +1,3 @@
+onnx_path, vnnlib_path, result, time
+../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v90_c449.onnx,../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v90_c449.vnnlib,timeout,115.872729
+863
