@@ -159,8 +159,8 @@ int main(int argc, char** argv) {
 	std::string vnnlib_path = argc >= 5 ? argv[3] : "";
 	std::string onnx_path = argc >= 5 ? argv[4] : "";
 	const double timeout = argc == 6 ? std::stod(argv[5]) : 999999; 
-	const std::string dir_path = "../../data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
-//	const std::string dir_path = "../../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
+	// const std::string dir_path = "../../data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
+	const std::string dir_path = "../../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
 	std::string safe_vnnlib = vnnlib_path;
 	std::string safe_onnx = onnx_path;
 	std::replace(safe_vnnlib.begin(), safe_vnnlib.end(), '/', '_');

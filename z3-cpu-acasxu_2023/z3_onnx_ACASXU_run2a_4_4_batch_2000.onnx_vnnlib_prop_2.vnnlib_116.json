@@ -1,7 +1,0 @@
-{"type": "z3", "z3": "start"}
-{"type": "statistics", "statistics": {"configuration": "z3_onnx_ACASXU_run2a_4_4_batch_2000.onnx_vnnlib_prop_2.vnnlib_116", "vnn_verifier": "z3", "network_filename": "onnx_ACASXU_run2a_4_4_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_2.vnnlib", "timeout": "116", "datetime": "2026-06-17T18:51:56.825219"}}
-cpu-bind=MASK - aion-0102, task  0  0 [3167170]: mask 0x1 set
-onnx_name : onnx_ACASXU_run2a_4_4_batch_2000.onnx vnnlib_name : vnnlib_prop_2.vnnlib
-onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_4_4_batch_2000.onnx
-Failed to open onnx file: ../../data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_4_4_batch_2000.onnx
-Failed to parse onnx model.

@@ -1,6 +1,0 @@
-{"type": "ibex-default", "ibex-default": "start"}
-{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_ACASXU_run2a_2_8_batch_2000.onnx_vnnlib_prop_2.vnnlib_116", "vnn_verifier": "ibex-default", "network_filename": "onnx_ACASXU_run2a_2_8_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_2.vnnlib", "timeout": "116", "datetime": "2026-06-17T18:49:55.561972"}}
-cpu-bind=MASK - aion-0127, task  0  0 [1551037]: mask 0x2 set
-onnx_name : onnx_ACASXU_run2a_2_8_batch_2000.onnx vnnlib_name : vnnlib_prop_2.vnnlib
-Failed to open onnx file: ../../data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_2_8_batch_2000.onnx
-Failed to parse onnx model.
