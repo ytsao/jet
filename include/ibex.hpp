@@ -56,12 +56,12 @@ class IBEX {
 public:
   IBEX(const std::string& vnnlib_directory, const std::string& onnx_model_directory): vnnlib_directory(vnnlib_directory), onnx_model_directory(onnx_model_directory), error(false), system(nullptr), statements(nullptr) {}
   ~IBEX() {
-    for (auto* constraint : num_constraint_storage_) {
-      delete constraint;
-    }
-    num_constraint_storage_.clear();
-    delete statements;
-    delete system;
+    /* for (auto* constraint : num_constraint_storage_) { */
+    /*   delete constraint; */
+    /* } */
+    /* num_constraint_storage_.clear(); */
+    /* delete statements; */
+    /* delete system; */
   }
 
   bool execute() {
@@ -100,7 +100,6 @@ public:
   }
 
   void set_statements(const ibex::CtcCompo& statements) {
-    std::cout << "statements size: " << std::endl;
     this->statements = new ibex::CtcCompo(statements);
   }
 
@@ -128,9 +127,7 @@ public:
   }
 
   void create_ctr(const ibex::NumConstraint& ctr) {
-	  std::cout << "we're here\n";
     factory.add_ctr(ctr);
-    std::cout << "good \n";
   }
 
   void create_eq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
@@ -227,7 +224,7 @@ private:
         // Shape of input.
         const onnx::ValueInfoProto& graph_input = graph.input(0);
         const auto& input_shape = graph_input.type().tensor_type().shape();  // <batch_size, num_input_channels, input_H, input_W>;
-        size_t batch_size = input_shape.dim(0).dim_value();
+        size_t batch_size = input_shape.dim(0).dim_value() != 0 ? input_shape.dim(0).dim_value() : 1;
         size_t input_channels = input_shape.dim().size() > 1 ? input_shape.dim(1).dim_value() : 1;
         size_t input_height = input_shape.dim().size() > 2 ? input_shape.dim(2).dim_value() : 1;
         size_t input_width = input_shape.dim().size() > 3 ? input_shape.dim(3).dim_value() : 1;
@@ -343,7 +340,6 @@ private:
     }
 
     static ibex::NumConstraint* g(const std::any& any) {
-	    std::cout << "This is g function\n";
       return std::any_cast<ibex::NumConstraint*>(any);
     }
 
@@ -410,9 +406,8 @@ private:
     }
 
     ibex::CtcCompo* make_constraint(const SV& sv) {
-	    std::cout << "make constraint: " << sv.token_to_string() << std::endl;
       std::string logic_operator = std::any_cast<std::string>(sv[0]);
-      // Add each bound/constraint to the Ibex system so get_system() reflects all constraints
+      // Add eapendulum_finetune_conch bound/constraint to the Ibex system so get_system() reflects all constraints
       for (size_t i = 1; i < sv.size(); ++i) {
         create_ctr(*g(sv[i]));
       }
@@ -426,7 +421,6 @@ private:
     }
 
     ibex::CtcUnion* make_assertion(const SV& sv) {
-	    std::cout << "make assertion: " << sv.token_to_string() << std::endl;
       if (sv.size() == 1) {
         auto ctc = *g(sv[0]);
         create_ctr(ctc);
@@ -464,7 +458,7 @@ private:
       else if (layer.type == LayerType::Constant) { return true; }
       else if (layer.type == LayerType::Flatten) { layer.size = layers[layer.source_layers[0]].size; }
       else if (layer.type == LayerType::MatMul) { layer.size = layer.weights[0].size(); }
-      else if (layer.type == LayerType::Add) { layer.size = layer.biases.size(); }
+      else if (layer.type == LayerType::Add) { layer.size = layers[layer.source_layers[0]].size; }
       else if (layer.type == LayerType::Gemm) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
       else { return false; }
@@ -589,7 +583,7 @@ private:
       else{
         for(size_t i = 0; i < layer.size; ++i){
           ibex::Variable& out = get_var(layer.neurons[i]);
-          const ibex::ExprNode* rhs = &(get_var(layers[layer.source_layers[0]].neurons[0]) + layer.biases[i]);
+          const ibex::ExprNode* rhs = &(get_var(layers[layer.source_layers[0]].neurons[0]) + 0.0);
           for(size_t sidx = 1; sidx < layer.source_layers.size(); ++sidx) {
             rhs = &((*rhs) + get_var(layers[layer.source_layers[sidx]].neurons[i]));
           }

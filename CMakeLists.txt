@@ -21,15 +21,16 @@ set(CMAKE_CXX_FLAGS "-O0 -g" CACHE STRING "Force no optimization")
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # 或者加入忽略該警告的標籤
-#set(CMAKE_CXX_STANDARD 17)
-#set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #add_definitions(-Wno-error=template-body)
 
 # ==============================================================================
 # 1. LOCAL IBEX INTEGRATION (免去系統安裝權限限制)
 # ==============================================================================
-set(IBEX_SOURCE_DIR "/project/home/p201230/ibex-lib-ibex-2.9.1")
-add_subdirectory(${IBEX_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/ibex_build)
+# set(IBEX_SOURCE_DIR "/project/home/p201230/ibex-lib-ibex-2.9.1")
+# add_subdirectory(${IBEX_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/ibex_build)
+find_package(IBEX)
 
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -123,22 +124,22 @@ target_link_libraries(jet PRIVATE PROTOBUF_LIB)
 # ==============================================================================
 # 4. THIRD PARTY: Z3 & ONNXRUNTIME
 # ==============================================================================
-# Z3 
+# Z3
 target_link_libraries(jet PRIVATE z3)
 
-# onnxruntime
-get_filename_component(ONNXRUNTIME_ROOT 
-  "${CMAKE_CURRENT_LIST_DIR}/include/onnxruntime-linux-x64-gpu-1.26.0" 
-  ABSOLUTE
-)
-include_directories(${ONNXRUNTIME_ROOT}/include)
-add_library(ort_cpu SHARED IMPORTED)
-set_target_properties(ort_cpu PROPERTIES
-    IMPORTED_LOCATION "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so"
-)
+## onnxruntime
+#get_filename_component(ONNXRUNTIME_ROOT
+#  "${CMAKE_CURRENT_LIST_DIR}/include/onnxruntime-linux-x64-gpu-1.26.0"
+#  ABSOLUTE
+#)
+#include_directories(${ONNXRUNTIME_ROOT}/include)
+#add_library(ort_cpu SHARED IMPORTED)
+#set_target_properties(ort_cpu PROPERTIES
+#    IMPORTED_LOCATION "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so"
+#)
 
-find_package(Threads REQUIRED)
-target_link_libraries(jet PRIVATE ort_cpu Threads::Threads)
-#target_link_libraries(jet PRIVATE ort_cpu)
+#find_package(Threads REQUIRED)
+#target_link_libraries(jet PRIVATE ort_cpu Threads::Threads)
+##target_link_libraries(jet PRIVATE ort_cpu)
 
 

@@ -16,7 +16,6 @@ namespace jet {
  *  Ibex does not provide an official "save to .bch" API; this is the standard way to persist a system. */
 inline bool save_system_to_file(const ibex::System& system, const char* path) {
 	std::ofstream f(path);
-	std::cout << path << std::endl;
 	if (!f.good()) return false;
 	f << system.minibex();
 	return f.good();
@@ -82,7 +81,6 @@ static void fly(ibex::System& system, const double timeout, bool use_hc4, const 
 		dsolver.solve(system.box);
 		dsolver.report();
 		jet::print_solutions(system, dsolver.get_data(), bch_path, results_csv);
-		dsolver.flush();
 	}
 }
 
@@ -110,12 +108,10 @@ static void fly(ibex::System& system, const double timeout, bool use_hc4, const 
 		dsolver.solve(system.box);
 		dsolver.report();
 		jet::print_solutions(system, dsolver.get_data(), onnx_path, vnnlib_path, results_csv);
-		dsolver.flush();
 	}
 }
 
 static void fly(jet::IBEX& ibex_verifier, const double timeout, const bool use_hc4, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
-	std::cout << "We are here to fly\n";
 	save_system_to_file(ibex_verifier.get_system(), filename);
 	ibex::System sys(filename);
 	fly(sys, timeout, use_hc4, filename, onnx_path, vnnlib_path, results_csv);
