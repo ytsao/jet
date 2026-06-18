@@ -114,9 +114,8 @@ private:
 				Statements    <- (DeclareVar / Assertion / Comment)+
 
 				Integer       <- < [+-]?[0-9]+ >
-				Real          <- < ('inf' / '-inf' /
-														[+-]?[0-9]+ (('.' (&'..' / !'.') [0-9]*) /
-														([Ee][+-]?[0-9]+)) ) >
+				 Real           <- < ('inf' / '-inf' /
+                    [+-]?[0-9]+ ('.' [0-9]*)? ([Ee][+-]?[0-9]+)? ) >
 				Identifier    <- < [a-zA-Z_][a-zA-Z0-9_]* >
 
 				BinaryOp      <- < '<=' / '>=' >

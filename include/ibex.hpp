@@ -148,9 +148,8 @@ private:
 				Statements    <- (DeclareVar / Assertion / Comment)+
 
 				Integer       <- < [+-]?[0-9]+ >
-				Real          <- < ('inf' / '-inf' /
-														[+-]?[0-9]+ (('.' (&'..' / !'.') [0-9]*) /
-														([Ee][+-]?[0-9]+)) ) >
+				 Real           <- < ('inf' / '-inf' /
+                    [+-]?[0-9]+ ('.' [0-9]*)? ([Ee][+-]?[0-9]+)? ) >
 				Identifier    <- < [a-zA-Z_][a-zA-Z0-9_]* >
 
 				BinaryOp      <- < '<=' / '>=' >
@@ -324,11 +323,12 @@ private:
         }
         // Pass 2: add constraints (all variables are now in the factory).
         for (size_t i = 1; i < layers.size(); ++i) {
-            if (!make_node(layers[i])) {
-                std::cerr << "Failed to make node for layer " << i << std::endl;
-                error = true;
-                return false;
-            }
+          std::cout << "making layer " << i << std::endl;
+          if (!make_node(layers[i])) {
+              std::cerr << "Failed to make node for layer " << i << std::endl;
+              error = true;
+              return false;
+          }
         }
         google::protobuf::ShutdownProtobufLibrary();
         return true;
@@ -596,6 +596,8 @@ private:
     bool make_matmul_node(const Layer& layer) {
       assert(layer.source_layers.size() == 1);
       const auto& src = layers[layer.source_layers[0]];
+      std::cout << "layer.size = " << layer.size << std::endl;
+      std::cout << "src.size = " << src.size << std::endl;
       for (size_t i = 0; i < layer.size; ++i) {
           ibex::Variable& out = get_var(layer.neurons[i]);
           const ibex::ExprNode* rhs = &(get_var(src.neurons[0]) * layer.weights[0][i]);
