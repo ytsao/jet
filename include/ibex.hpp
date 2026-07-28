@@ -11,6 +11,8 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <mutex>
+#include <algorithm>
 
 #include "onnx-1.15.0/onnx.proto3.pb.h"
 #include <google/protobuf/message_lite.h>
@@ -26,10 +28,21 @@
 
 namespace jet {
 
+// std::fesetround mutates the thread-wide FP rounding mode, which is shared
+// process state on most platforms; serialize access so a concurrent call
+// (e.g. from a parallel branch-and-bound search) cannot observe or clobber
+// the rounding mode set here, which would silently break the soundness of
+// the outward-rounded bounds produced below.
+inline std::mutex& fenv_mutex() {
+  static std::mutex m;
+  return m;
+}
+
 inline ibex::Interval string_to_real(const std::string& s) {
   #if !defined(__GNUC__) && !defined(_MSC_VER)
     #pragma STDC FENV_ACCESS ON
   #endif
+  std::lock_guard<std::mutex> lock(fenv_mutex());
   int old = std::fegetround();
   int r = std::fesetround(FE_DOWNWARD);
   assert(r == 0);
@@ -48,20 +61,47 @@ class IBEX {
   ibex::System* system;
   ibex::CtcCompo* statements;
   std::vector<Layer> layers;
-  std::map<std::string, ibex::Variable> variable_map;
+  std::map<std::string, ibex::Variable*> variable_map;
+  // Insertion order == the order variables were added to `factory`, which is
+  // the order System later assigns global box indices in. NumConstraints
+  // built with fewer arguments than the full system (e.g. one bound on a
+  // single variable) get their local argument indices misinterpreted as
+  // global system-variable indices by CtcFwdBwd/CtcHC4 (they don't remap —
+  // see ibex_CtcFwdBwd.cpp), so any standalone constraint fed to a Ctc must
+  // be declared over ALL system variables, in this order, to stay correct.
+  std::vector<std::string> var_order_;
   std::vector<ibex::NumConstraint*> num_constraint_storage_;
+  // CtcHC4 stores a reference to the constraint(s) it was built from, and
+  // CtcUnion/CtcCompo store references to the Ctc objects passed to them
+  // (see ibex_CtcHC4.h / ibex_CtcUnion.h / ibex_CtcCompo.h) — none of them
+  // copy. Every contractor built from a temporary must therefore be kept
+  // alive here for as long as anything may reference it.
+  std::vector<ibex::Ctc*> ctc_storage_;
   const std::string& vnnlib_directory;
   const std::string& onnx_model_directory;
   bool error;
 public:
-  IBEX(const std::string& vnnlib_directory, const std::string& onnx_model_directory): vnnlib_directory(vnnlib_directory), onnx_model_directory(onnx_model_directory), error(false), system(nullptr), statements(nullptr) {}
+  IBEX(const std::string& vnnlib_directory, const std::string& onnx_model_directory): vnnlib_directory(vnnlib_directory), onnx_model_directory(onnx_model_directory), error(false), system(nullptr), statements(nullptr) {
+    // Disable expression simplification: IBEX's ExprSimplify cannot handle
+    // deeply nested addition trees (e.g. dot products) and throws
+    // "unknown expression id" during type dispatch on such expressions.
+    factory.set_simplification_level(0);
+  }
   ~IBEX() {
-    /* for (auto* constraint : num_constraint_storage_) { */
-    /*   delete constraint; */
-    /* } */
-    /* num_constraint_storage_.clear(); */
-    /* delete statements; */
-    /* delete system; */
+    for (auto* constraint : num_constraint_storage_) {
+      delete constraint;
+    }
+    num_constraint_storage_.clear();
+    for (auto* ctc : ctc_storage_) {
+      delete ctc;
+    }
+    ctc_storage_.clear();
+    for (auto& [name, var] : variable_map) {
+      delete var;
+    }
+    variable_map.clear();
+    delete statements;
+    delete system;
   }
 
   bool execute() {
@@ -86,15 +126,19 @@ public:
 
 public:
   void create_system() {
+    std::cout << "[DEBUG] creating system from factory..." << std::flush;
     system = new ibex::System(factory);
+    std::cout << " done (" << system->nb_var << " vars, " << system->nb_ctr << " ctrs)\n" << std::flush;
   }
 
   ibex::System& get_system() {
+    assert(!error && "system may be incomplete: execute() reported a parse error");
     if (system == nullptr) create_system();
     return *system;
   }
 
   const ibex::System& get_system() const {
+    assert(!error && "system may be incomplete: execute() reported a parse error");
     assert(system != nullptr);
     return *system;
   }
@@ -115,30 +159,60 @@ public:
     if (variable_map.find(name) != variable_map.end()) {
       return;
     }
-    variable_map[name] = ibex::Variable(name.c_str());
-    factory.add_var(variable_map[name]);
+    // ibex::Variable is the intended abstraction for a variable shared
+    // across many constraints/functions: each time it is converted to an
+    // ExprSymbol it hands out a *fresh* symbol object (matched to the others
+    // by name during system compilation). Ibex tags every ExprSymbol with
+    // the Function that first uses it (see ibex_FunctionBuild.cpp), so
+    // reusing the very same symbol object across two different constraints
+    // throws "A symbol inside the expression of a function already belongs
+    // to another function". We therefore store the Variable itself and
+    // regenerate a symbol on every get_var() call rather than caching one.
+    ibex::Variable* var = new ibex::Variable(name.c_str());
+    variable_map[name] = var;
+    var_order_.push_back(name);
+    factory.add_var((const ibex::ExprSymbol&) *var);
   }
 
-  ibex::Variable& get_var(const std::string& name) {
+  // A fresh symbol for every system variable, in factory/System order. Use
+  // this (not get_var()) whenever building a standalone NumConstraint that
+  // will be handed to a Ctc rather than to factory.add_ctr(const ExprCtr&) —
+  // see the var_order_ comment above for why.
+  ibex::Array<const ibex::ExprSymbol> all_vars_expr() {
+    std::vector<const ibex::ExprSymbol*> syms;
+    syms.reserve(var_order_.size());
+    for (const auto& name : var_order_) {
+      syms.push_back(&get_var(name));
+    }
+    return ibex::Array<const ibex::ExprSymbol>(syms);
+  }
+
+  int var_index(const std::string& name) const {
+    auto it = std::find(var_order_.begin(), var_order_.end(), name);
+    assert(it != var_order_.end());
+    return static_cast<int>(it - var_order_.begin());
+  }
+
+  const ibex::ExprSymbol& get_var(const std::string& name) {
     if (variable_map.find(name) == variable_map.end()) {
       create_var(name);
     }
-    return variable_map[name];
+    return (const ibex::ExprSymbol&) *variable_map[name];
   }
 
   void create_ctr(const ibex::NumConstraint& ctr) {
     factory.add_ctr(ctr);
   }
 
-  void create_eq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
+  void create_eq_constraint(const ibex::ExprSymbol& x, const ibex::ExprNode& y) {
     factory.add_ctr_eq(x - y);
   }
 
-  void create_leq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
+  void create_leq_constraint(const ibex::ExprSymbol& x, const ibex::ExprNode& y) {
     factory.add_ctr(x - y <= 0);
   }
 
-  void create_geq_constraint(const ibex::Variable& x, const ibex::ExprNode& y) {
+  void create_geq_constraint(const ibex::ExprSymbol& x, const ibex::ExprNode& y) {
     factory.add_ctr(x - y >= 0);
   }
 
@@ -213,7 +287,7 @@ private:
         std::cout << "number of initializers (weights/biases): " << graph.initializer_size() << std::endl;
 #endif
 
-// Create a map from tensor name to TensorProto for fast lookup
+        // Create a map from tensor name to TensorProto for fast lookup
         // As long as the parameters (weights, biases, etc.) exist, the input_name will be stored in tensor_map
         std::unordered_map<std::string, onnx::TensorProto> tensor_map;
         for (const auto& initializer : graph.initializer()) {
@@ -228,6 +302,8 @@ private:
         size_t input_height = input_shape.dim().size() > 2 ? input_shape.dim(2).dim_value() : 1;
         size_t input_width = input_shape.dim().size() > 3 ? input_shape.dim(3).dim_value() : 1;
         size_t input_dimensions = batch_size * input_channels * input_height * input_width;  // number of input neurons.
+
+        std::cout << "input dimensions = " << input_dimensions << std::endl;
 
         // Create an input layer.
         Layer input_layer;
@@ -323,7 +399,6 @@ private:
         }
         // Pass 2: add constraints (all variables are now in the factory).
         for (size_t i = 1; i < layers.size(); ++i) {
-          std::cout << "making layer " << i << std::endl;
           if (!make_node(layers[i])) {
               std::cerr << "Failed to make node for layer " << i << std::endl;
               error = true;
@@ -353,26 +428,30 @@ private:
       std::cout << "--------------------------------" << std::endl;
       std::cout << "sv = " << sv.token_to_string() << std::endl;
       std::cout << "--------------------------------" << std::endl;
-      std::vector<ibex::CtcUnion> ctc_vector;
+      std::vector<ibex::CtcUnion*> ctc_vector;
       for (size_t i = 0; i < sv.size(); ++i) {
         try {
           ibex::CtcUnion* ctc = std::any_cast<ibex::CtcUnion*>(sv[i]);
-          ctc_vector.push_back(*ctc);
+          // ctc is already heap-allocated (by make_assertion); keep the
+          // pointer itself instead of copying into a local-lifetime vector,
+          // since Array<Ctc>/CtcCompo below only ever store a reference to it.
+          ctc_storage_.push_back(ctc);
+          ctc_vector.push_back(ctc);
         } catch (std::bad_any_cast) {
           continue;
         }
       }
       ibex::Array<ibex::Ctc> andCons(ctc_vector.size());
       for (size_t i = 0; i < ctc_vector.size(); ++i) {
-        andCons.set_ref(i, ctc_vector[i]);
+        andCons.set_ref(i, *ctc_vector[i]);
       }
       set_statements(ibex::CtcCompo(andCons));
       return get_statements();
     }
 
-    ibex::Variable& make_variable_decl(const SV& sv) {
+    void make_variable_decl(const SV& sv) {
       std::string name = std::any_cast<std::string>(sv[0]);
-      return get_var(name);
+      get_var(name); // ensure the variable is registered
     }
 
     ibex::NumConstraint* make_bound(const SV& sv) {
@@ -380,41 +459,52 @@ private:
       std::string name = std::any_cast<std::string>(sv[1]);
       ibex::NumConstraint* ctr = nullptr;
 
+      // Build the constraint over ALL system variables (not just the one(s)
+      // it actually mentions): CtcFwdBwd/CtcHC4 built from a bare
+      // NumConstraint treat the constraint Function's *local* argument
+      // indices as global system-box indices with no remapping, so a
+      // constraint declared over fewer variables than the system silently
+      // ends up contracting the wrong box component (see var_order_ above).
+      ibex::Array<const ibex::ExprSymbol> all_vars = all_vars_expr();
+      int idx = var_index(name);
+      const ibex::ExprNode& x = all_vars[idx];
+
       try{
         ibex::Interval value = std::any_cast<ibex::Interval>(sv[2]);
-        const auto& x = get_var(name);
         if (binary_operator == "<=") {
-          ctr = new ibex::NumConstraint(x, x <= value);
+          ctr = new ibex::NumConstraint(all_vars, x <= value);
         }
         else {
           assert (binary_operator == ">=");
-          ctr = new ibex::NumConstraint(x, x >= value);
+          ctr = new ibex::NumConstraint(all_vars, x >= value);
         }
       } catch (const std::bad_any_cast&) {
         std::string name2 = std::any_cast<std::string>(sv[2]);
-        const auto& x = get_var(name);
-        const auto& x2 = get_var(name2);
+        int idx2 = var_index(name2);
+        const ibex::ExprNode& x2 = all_vars[idx2];
         if (binary_operator == "<=") {
-          ctr = new ibex::NumConstraint(x, x2, (x - x2) <= 0);
+          ctr = new ibex::NumConstraint(all_vars, x - x2 <= 0.0);
         }
         else {
           assert (binary_operator == ">=");
-          ctr = new ibex::NumConstraint(x, x2, (x - x2) >= 0);
+          ctr = new ibex::NumConstraint(all_vars, x - x2 >= 0.0);
         }
       }
+      num_constraint_storage_.push_back(ctr);
       return ctr;
     }
 
     ibex::CtcCompo* make_constraint(const SV& sv) {
-      std::string logic_operator = std::any_cast<std::string>(sv[0]);
-      // Add eapendulum_finetune_conch bound/constraint to the Ibex system so get_system() reflects all constraints
-      for (size_t i = 1; i < sv.size(); ++i) {
-        create_ctr(*g(sv[i]));
-      }
+      // std::string logic_operator = std::any_cast<std::string>(sv[0]);
+      // // Add eapendulum_finetune_conch bound/constraint to the Ibex system so get_system() reflects all constraints
+      // for (size_t i = 1; i < sv.size(); ++i) {
+      //   create_ctr(*g(sv[i]));
+      // }
       ibex::Array<ibex::Ctc> hc4s(sv.size() - 1);
       for (size_t i = 1; i < sv.size(); ++i) {
-        ibex::CtcHC4 hc4(*(g(sv[i])));
-        hc4s.set_ref(i - 1, hc4);
+        ibex::CtcHC4* hc4 = new ibex::CtcHC4(*(g(sv[i])));
+        ctc_storage_.push_back(hc4);
+        hc4s.set_ref(i - 1, *hc4);
       }
 
       return new ibex::CtcCompo(hc4s);
@@ -422,10 +512,11 @@ private:
 
     ibex::CtcUnion* make_assertion(const SV& sv) {
       if (sv.size() == 1) {
-        auto ctc = *g(sv[0]);
+        ibex::NumConstraint& ctc = *g(sv[0]); // already heap-owned by num_constraint_storage_
         create_ctr(ctc);
-        ibex::CtcHC4 hc4(ctc);
-        ibex::CtcUnion* andCons = new ibex::CtcUnion(hc4);
+        ibex::CtcHC4* hc4 = new ibex::CtcHC4(ctc);
+        ctc_storage_.push_back(hc4);
+        ibex::CtcUnion* andCons = new ibex::CtcUnion(*hc4);
         return andCons;
       }
       else {
@@ -496,35 +587,10 @@ private:
     }
 
     bool make_input_node(Layer& input_layer) {
-      // std::map<std::string, std::pair<std::string, std::string>> circle_map = {
-      //   {"X_4", {"X_2", "X_3"}},
-      //   {"X_9", {"X_5", "X_7"}},
-      //   {"X_10", {"X_6", "X_8"}},
-      //   {"X_19", {"X_15", "X_17"}},
-      //   {"X_20", {"X_16", "X_18"}},
-      //   {"X_29", {"X_27", "X_28"}},
-      //   {"X_34", {"X_30", "X_32"}},
-      //   {"X_35", {"X_31", "X_33"}},
-      //   {"X_44", {"X_40", "X_42"}},
-      //   {"X_45", {"X_41", "X_43"}}
-      // };
-
       for (size_t i = 0; i < input_layer.size; ++i) {
           std::string name = "X_" + std::to_string(i);
           create_var(name);
           input_layer.neurons.push_back(name);
-
-          // if (circle_map.find(name) != circle_map.end()){
-          //   const ibex::Variable& var_x = get_var(circle_map[name].first);
-          //   const ibex::Variable& var_y = get_var(circle_map[name].second);
-
-          //   // 直接把圓形方程寫成 (x^2 + y^2 - 1) == 0 的形式
-          //   // 語法：ExprCtr(表達式, 關係運算子類型)
-          //   // EX_EQ 代表 Equality (= 0)
-          //   ibex::ExprCtr circle_ctr(var_x * var_x + var_y * var_y - 1.0, ibex::EQ);
-
-          //   factory.add_ctr(circle_ctr);
-          // }
       }
       return true;
     }
@@ -577,17 +643,16 @@ private:
       assert(layer.source_layers.size() > 0);
       if (layer.source_layers.size() == 1) {
         for(size_t i = 0; i < layer.size; ++i) {
-          create_eq_constraint(get_var(layer.neurons[i]), get_var(layers[layer.source_layers[0]].neurons[i]) + layer.biases[i]);
+          factory.add_ctr_eq(get_var(layer.neurons[i]) - (get_var(layers[layer.source_layers[0]].neurons[i]) + layer.biases[i]));
         }
       }
       else{
         for(size_t i = 0; i < layer.size; ++i){
-          ibex::Variable& out = get_var(layer.neurons[i]);
-          const ibex::ExprNode* rhs = &(get_var(layers[layer.source_layers[0]].neurons[0]) + 0.0);
+          const ibex::ExprNode* acc = &(get_var(layers[layer.source_layers[0]].neurons[i]) + 0.0);
           for(size_t sidx = 1; sidx < layer.source_layers.size(); ++sidx) {
-            rhs = &((*rhs) + get_var(layers[layer.source_layers[sidx]].neurons[i]));
+              acc = &(*acc + get_var(layers[layer.source_layers[sidx]].neurons[i]));
           }
-          create_eq_constraint(out, *rhs);
+          factory.add_ctr_eq(get_var(layer.neurons[i]) - *acc);
         }
       }
       return true;
@@ -596,14 +661,15 @@ private:
     bool make_matmul_node(const Layer& layer) {
       assert(layer.source_layers.size() == 1);
       const auto& src = layers[layer.source_layers[0]];
-      std::cout << "layer.size = " << layer.size << std::endl;
-      std::cout << "src.size = " << src.size << std::endl;
+      
       for (size_t i = 0; i < layer.size; ++i) {
-          ibex::Variable& out = get_var(layer.neurons[i]);
-          const ibex::ExprNode* rhs = &(get_var(src.neurons[0]) * layer.weights[0][i]);
-          for (size_t j = 1; j < src.size; ++j)
-            rhs = &((*rhs) + (get_var(src.neurons[j]) * layer.weights[j][i]));
-          create_eq_constraint(out, *rhs);
+          // Accumulate using heap-allocated ExprNode references (never copy by value).
+          // operator* and operator+ return const ExprNode& to heap-allocated nodes.
+          const ibex::ExprNode* acc = &(get_var(src.neurons[0]) * layer.weights[0][i]);
+          for (size_t j = 1; j < src.size; ++j) {
+              acc = &(*acc + get_var(src.neurons[j]) * layer.weights[j][i]);
+          }
+          factory.add_ctr_eq(get_var(layer.neurons[i]) - *acc);
       }
       return true;
     }
@@ -612,12 +678,13 @@ private:
       assert(layer.source_layers.size() == 1);
       const auto& src = layers[layer.source_layers[0]];
       for (size_t i = 0; i < layer.size; ++i) {
-          ibex::Variable& out = get_var(layer.neurons[i]);
-          const ibex::ExprNode* rhs = &(get_var(src.neurons[0]) * layer.weights[0][i]);
-          for (size_t j = 1; j < src.size; ++j)
-            rhs = &((*rhs) + (get_var(src.neurons[j]) * layer.weights[j][i]));
-          rhs = &((*rhs) + layer.biases[i]);
-          create_eq_constraint(out, *rhs);
+          // Accumulate using heap-allocated ExprNode references (never copy by value).
+          const ibex::ExprNode* acc = &(get_var(src.neurons[0]) * layer.weights[0][i]);
+          for (size_t j = 1; j < src.size; ++j) {
+              acc = &(*acc + get_var(src.neurons[j]) * layer.weights[j][i]);
+          }
+          // Add bias: y_i = sum + b_i
+          factory.add_ctr_eq(get_var(layer.neurons[i]) - (*acc + layer.biases[i]));
       }
       return true;
     }

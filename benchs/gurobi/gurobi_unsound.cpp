@@ -478,18 +478,18 @@ void Kin1() {
 }
 
 int main() {
-    std::cout << " ===== Brown-05 ===== \n";
-    Brown05();
-    std::cout << " ===== Brown-06 ===== \n";
-    Brown06();
-    std::cout << " ===== Brown-07 ===== \n";
-    Brown07();
-    std::cout << " ===== Brown-10 ===== \n";
-    Brown10();
-    std::cout << " ===== Brown-11 ===== \n";
-    Brown11();
-    std::cout << " ===== Brown-20 ===== \n";
-    Brown20();
+    // std::cout << " ===== Brown-05 ===== \n";
+    // Brown05();
+    // std::cout << " ===== Brown-06 ===== \n";
+    // Brown06();
+    // std::cout << " ===== Brown-07 ===== \n";
+    // Brown07();
+    // std::cout << " ===== Brown-10 ===== \n";
+    // Brown10();
+    // std::cout << " ===== Brown-11 ===== \n";
+    // Brown11();
+    // std::cout << " ===== Brown-20 ===== \n";
+    // Brown20();
     std::cout << " ===== Kin1 ========= \n";
     Kin1();
 

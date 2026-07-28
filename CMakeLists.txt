@@ -23,7 +23,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # 或者加入忽略該警告的標籤
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-add_definitions(-Wno-error=template-body)
+#add_definitions(-Wno-error=template-body)
 
 # ==============================================================================
 # 1. LOCAL IBEX INTEGRATION (免去系統安裝權限限制)

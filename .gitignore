@@ -41,7 +41,7 @@
 *.dwo
 
 
-/build/
+**/build/
 /.cache
 compile_commands.json
 include/onnx-1.15.0 

@@ -26,3 +26,32 @@ find_library(GUROBI_CPP_LIB NAMES gurobi_c++ PATHS "${GUROBI_DIR}/lib")
 find_library(GUROBI_C_LIB NAMES gurobi120 PATHS "${GUROBI_DIR}/lib") # 120 代表 12.0 版本
 
 target_link_libraries(gurobi_unsound PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+
+# IBEX-based verifier: checks a Gurobi candidate solution with rigorous
+# (outward-rounded) interval arithmetic to certify whether it actually
+# satisfies the exact (non-approximated) constraint system.
+find_package(IBEX)
+add_executable(ibex_verify ./ibex_verify.cpp)
+if(TARGET Ibex::ibex)
+  target_link_libraries(ibex_verify PRIVATE Ibex::ibex)
+else()
+  target_link_libraries(ibex_verify PRIVATE ibex)
+endif()
+target_link_libraries(ibex_verify PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+
+# Demonstrates a genuine Gurobi soundness gap: an honestly/correctly
+# formulated, ill-conditioned linear system (no injected bug) whose exact
+# algebraic solution Gurobi's own floating-point presolve/simplex fails to
+# find, reporting GRB_INFEASIBLE instead.
+add_executable(gurobi_nn_unsound ./gurobi_nn_unsound.cpp)
+target_link_libraries(gurobi_nn_unsound PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+
+# Solves the SAME standard-form robustness query as gurobi_nn_unsound.cpp
+# with IBEX's rigorous interval arithmetic instead of Gurobi, to check
+# whether IBEX has any analogous soundness issue on the same setting.
+add_executable(ibex_nn_sound ./ibex_nn_sound.cpp)
+if(TARGET Ibex::ibex)
+  target_link_libraries(ibex_nn_sound PRIVATE Ibex::ibex)
+else()
+  target_link_libraries(ibex_nn_sound PRIVATE ibex)
+endif()
