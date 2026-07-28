@@ -30,7 +30,7 @@ bool bch_instance(const std::string& solver_arg, const std::string& category, co
 	return true;
 }
 
-bool single_instance(const std::string& solver_arg, const std::string& category, const std::string& onnx_path, const std::string& vnnlib_path, const double timeout, std::ofstream& results_csv, const std::string& safe_onnx = "", const std::string& safe_vnnlib = "") {
+bool single_instance(const std::string& solver_arg, const std::string& category, const std::string& onnx_path, const std::string& vnnlib_path, const double timeout, std::ofstream& results_csv, const std::string& safe_onnx = "", const std::string& safe_vnnlib = "", const std::vector<std::string>& extra_args = {}) {
 	std::string onnx_name = safe_onnx == "" ? onnx_path : safe_onnx;
 	std::string vnnlib_name = safe_vnnlib == "" ? vnnlib_path : safe_vnnlib;
 	std::cout << "onnx_name : " << onnx_name << " vnnlib_name : " << vnnlib_name << std::endl;
@@ -38,14 +38,14 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 	if (!onnx_path.empty()) {
 		auto verifier = jet::make_verifier(solver_arg, vnnlib_path, onnx_path);
 		if (!verifier) {
-			std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi, z3], got '" << solver_arg << "'\n";
+			std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi, z3, cpu, fbarebones], got '" << solver_arg << "'\n";
 			jet::print_usage(solver_arg.c_str());
 			return false;
 		}
 		std::filesystem::create_directories("./" + solver_arg);
 		const std::string instance_name = "./" + solver_arg + "/" + onnx_name + "_" + vnnlib_name + "." + verifier->file_extension();
 		if (verifier->execute()) {
-			verifier->solve(timeout, instance_name, onnx_path, vnnlib_path, results_csv);
+			verifier->solve(timeout, instance_name, onnx_path, vnnlib_path, results_csv, extra_args);
 		}
 		std::filesystem::remove(instance_name);
 	}
@@ -99,31 +99,7 @@ bool batch_instances(const std::string& solver_arg, const std::string& category,
 }
 
 int main(int argc, char** argv) {
-	// // 初始化 CPU 環境
-	//    Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "CPU_Test");
-	//    Ort::SessionOptions session_options; // 保持預設即為純 CPU 模式
-	//
-	//    const char* model_path = "../benchs/nnv/no_soundness/Models/ONNX/wk17a_32bit_adversary.onnx";
-	//
-	//    try {
-	//        // 載入 CPU 模型
-	//        Ort::Session session(env, model_path, session_options);
-	//        std::cout << "成功在 Laptop CPU 上載入模型！" << std::endl;
-	//
-	//        // 模擬測試數據：1 個樣本，784 個輸入神經元
-	//        int batch_size = 1;
-	//        int num_inputs = 784;
-	//        std::vector<float> h_input_centers(num_inputs, 0.1f); // 假設目前區間中心點都是 0.5
-	//
-	//        // 執行反向傳播提取梯度
-	//        back_propagation_cpu(h_input_centers.data(), batch_size, num_inputs, session);
-	//
-	//    } catch (const std::exception& e) {
-	//        std::cerr << "執行失敗: " << e.what() << std::endl;
-	//    }
-	// return 0;
-	//
-	if (argc < 3 || argc > 6) {
+	if (argc < 3) {
 		jet::print_usage(argv[0]);
 		return 1;
 	}
@@ -131,13 +107,18 @@ int main(int argc, char** argv) {
 	const std::string solver_arg = argv[1];
 	const std::string category = argv[2];
 	const std::string csv_path = argv[3];
-	const std::string bch_path = argv[3]; 
+	const std::string bch_path = argv[3];
 	const bool is_csv = argc == 4 ? true : false;
 	std::string vnnlib_path = argc >= 5 ? argv[3] : "";
 	std::string onnx_path = argc >= 5 ? argv[4] : "";
-	const double timeout = argc == 6 ? std::stod(argv[5]) : 999999; 
+	const double timeout = argc >= 6 ? std::stod(argv[5]) : 999999;
+	// Any args past the timeout are forwarded verbatim to backends that
+	// support extra configuration (currently cpu/fbarebones, via Turbo's own
+	// parse_args() — see config.cpp), e.g.:
+	//   ./jet cpu sat_relu vnnlib/x.vnnlib onnx/x.onnx 100 -seed 42 -disable_simplify
+	const std::vector<std::string> extra_args(argv + (argc > 6 ? 6 : argc), argv + argc);
 	// const std::string dir_path = "../../data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
-	const std::string dir_path = "../../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
+	const std::string dir_path = "../../../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
 	std::string safe_vnnlib = vnnlib_path;
 	std::string safe_onnx = onnx_path;
 	std::replace(safe_vnnlib.begin(), safe_vnnlib.end(), '/', '_');
@@ -161,12 +142,12 @@ int main(int argc, char** argv) {
 		case 4: 
 			result = batch_instances(solver_arg, category, csv_path);
 			break;
-		case 5: 
-			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib);	
+		case 5:
+			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib, extra_args);
 			break;
-		case 6:
-			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib);
-			break;	
+		default: // argc == 6, or argc > 6 with extra config args forwarded to the backend
+			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib, extra_args);
+			break;
 	}
 
 	return 0;
