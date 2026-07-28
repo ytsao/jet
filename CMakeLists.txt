@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.14) # 提升至 3.14 以支援更完善的子專案結構
 project(Jet)
 
-#include(CheckCXXCompilerFlag)
+include(CheckCXXCompilerFlag)
 
 # 抑制舊版 GAOL（IBEX 內部依賴）觸發的現代 CMake 附檔名警告
 #if(POLICY CMP0115)
@@ -9,10 +9,13 @@ project(Jet)
 #endif()
 
 # 檢查編譯器是否支援 GCC 15 的專屬參數，支援才加入
-#check_cxx_compiler_flag("-Wno-error=template-body" COMPILER_SUPPORTS_TEMPLATE_BODY)
-#if(COMPILER_SUPPORTS_TEMPLATE_BODY)
-#    add_compile_options(-Wno-error=template-body)
-#endif()
+# GCC 15 turns Ibex's bundled soplex/datahashtable.h array-assignment into a
+# hard error under -Wtemplate-body; downgrade it so the build doesn't require
+# patching the system-installed Ibex headers.
+check_cxx_compiler_flag("-Wno-error=template-body" COMPILER_SUPPORTS_TEMPLATE_BODY)
+if(COMPILER_SUPPORTS_TEMPLATE_BODY)
+    add_compile_options(-Wno-error=template-body)
+endif()
 
 # 強制關閉所有編譯器優化，回復到最安全的 Debug 狀態
 set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
@@ -41,7 +44,8 @@ link_directories(/usr/lib)
 # 建立核心執行檔
 add_executable(jet ./src/jet.cpp
 	include/ibex.hpp
-	include/z3.hpp)
+	include/z3.hpp
+	include/gurobi.hpp)
 target_include_directories(jet PRIVATE include)
 
 # 連結本地編譯的 IBEX 庫
@@ -68,24 +72,24 @@ endif()
 # ==============================================================================
 # 2. GUROBI ON MELUXINA (自動偵測模組環境)
 # ==============================================================================
-#set(GUROBI_DIR "$ENV{GUROBI_HOME}")
-#if(NOT GUROBI_DIR)
-#    set(GUROBI_DIR "/opt/gurobi1203/linux64") # 備用路徑
-#endif()
-#message(STATUS "Using Gurobi directory: ${GUROBI_DIR}")
+set(GUROBI_DIR "$ENV{GUROBI_HOME}")
+if(NOT GUROBI_DIR)
+    set(GUROBI_DIR "/opt/gurobi1203/linux64") # 備用路徑
+endif()
+message(STATUS "Using Gurobi directory: ${GUROBI_DIR}")
 
-#find_library(GUROBI_CPP_LIB NAMES gurobi_c++ HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
-#find_library(GUROBI_C_LIB NAMES gurobi gurobi120 gurobi110 HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
+find_library(GUROBI_CPP_LIB NAMES gurobi_c++ HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
+find_library(GUROBI_C_LIB NAMES gurobi gurobi120 gurobi110 HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
 
-#if(NOT GUROBI_CPP_LIB OR NOT GUROBI_C_LIB)
-#    message(FATAL_ERROR "Gurobi libraries missing! Checked: ${GUROBI_DIR}")
-#else()
-#    message(STATUS "Found GUROBI_CPP_LIB: ${GUROBI_CPP_LIB}")
-#    message(STATUS "Found GUROBI_C_LIB: ${GUROBI_C_LIB}")
-#endif()
+if(NOT GUROBI_CPP_LIB OR NOT GUROBI_C_LIB)
+    message(FATAL_ERROR "Gurobi libraries missing! Checked: ${GUROBI_DIR}")
+else()
+    message(STATUS "Found GUROBI_CPP_LIB: ${GUROBI_CPP_LIB}")
+    message(STATUS "Found GUROBI_C_LIB: ${GUROBI_C_LIB}")
+endif()
 
-#target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
-#target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
+target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
 
 # ==============================================================================
 # 3. THIRD PARTY: PROTOBUF & ONNX

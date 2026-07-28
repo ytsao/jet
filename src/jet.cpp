@@ -1,10 +1,7 @@
 // Copyright 2026 Yi-Nung Tsao
 
-#include "ibex.hpp"
-// #include "gurobi.hpp"
 // #include "scip.hpp" // compile error with IBEX, they use same object name.
-#include "z3.hpp"
-#include "utility.hpp"
+#include "verifier.hpp"
 #include <filesystem>
 
 //#include "test_onnxruntime.hpp"
@@ -37,40 +34,20 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 	std::string onnx_name = safe_onnx == "" ? onnx_path : safe_onnx;
 	std::string vnnlib_name = safe_vnnlib == "" ? vnnlib_path : safe_vnnlib;
 	std::cout << "onnx_name : " << onnx_name << " vnnlib_name : " << vnnlib_name << std::endl;
-	const bool use_hc4 = (solver_arg == "ibex-hc4");
-	const std::vector<std::string> supported_solvers = {"ibex-default", "ibex-hc4", "gurobi", "z3"};
-
-	if (!use_hc4 && std::find(supported_solvers.begin(), supported_solvers.end(), solver_arg) == supported_solvers.end()) {
-		std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi, z3], got '" << solver_arg << "'\n";
-		jet::print_usage(solver_arg.c_str());
-		return false;
-	}
 
 	if (!onnx_path.empty()) {
-		if (solver_arg == "ibex-default" || solver_arg == "ibex-hc4") {
-			jet::IBEX ibex_verifier(vnnlib_path, onnx_path);
-			const std::string instance_name = "./" + solver_arg + "/" + onnx_name + "_" + vnnlib_name + ".bch";
-			if (ibex_verifier.execute()) {
-				jet::fly(ibex_verifier, timeout, use_hc4, instance_name.c_str(), onnx_path, vnnlib_path, results_csv);
-			}
-			std::filesystem::remove(instance_name);
+		auto verifier = jet::make_verifier(solver_arg, vnnlib_path, onnx_path);
+		if (!verifier) {
+			std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi, z3], got '" << solver_arg << "'\n";
+			jet::print_usage(solver_arg.c_str());
+			return false;
 		}
-		else if (solver_arg == "gurobi") {
-			/*jet::GUROBI gurobi_verifier(vnnlib_path, onnx_path);
-			const std::string instance_name = "./gurobi/" + onnx_name + "_" + vnnlib_name + ".lp";
-			if (gurobi_verifier.execute()) {
-				jet::fly(gurobi_verifier, timeout, instance_name.c_str(), onnx_path, vnnlib_path, results_csv);
-			}
-			std::filesystem::remove(instance_name);*/
+		std::filesystem::create_directories("./" + solver_arg);
+		const std::string instance_name = "./" + solver_arg + "/" + onnx_name + "_" + vnnlib_name + "." + verifier->file_extension();
+		if (verifier->execute()) {
+			verifier->solve(timeout, instance_name, onnx_path, vnnlib_path, results_csv);
 		}
-		else if (solver_arg == "z3") {
-			jet::Z3 z3_verifier(vnnlib_path, onnx_path);
-			const std::string instance_name = "./z3/" + onnx_name + "_" + vnnlib_name + ".smt2";
-			if (z3_verifier.execute()) {
-				jet::fly(z3_verifier, timeout * 1000, instance_name.c_str(), onnx_path, vnnlib_path, results_csv);
-			}
-			std::filesystem::remove(instance_name);
-		}
+		std::filesystem::remove(instance_name);
 	}
 	// else {
 	// 	/* This part is for bch files. We turn-off this part until we need it*/
