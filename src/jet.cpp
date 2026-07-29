@@ -3,9 +3,62 @@
 // #include "scip.hpp" // compile error with IBEX, they use same object name.
 #include "verifier.hpp"
 #include <filesystem>
+#include <chrono>
 
 //#include "test_onnxruntime.hpp"
 
+// cpu/fbarebones mirror turbo/src/turbo.cpp's own structure directly: build
+// a Configuration via Turbo's own parse_args() (src/config.cpp, a dev copy
+// of Turbo's) and dispatch straight to cpu_solve() /
+// fbarebones::fbarebones_dive_and_solve() — no wrapper translation unit, no
+// Verifier subclass, no stdout-capture trick.
+#if defined(JET_WITH_CPU_SOLVER) || defined(JET_WITH_FBAREBONES)
+#include "config.hpp"
+#endif
+#ifdef JET_WITH_CPU_SOLVER
+#include "cpu_solving.hpp"
+#endif
+#ifdef JET_WITH_FBAREBONES
+#include "fbarebones_dive_and_solve.hpp"
+#endif
+
+#if defined(JET_WITH_CPU_SOLVER) || defined(JET_WITH_FBAREBONES)
+// cpu_solve()/fbarebones_dive_and_solve() print their own sat/unsat/unknown/
+// timeout verdict directly (see common_solving.hpp) and return void — same
+// as Turbo's own turbo.cpp, we don't capture/parse that back into the CSV
+// row here, we just record that the run happened and how long it took.
+bool run_turbo_backend(const std::string& solver_arg, const std::string& onnx_path, const std::string& vnnlib_path, double timeout, std::ofstream& results_csv, const std::vector<std::string>& extra_args) {
+	using namespace battery;
+	std::vector<std::string> argv_storage = {
+		"jet", "-arch", solver_arg,
+		"-vnnlib_path", vnnlib_path,
+		"-onnx_path", onnx_path,
+		"-t", std::to_string(static_cast<size_t>(timeout * 1000.0)),
+	};
+	argv_storage.insert(argv_storage.end(), extra_args.begin(), extra_args.end());
+	std::vector<char*> argv_ptrs;
+	argv_ptrs.reserve(argv_storage.size());
+	for (auto& s : argv_storage) {
+		argv_ptrs.push_back(s.data());
+	}
+	Configuration<standard_allocator> config = parse_args(static_cast<int>(argv_ptrs.size()), argv_ptrs.data());
+
+	auto start = std::chrono::steady_clock::now();
+#ifdef JET_WITH_CPU_SOLVER
+	if (solver_arg == "cpu") { cpu_solve(config); }
+#endif
+#ifdef JET_WITH_FBAREBONES
+	if (solver_arg == "fbarebones") { fbarebones::fbarebones_dive_and_solve(config); }
+#endif
+	auto end = std::chrono::steady_clock::now();
+	double elapsed = std::chrono::duration<double>(end - start).count();
+
+	results_csv << onnx_path << "," << vnnlib_path << ",see stdout," << elapsed << std::endl;
+	return true;
+}
+#endif
+
+#ifdef JET_WITH_IBEX
 bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout, std::ofstream& results_csv) {
 	std::ifstream f(bch_path);
 	if (!f.good()) {
@@ -29,6 +82,13 @@ bool bch_instance(const std::string& solver_arg, const std::string& category, co
 
 	return true;
 }
+#else
+bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout, std::ofstream& results_csv) {
+	std::cerr << "Error: .bch/.mbx instances require the Ibex backend, which this build doesn't support.\n"
+	          << "Available solvers: [" << jet::available_solvers() << "]\n";
+	return false;
+}
+#endif
 
 bool single_instance(const std::string& solver_arg, const std::string& category, const std::string& onnx_path, const std::string& vnnlib_path, const double timeout, std::ofstream& results_csv, const std::string& safe_onnx = "", const std::string& safe_vnnlib = "", const std::vector<std::string>& extra_args = {}) {
 	std::string onnx_name = safe_onnx == "" ? onnx_path : safe_onnx;
@@ -36,9 +96,19 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 	std::cout << "onnx_name : " << onnx_name << " vnnlib_name : " << vnnlib_name << std::endl;
 
 	if (!onnx_path.empty()) {
+#ifdef JET_WITH_CPU_SOLVER
+		if (solver_arg == "cpu") {
+			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, results_csv, extra_args);
+		}
+#endif
+#ifdef JET_WITH_FBAREBONES
+		if (solver_arg == "fbarebones") {
+			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, results_csv, extra_args);
+		}
+#endif
 		auto verifier = jet::make_verifier(solver_arg, vnnlib_path, onnx_path);
 		if (!verifier) {
-			std::cerr << "Error: solver must be [ibex-default, ibex-hc4, gurobi, z3, cpu, fbarebones], got '" << solver_arg << "'\n";
+			std::cerr << "Error: solver must be one of [" << jet::available_solvers() << "], got '" << solver_arg << "'\n";
 			jet::print_usage(solver_arg.c_str());
 			return false;
 		}
@@ -118,7 +188,7 @@ int main(int argc, char** argv) {
 	//   ./jet cpu sat_relu vnnlib/x.vnnlib onnx/x.onnx 100 -seed 42 -disable_simplify
 	const std::vector<std::string> extra_args(argv + (argc > 6 ? 6 : argc), argv + argc);
 	// const std::string dir_path = "../../data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
-	const std::string dir_path = "../../../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
+	const std::string dir_path = "../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
 	std::string safe_vnnlib = vnnlib_path;
 	std::string safe_onnx = onnx_path;
 	std::replace(safe_vnnlib.begin(), safe_vnnlib.end(), '/', '_');

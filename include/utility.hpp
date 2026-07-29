@@ -21,15 +21,8 @@ inline bool save_system_to_file(const ibex::System& system, const char* path) {
 	return f.good();
 }
 
-inline void print_usage(const char* prog) {
-	std::cerr << "Usage: " << prog << " <solver> <input.bch> [timeout_sec]\n"
-	          << "  solver       'hc4' or 'default'\n"
-	          << "  input        path to the input file (.bch or .mbx)\n"
-              << "  vnnlib       path to the vnnlib file\n"
-              << "  onnx         path to the onnx file\n"
-	          << "Example 1: " << prog << " hc4 ../benchs/solver/polynom/Brown-05.bch\n"
-              << "Example 2: " << prog << " hc4 ../benchs/solver/polynom/Brown-05.vnnlib ../benchs/solver/polynom/Brown-05.onnx\n";
-}
+// print_usage() lives in verifier.hpp now (backend-agnostic, always
+// available regardless of which solvers this build actually supports).
 
 static void print_solutions(const ibex::System& system, const ibex::CovSolverData& data, const std::string& bch_path, std::ofstream& results_csv) {
 	if (data.nb_solution() == 0) {
@@ -119,15 +112,10 @@ static void fly(jet::IBEX& ibex_verifier, const double timeout, const bool use_h
 	fly(ibex_verifier.get_system(), timeout, use_hc4, filename, onnx_path, vnnlib_path, results_csv);
 }
 
-/*static void fly(jet::GUROBI& gurobi_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
-	gurobi_verifier.write(filename);
-	gurobi_verifier.solve(timeout, onnx_path, vnnlib_path, results_csv);
-}*/
-
-static void fly(jet::Z3& z3_verifier, const double timeout, const char* filename, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv) {
-	z3_verifier.write(filename);
-	z3_verifier.solve(timeout, onnx_path, vnnlib_path, results_csv);
-}
+// Z3/Gurobi's own solve() calls are now inlined directly in verifier.hpp's
+// Z3Verifier/GurobiVerifier (this header is Ibex-only, gated behind
+// JET_WITH_IBEX, so it can't declare overloads referencing jet::Z3/GUROBI
+// without also depending on z3.hpp/gurobi.hpp unconditionally).
 
 } // namespace jet
 #endif // UTILITY_HPP

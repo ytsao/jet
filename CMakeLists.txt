@@ -37,11 +37,6 @@ endif()
 if(NO_CONCURRENT_MANAGED_MEMORY)
   list(APPEND JET_TURBO_OPTION_DEFS NO_CONCURRENT_MANAGED_MEMORY)
 endif()
-# Same list, but as "-DNAME" strings for try_compile's COMPILE_DEFINITIONS below.
-set(JET_TURBO_OPTION_DEFS_DASH_D "")
-foreach(_def ${JET_TURBO_OPTION_DEFS})
-  list(APPEND JET_TURBO_OPTION_DEFS_DASH_D "-D${_def}")
-endforeach()
 
 # Same name/default as turbo/CMakeLists.txt's own `option(GPU "GPU" ON)` —
 # controls whether fbarebones (CUDA) is built at all, independently of
@@ -49,24 +44,26 @@ endforeach()
 # presets (CMakePresets.json) set this explicitly.
 option(GPU "Build with CUDA support (needed for fbarebones)" ON)
 
-# fbarebones (Turbo's GPU solver, see section 5 below) only builds when GPU
-# is enabled AND its CUDA source is present — it's being developed as a
-# detachable dev copy, so whoever is iterating on it can drop/restore
-# src/fbarebones_verifier.cu without needing to touch this file otherwise.
-set(JET_FBAREBONES_CU "${CMAKE_CURRENT_LIST_DIR}/src/fbarebones_verifier.cu")
-set(JET_CPU_SOLVER_CPP "${CMAKE_CURRENT_LIST_DIR}/src/cpu_verifier.cpp")
+# cpu/fbarebones (Turbo's CPU/GPU solvers, sections 6/7 below) are dev copies
+# of Turbo's own headers under include/ — jet.cpp includes/calls them
+# directly (mirroring turbo/src/turbo.cpp's own structure), rather than
+# through a separate wrapper translation unit. Detecting them by header
+# presence keeps this detachable: drop/restore include/cpu_solving.hpp or
+# include/fbarebones_dive_and_solve.hpp without needing to touch this file.
+set(JET_CPU_SOLVING_HPP "${CMAKE_CURRENT_LIST_DIR}/include/cpu_solving.hpp")
+set(JET_FBAREBONES_HPP "${CMAKE_CURRENT_LIST_DIR}/include/fbarebones_dive_and_solve.hpp")
 # lala_parsing (pulled in below whenever either dev copy is present) already
 # INTERFACE-provides its own vendored onnx.proto3.pb.cc + protobuf link
 # (target_sources(lala_parsing INTERFACE ...) in lala-parsing/CMakeLists.txt)
 # — compiled directly into whatever links it. jet's own separate ONNX/
 # protobuf vendoring in section 3 below must be skipped in that case, or the
 # two copies collide at link time with "multiple definition of ...".
-if(EXISTS "${JET_FBAREBONES_CU}" OR EXISTS "${JET_CPU_SOLVER_CPP}")
+if(EXISTS "${JET_FBAREBONES_HPP}" OR EXISTS "${JET_CPU_SOLVING_HPP}")
   set(JET_USES_LALA_PARSING TRUE)
 endif()
 
 if(GPU)
-  # Needed whenever GPU is on, regardless of whether fbarebones_verifier.cu
+  # Needed whenever GPU is on, regardless of whether fbarebones_dive_and_solve.hpp
   # exists yet: cuda-battery/lala-core/lala-pc each declare their own
   # `project(... LANGUAGES CUDA CXX)` once fetched (section 5 below) as soon
   # as GPU=ON, and CMake's CUDA language detection fails with "No known
@@ -78,6 +75,15 @@ if(GPU)
     set(CMAKE_CUDA_ARCHITECTURES 80 CACHE STRING "Targeted CUDA architectures (no local GPU to auto-detect from)")
   endif()
   enable_language(CUDA)
+endif()
+
+# Same as turbo/CMakeLists.txt's own
+# `set_source_files_properties(src/turbo.cpp src/config.cpp PROPERTIES LANGUAGE CUDA)`
+# when GPU is on — jet.cpp itself (not a separate wrapper file) needs to be
+# compiled by nvcc once it directly includes fbarebones_dive_and_solve.hpp.
+# Must happen before add_executable() below.
+if(GPU AND EXISTS "${JET_FBAREBONES_HPP}")
+  set_source_files_properties(src/jet.cpp src/config.cpp PROPERTIES LANGUAGE CUDA)
 endif()
 
 include(CheckCXXCompilerFlag)
@@ -120,6 +126,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # ==============================================================================
 # 1. LOCAL IBEX INTEGRATION (免去系統安裝權限限制)
 # ==============================================================================
+# Optional: an HPC cluster typically won't have Ibex installed at all (it's
+# not needed for the cpu/fbarebones backends), so this gracefully degrades to
+# "ibex-default"/"ibex-hc4" just not being available, rather than failing the
+# whole configure — see JET_WITH_IBEX below and its use in verifier.hpp/jet.cpp.
 # set(IBEX_SOURCE_DIR "/project/home/p201230/ibex-lib-ibex-2.9.1")
 # add_subdirectory(${IBEX_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/ibex_build)
 find_package(IBEX)
@@ -137,48 +147,57 @@ add_executable(jet ./src/jet.cpp
 	include/gurobi.hpp)
 target_include_directories(jet PRIVATE include)
 
-# 連結本地編譯的 IBEX 庫
-# target_link_libraries(jet PRIVATE ibex)
-# Use IBEX target (provides includes + link); fallback to ibex for older configs
 if(TARGET Ibex::ibex)
+  set(JET_WITH_IBEX TRUE)
   target_link_libraries(jet PRIVATE Ibex::ibex)
   get_target_property(IBEX_INCS Ibex::ibex INTERFACE_INCLUDE_DIRECTORIES)
   if(IBEX_INCS)
     target_include_directories(jet PRIVATE ${IBEX_INCS})
   endif()
 else()
-  target_link_libraries(jet PRIVATE ibex)
+  # Fallback: an `ibex` target/library found some other way (e.g. plain
+  # find_library, no IBEXConfig.cmake). Only claim success if it's real.
+  find_library(JET_IBEX_LIB NAMES ibex)
+  if(JET_IBEX_LIB)
+    set(JET_WITH_IBEX TRUE)
+    target_link_libraries(jet PRIVATE ${JET_IBEX_LIB})
+  endif()
 endif()
 
-# Ensure include path is set (needed for ibex namespace / ibex_Setting.h)
-if(NOT IBEX_INCS AND IBEX_INCLUDE_DIRS)
-  target_include_directories(jet PRIVATE ${IBEX_INCLUDE_DIRS})
-elseif(NOT IBEX_INCS AND IBEX_INCLUDE_DIR)
-  target_include_directories(jet PRIVATE ${IBEX_INCLUDE_DIR})
+if(JET_WITH_IBEX)
+  # Ensure include path is set (needed for ibex namespace / ibex_Setting.h)
+  if(NOT IBEX_INCS AND IBEX_INCLUDE_DIRS)
+    target_include_directories(jet PRIVATE ${IBEX_INCLUDE_DIRS})
+  elseif(NOT IBEX_INCS AND IBEX_INCLUDE_DIR)
+    target_include_directories(jet PRIVATE ${IBEX_INCLUDE_DIR})
+  endif()
+  target_compile_definitions(jet PRIVATE JET_WITH_IBEX)
+  message(STATUS "ibex: found, ibex-default/ibex-hc4 backends enabled")
+else()
+  message(STATUS "ibex: not found, skipping ibex-default/ibex-hc4 backends")
 endif()
-
 
 # ==============================================================================
 # 2. GUROBI ON MELUXINA (自動偵測模組環境)
 # ==============================================================================
+# Optional, same reasoning as Ibex above — see JET_WITH_GUROBI.
 set(GUROBI_DIR "$ENV{GUROBI_HOME}")
 if(NOT GUROBI_DIR)
     set(GUROBI_DIR "/opt/gurobi1203/linux64") # 備用路徑
 endif()
-message(STATUS "Using Gurobi directory: ${GUROBI_DIR}")
 
 find_library(GUROBI_CPP_LIB NAMES gurobi_c++ HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
 find_library(GUROBI_C_LIB NAMES gurobi gurobi120 gurobi110 HINTS ${GUROBI_DIR} PATH_SUFFIXES lib)
 
 if(NOT GUROBI_CPP_LIB OR NOT GUROBI_C_LIB)
-    message(FATAL_ERROR "Gurobi libraries missing! Checked: ${GUROBI_DIR}")
+    message(STATUS "gurobi: not found (checked ${GUROBI_DIR}), skipping gurobi backend")
 else()
-    message(STATUS "Found GUROBI_CPP_LIB: ${GUROBI_CPP_LIB}")
-    message(STATUS "Found GUROBI_C_LIB: ${GUROBI_C_LIB}")
+    message(STATUS "gurobi: found at ${GUROBI_DIR}, gurobi backend enabled")
+    set(JET_WITH_GUROBI TRUE)
+    target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
+    target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
+    target_compile_definitions(jet PRIVATE JET_WITH_GUROBI)
 endif()
-
-target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
-target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
 
 # ==============================================================================
 # 3. THIRD PARTY: PROTOBUF & ONNX
@@ -225,8 +244,16 @@ endif()
 # ==============================================================================
 # 4. THIRD PARTY: Z3 & ONNXRUNTIME
 # ==============================================================================
-# Z3
-target_link_libraries(jet PRIVATE z3)
+# Optional, same reasoning as Ibex/Gurobi above — see JET_WITH_Z3.
+find_library(JET_Z3_LIB NAMES z3)
+if(JET_Z3_LIB)
+  message(STATUS "z3: found, z3 backend enabled")
+  set(JET_WITH_Z3 TRUE)
+  target_link_libraries(jet PRIVATE ${JET_Z3_LIB})
+  target_compile_definitions(jet PRIVATE JET_WITH_Z3)
+else()
+  message(STATUS "z3: not found, skipping z3 backend")
+endif()
 
 ## onnxruntime
 #get_filename_component(ONNXRUNTIME_ROOT
@@ -279,13 +306,13 @@ endif()
 # 6. CPU: Turbo's CPU solver backend (dev copy under include/, see below)
 # ==============================================================================
 # No CUDA needed at all -- matches how Turbo's own `-arch cpu` mode builds
-# without the CUDA language enabled. Skipped when src/cpu_verifier.cpp isn't
-# present, same detachable-dev-copy pattern as fbarebones below.
-if(EXISTS "${JET_CPU_SOLVER_CPP}")
+# without the CUDA language enabled. jet.cpp includes/calls cpu_solve()
+# directly (see src/jet.cpp); this section just adds the extra sources/link
+# libs it needs. Skipped when include/cpu_solving.hpp isn't present, same
+# detachable-dev-copy pattern as fbarebones below.
+if(EXISTS "${JET_CPU_SOLVING_HPP}")
   target_sources(jet PRIVATE
-    "${JET_CPU_SOLVER_CPP}"
     src/config.cpp
-    include/cpu_verifier.hpp
     include/cpu_solving.hpp
     include/common_solving.hpp
     include/memory_gpu.hpp
@@ -300,30 +327,53 @@ if(EXISTS "${JET_CPU_SOLVER_CPP}")
     TURBO_ITV_BITS=32
   )
   target_link_libraries(jet PRIVATE lala_parsing lala_pc lala_power)
+  message(STATUS "cpu: include/cpu_solving.hpp found, cpu backend enabled")
 else()
-  message(STATUS "cpu: src/cpu_verifier.cpp not present, skipping CPU solver backend")
+  message(STATUS "cpu: include/cpu_solving.hpp not present, skipping cpu backend")
 endif()
 
 # ==============================================================================
 # 7. FBAREBONES: Turbo's GPU solver backend (dev copy under include/, see below)
 # ==============================================================================
-# Whole section is skipped when GPU is off or src/fbarebones_verifier.cu
-# isn't present — see the GPU option and JET_FBAREBONES_CU check at the top.
-if(GPU AND EXISTS "${JET_FBAREBONES_CU}")
-# The Ubuntu-packaged nvidia-cuda-toolkit ships an incomplete/older libcu++
-# snapshot under /usr/include/cuda/std (e.g. missing <cuda/std/numeric>,
-# needed by cuda-battery for battery::midpoint). Fetch NVIDIA's own CCCL and
-# put its include dir first on the search path so it shadows the system one.
-FetchContent_Declare(
-  cccl
-  GIT_REPOSITORY "https://github.com/NVIDIA/cccl.git"
-  GIT_TAG        v2.6.1
-)
-# Populate (not MakeAvailable): we only need the header tree, not to
-# add_subdirectory() the whole CCCL build (Thrust/CUB/tests/docs).
-FetchContent_GetProperties(cccl)
-if(NOT cccl_POPULATED)
-  FetchContent_Populate(cccl)
+# Whole section is skipped when GPU is off or include/fbarebones_dive_and_solve.hpp
+# isn't present. No compile probe here (matching turbo, which doesn't have
+# one either) — if the local CUDA toolchain can't handle it, the build just
+# fails with the real nvcc error, same as it would for turbo.cpp itself.
+if(GPU AND EXISTS "${JET_FBAREBONES_HPP}")
+# Some older/Ubuntu-packaged CUDA toolkits ship an incomplete libcu++
+# snapshot under <toolkit>/include/cuda/std (e.g. missing <cuda/std/numeric>,
+# needed by cuda-battery for battery::midpoint). Only fetch+inject NVIDIA's
+# own CCCL as a fallback when that's actually the case: newer toolkits (e.g.
+# CUDA 12.8, bundling CCCL 2.7.0) already have a complete, internally
+# consistent libcu++/cub/thrust set, and forcibly prepending our older
+# v2.6.1 libcudacxx headers there creates a *version mismatch* between our
+# injected cuda::std and the toolkit's own newer cub/thrust (e.g. "namespace
+# cuda::std has no member __accumulator_t", cub/version.cuh static_assert
+# failures) — worse than the problem we're trying to work around.
+find_package(CUDAToolkit REQUIRED)
+set(JET_CUDA_LIBCUDACXX_COMPLETE FALSE)
+foreach(_cuda_inc ${CUDAToolkit_INCLUDE_DIRS})
+  if(EXISTS "${_cuda_inc}/cuda/std/numeric")
+    set(JET_CUDA_LIBCUDACXX_COMPLETE TRUE)
+  endif()
+endforeach()
+
+if(NOT JET_CUDA_LIBCUDACXX_COMPLETE)
+  message(STATUS "fbarebones: CUDA toolkit's bundled libcu++ is incomplete, fetching NVIDIA CCCL v2.6.1 as fallback")
+  FetchContent_Declare(
+    cccl
+    GIT_REPOSITORY "https://github.com/NVIDIA/cccl.git"
+    GIT_TAG        v2.6.1
+  )
+  # Populate (not MakeAvailable): we only need the header tree, not to
+  # add_subdirectory() the whole CCCL build (Thrust/CUB/tests/docs).
+  FetchContent_GetProperties(cccl)
+  if(NOT cccl_POPULATED)
+    FetchContent_Populate(cccl)
+  endif()
+  target_include_directories(jet BEFORE PRIVATE "${cccl_SOURCE_DIR}/libcudacxx/include")
+else()
+  message(STATUS "fbarebones: CUDA toolkit's bundled libcu++ is complete, using it as-is (no CCCL fallback fetch)")
 endif()
 
 # Same vendored ONNXRuntime-GPU build fbarebones_dive_and_solve.hpp hardcodes
@@ -333,63 +383,29 @@ get_filename_component(FBAREBONES_ORT_ROOT
   ABSOLUTE
 )
 
-# Some local CUDA toolchains (e.g. the Ubuntu-packaged nvcc 12.0 used here)
-# internally crash ("catastrophic error") on Turbo's heavily templated GPU
-# code; a newer toolkit (e.g. the CUDA 12.8 already used for Turbo's own GPU
-# build on the cluster) is required. Probe for that at configure time instead
-# of hard-failing the whole `jet` build (which would also take down the
-# Ibex/Z3/Gurobi backends) when the local toolchain can't handle it.
-# try_compile's temp project can't see targets from this build (e.g.
-# lala_parsing) via $<TARGET_PROPERTY:...> generator expressions, so resolve
-# their include dirs to plain paths here first.
-get_target_property(LALA_PARSING_INCS lala_parsing INTERFACE_INCLUDE_DIRECTORIES)
-get_target_property(LALA_PC_INCS      lala_pc      INTERFACE_INCLUDE_DIRECTORIES)
-get_target_property(LALA_POWER_INCS   lala_power   INTERFACE_INCLUDE_DIRECTORIES)
-
-try_compile(FBAREBONES_CUDA_COMPILES
-  "${CMAKE_CURRENT_BINARY_DIR}/fbarebones_probe"
-  SOURCES "${JET_FBAREBONES_CU}"
-  CXX_STANDARD 20
-  CUDA_STANDARD 20
-  COMPILE_DEFINITIONS
-    "-DCUDA_THREADS_PER_BLOCK=256" "-DTURBO_ITV_BITS=32" ${JET_TURBO_OPTION_DEFS_DASH_D}
-  CMAKE_FLAGS
-    "-DINCLUDE_DIRECTORIES=${CMAKE_CURRENT_LIST_DIR}/include;${cccl_SOURCE_DIR}/libcudacxx/include;${FBAREBONES_ORT_ROOT}/include;${LALA_PARSING_INCS};${LALA_PC_INCS};${LALA_POWER_INCS}"
-  OUTPUT_VARIABLE FBAREBONES_PROBE_LOG
+target_sources(jet PRIVATE
+  include/fbarebones_dive_and_solve.hpp
+  include/common_solving.hpp
+  include/memory_gpu.hpp
+  include/config.hpp
+  include/statistics.hpp
+  include/nnv.hpp
 )
-if(NOT FBAREBONES_CUDA_COMPILES)
-  message(WARNING "fbarebones (Turbo's GPU solver) disabled: local CUDA toolchain failed to compile it. "
-                   "This is expected on machines without a recent CUDA toolkit (needs ~12.6+); "
-                   "the rest of jet (ibex, z3, gurobi) is unaffected. "
-                   "Run `./jet fbarebones ...` on a machine with a capable toolchain (e.g. the cluster).")
+target_include_directories(jet PRIVATE "${FBAREBONES_ORT_ROOT}/include")
+target_compile_definitions(jet PRIVATE
+  ${JET_TURBO_OPTION_DEFS}
+  JET_WITH_FBAREBONES
+  CUDA_THREADS_PER_BLOCK=256
+  TURBO_ITV_BITS=32
+)
+add_library(ort_gpu SHARED IMPORTED)
+set_target_properties(ort_gpu PROPERTIES
+  IMPORTED_LOCATION "${FBAREBONES_ORT_ROOT}/lib/libonnxruntime.so"
+)
+target_link_libraries(jet PRIVATE lala_parsing lala_pc lala_power ort_gpu cuda cudart)
+message(STATUS "fbarebones: include/fbarebones_dive_and_solve.hpp found and GPU=ON, fbarebones backend enabled")
 else()
-  target_sources(jet PRIVATE
-    "${JET_FBAREBONES_CU}"
-    src/config.cpp
-    include/fbarebones_verifier.hpp
-    include/fbarebones_dive_and_solve.hpp
-    include/common_solving.hpp
-    include/memory_gpu.hpp
-    include/config.hpp
-    include/statistics.hpp
-    include/nnv.hpp
-  )
-  target_include_directories(jet BEFORE PRIVATE "${cccl_SOURCE_DIR}/libcudacxx/include")
-  target_include_directories(jet PRIVATE "${FBAREBONES_ORT_ROOT}/include")
-  target_compile_definitions(jet PRIVATE
-    ${JET_TURBO_OPTION_DEFS}
-    JET_WITH_FBAREBONES
-    CUDA_THREADS_PER_BLOCK=256
-    TURBO_ITV_BITS=32
-  )
-  add_library(ort_gpu SHARED IMPORTED)
-  set_target_properties(ort_gpu PROPERTIES
-    IMPORTED_LOCATION "${FBAREBONES_ORT_ROOT}/lib/libonnxruntime.so"
-  )
-  target_link_libraries(jet PRIVATE lala_parsing lala_pc lala_power ort_gpu cuda cudart)
-endif()
-else()
-  message(STATUS "fbarebones: GPU is off or src/fbarebones_verifier.cu not present, skipping GPU solver backend")
+  message(STATUS "fbarebones: GPU is off or include/fbarebones_dive_and_solve.hpp not present, skipping fbarebones backend")
 endif()
 
 
