@@ -24,6 +24,13 @@
 #ifdef JET_WITH_GUROBI
 #include "gurobi.hpp"
 #endif
+// SCIP is mutually exclusive with Ibex at the CMake level (see
+// CMakeLists.txt): SCIP and Ibex's bundled GAOL dependency both #define
+// TRUE/FALSE as bare macros, which collide when both headers land in the
+// same translation unit (this file, once included from jet.cpp).
+#ifdef JET_WITH_SCIP
+#include "scip.hpp"
+#endif
 // cpu/fbarebones are NOT wrapped as Verifier subclasses — jet.cpp dispatches
 // to cpu_solve()/fbarebones::fbarebones_dive_and_solve() directly, mirroring
 // turbo/src/turbo.cpp's own structure (parse_args() + dispatch on
@@ -112,6 +119,29 @@ public:
 };
 #endif // JET_WITH_GUROBI
 
+#ifdef JET_WITH_SCIP
+// Exact-arithmetic backend: SCIP_SOLVER enables SCIPenableExactSolving() so
+// the whole MIP encoding (LP relaxation, branch-and-bound, feasibility
+// certificate) is solved over exact rationals rather than floating point —
+// see the constructor in include/scip.hpp for why this is sound for a
+// benchmark whose weights/bounds are ordinary doubles.
+class ScipVerifier : public Verifier {
+  SCIP_SOLVER impl;
+public:
+  ScipVerifier(const std::string& vnnlib_path, const std::string& onnx_path)
+    : impl(vnnlib_path, onnx_path) {}
+
+  bool execute() override { return impl.execute(); }
+
+  void solve(double timeout, const std::string& instance_path, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv, const std::vector<std::string>& extra_args = {}) override {
+    impl.write(instance_path.c_str());
+    impl.solve(timeout, onnx_path, vnnlib_path, results_csv);
+  }
+
+  const char* file_extension() const override { return "cip"; }
+};
+#endif // JET_WITH_SCIP
+
 // The single place that maps a solver_arg string to a concrete Verifier.
 // Returns nullptr if solver_arg is not recognized.
 inline std::unique_ptr<Verifier> make_verifier(const std::string& solver_arg, const std::string& vnnlib_path, const std::string& onnx_path) {
@@ -124,6 +154,9 @@ inline std::unique_ptr<Verifier> make_verifier(const std::string& solver_arg, co
 #endif
 #ifdef JET_WITH_GUROBI
   if (solver_arg == "gurobi") return std::make_unique<GurobiVerifier>(vnnlib_path, onnx_path);
+#endif
+#ifdef JET_WITH_SCIP
+  if (solver_arg == "scip") return std::make_unique<ScipVerifier>(vnnlib_path, onnx_path);
 #endif
   // "cpu"/"fbarebones" are handled directly in jet.cpp, not through here.
   return nullptr;
@@ -143,6 +176,9 @@ inline std::string available_solvers() {
 #endif
 #ifdef JET_WITH_Z3
   names.push_back("z3");
+#endif
+#ifdef JET_WITH_SCIP
+  names.push_back("scip");
 #endif
 #ifdef JET_WITH_CPU_SOLVER
   names.push_back("cpu");

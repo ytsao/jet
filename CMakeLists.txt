@@ -132,7 +132,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # whole configure — see JET_WITH_IBEX below and its use in verifier.hpp/jet.cpp.
 # set(IBEX_SOURCE_DIR "/project/home/p201230/ibex-lib-ibex-2.9.1")
 # add_subdirectory(${IBEX_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/ibex_build)
-find_package(IBEX)
+# Ibex and SCIP are mutually exclusive in the same binary (see the SCIP
+# section below): both #define bare TRUE/FALSE macros, which collide once
+# both headers land in the same translation unit (verifier.hpp, included
+# from jet.cpp). On a machine with both installed, configure two separate
+# build directories, one per backend, passing -DJET_DISABLE_IBEX=ON to the
+# one that should get scip instead of ibex-default/ibex-hc4, e.g.:
+#   cmake -S . -B build/scip -DJET_DISABLE_IBEX=ON ...
+option(JET_DISABLE_IBEX "Skip probing for Ibex, so SCIP can be enabled instead (they can't coexist in one binary)" ON)
+if(NOT JET_DISABLE_IBEX)
+  find_package(IBEX)
+endif()
 
 # So IDEs (clangd, etc.) get correct include paths for ibex
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -144,7 +154,8 @@ link_directories(/usr/lib)
 add_executable(jet ./src/jet.cpp
 	include/ibex.hpp
 	include/z3.hpp
-	include/gurobi.hpp)
+	include/gurobi.hpp
+	include/scip.hpp)
 target_include_directories(jet PRIVATE include)
 
 if(TARGET Ibex::ibex)
@@ -154,7 +165,7 @@ if(TARGET Ibex::ibex)
   if(IBEX_INCS)
     target_include_directories(jet PRIVATE ${IBEX_INCS})
   endif()
-else()
+elseif(NOT JET_DISABLE_IBEX)
   # Fallback: an `ibex` target/library found some other way (e.g. plain
   # find_library, no IBEXConfig.cmake). Only claim success if it's real.
   find_library(JET_IBEX_LIB NAMES ibex)
@@ -197,6 +208,42 @@ else()
     target_include_directories(jet PRIVATE "${GUROBI_DIR}/include")
     target_link_libraries(jet PRIVATE ${GUROBI_CPP_LIB} ${GUROBI_C_LIB})
     target_compile_definitions(jet PRIVATE JET_WITH_GUROBI)
+endif()
+
+# ==============================================================================
+# 1.5. SCIP (exact solving mode, for floating-point-sound verification)
+# ==============================================================================
+# Optional, same reasoning as Ibex/Gurobi above — see JET_WITH_SCIP. Mutually
+# exclusive with Ibex in the *same build*: SCIP's headers and Ibex's bundled
+# GAOL dependency both #define bare TRUE/FALSE macros, which collide once
+# both land in the same translation unit (verifier.hpp, included from
+# jet.cpp) — see the comment in verifier.hpp. On a machine with both Ibex and
+# SCIP installed, this defaults to Ibex; pass -DJET_DISABLE_IBEX=ON (see
+# section 1 above) to a separate build directory to get scip instead of
+# ibex-default/ibex-hc4 there, e.g.:
+#   cmake -S . -B build/scip -DJET_DISABLE_IBEX=ON ...
+if(JET_WITH_IBEX)
+  message(STATUS "scip: skipping (mutually exclusive with ibex in the same binary — reconfigure with -DJET_DISABLE_IBEX=ON in a separate build dir to get scip)")
+else()
+  find_package(SCIP QUIET)
+  if(TARGET libscip)
+    set(JET_WITH_SCIP TRUE)
+    target_link_libraries(jet PRIVATE libscip)
+  else()
+    find_library(JET_SCIP_LIB NAMES scip)
+    find_path(JET_SCIP_INCLUDE_DIR NAMES scip/scip.h)
+    if(JET_SCIP_LIB AND JET_SCIP_INCLUDE_DIR)
+      set(JET_WITH_SCIP TRUE)
+      target_include_directories(jet PRIVATE ${JET_SCIP_INCLUDE_DIR})
+      target_link_libraries(jet PRIVATE ${JET_SCIP_LIB})
+    endif()
+  endif()
+  if(JET_WITH_SCIP)
+    target_compile_definitions(jet PRIVATE JET_WITH_SCIP)
+    message(STATUS "scip: found, scip backend (exact solving mode) enabled")
+  else()
+    message(STATUS "scip: not found, skipping scip backend")
+  endif()
 endif()
 
 # ==============================================================================

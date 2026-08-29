@@ -8,7 +8,7 @@
 void cpu_solve(const Configuration<battery::standard_allocator>& config) {
   auto start = std::chrono::steady_clock::now();
 
-#ifdef WITH_NNV 
+#ifdef WITH_NNV
   CP<FItv> cp(config);
 #else
   CP<Itv> cp(config);
@@ -40,7 +40,15 @@ void cpu_solve(const Configuration<battery::standard_allocator>& config) {
     bool must_prune = cp.on_node(); 
     if(cp.iprop->is_bot()) {
 #ifdef WITH_NNV
-      if (cp.search_tree->is_unknown(cp.env, cp.config.epsilon)) {
+      /** `is_unknown(env, epsilon)` cannot detect the "UASS batch" case: once all remaining
+       * variables have been collapsed to their midpoint (see `fvar_map_fold_left` in
+       * split_strategy.hpp), they are exactly assigned (`lb == ub`), which `is_unknown` treats
+       * as a genuine full assignment rather than an under-approximation of a still-nonempty
+       * epsilon-small box. `is_uass()` is the correct signal here — it reflects whether *this*
+       * box was produced by that under-approximating collapse (in which case a failure here
+       * must be reported `unknown`, not `failed`: we only tested one arbitrary representative
+       * point of the box, not the whole box, so we haven't proven infeasibility). */
+      if(cp.search_tree->is_uass()) {
         cp.on_unknown_node();
       }
       else {
@@ -57,8 +65,28 @@ void cpu_solve(const Configuration<battery::standard_allocator>& config) {
       cp.stats.stop_timer(Timer::SELECT_FP_FUNCTIONS, start2);
       // if(cp.search_tree->template is_extractable<AtomicExtraction>(AtomicExtraction(), config.epsilon)) {
       if(cp.search_tree->is_solution(cp.env)) {
-        has_changed |= cp.bab->deduce();
-        must_prune |= cp.on_solution_node();
+        /** `is_solution` is NECESSARY but NOT SUFFICIENT evidence of a real
+         * solution (Algorithm 1, Definition `def-verify`): `cp.iprop` was
+         * told BOTH the network's equations AND the postcondition, so a
+         * sound-but-not-exact forward enclosure of an auxiliary/output
+         * variable can have been met against the goal region and collapsed
+         * to a non-bottom singleton that does not correspond to any real
+         * solution (Example `ex-phantom`). We certify via the meet-free
+         * forward inclusion test (`cp.verify()`) before ever declaring `sat`. */
+        if(cp.verify()) {
+          has_changed |= cp.bab->deduce();
+          must_prune |= cp.on_solution_node();
+        }
+        else {
+          /** Spurious fixed point (candidate failed `verify`), or no
+           * verification oracle was available at all: drop this candidate
+           * rather than declare a possibly-unsound `sat`, matching
+           * fbarebones_dive_and_solve.hpp's own handling of a failed
+           * `verify`. Treated as an unresolved leaf, not a failure: we have
+           * not proven this box infeasible, only that its one examined
+           * point isn't a genuine solution. */
+          cp.on_unknown_node();
+        }
         fp_engine.reset();
         break;
       }
@@ -72,20 +100,41 @@ void cpu_solve(const Configuration<battery::standard_allocator>& config) {
       }
 #endif
     }
-#ifdef WITH_NNV 
+#ifdef WITH_NNV
+    /** `fdeduce`'s return value reflects whether committing to the new branch's tell changed
+     * anything in the abstract domain. For a "UASS" single-child branch (see split_strategy.hpp),
+     * the tell (`x == mid`) is a no-op: the batch collapse already directly `embed`-ed every
+     * remaining variable — including `x` — to that same midpoint as a side effect, *before* the
+     * branch was even created. So the tell changes nothing, `has_changed` stays false, and the
+     * loop exits here — without ever having called `on_node()`/checked `is_bot()`/`is_solution()`
+     * on the node that was just pushed. That silently skips examining the one candidate point
+     * meant to represent the entire remaining epsilon-small box, which can turn a genuine
+     * "unknown" (or even a missed solution) into an unsound "unsat". Comparing `depth()` before
+     * and after catches this: a new node was pushed onto the search-tree stack regardless of
+     * whether its tell was a no-op, so the loop must keep going to examine it. */
+    int depth_before_split = cp.search_tree->depth();
     has_changed |= cp.search_tree->fdeduce(cp.env, cp.config.epsilon);  // add branching strategies
+    has_changed |= (cp.search_tree->depth() != depth_before_split);
 #else
     has_changed |= cp.search_tree->deduce();
 #endif
     cp.stats.stop_timer(Timer::SEARCH, start2);
     if(must_prune) { break; }
   }
+  /** `must_quit` (an external SIGINT/SIGTERM, see `block_signal_ctrlc`) can end the loop just as
+   * abruptly as a genuine timeout, but for a completely different reason: the search may not have
+   * covered anywhere close to the whole space yet. The verdict below already treats "not really
+   * exhausted" correctly for the timeout case (`!check_timeout(...)` -> `timeout`); it must treat
+   * an external signal the same way, otherwise an interrupted (Ctrl+C'd, or killed by a wrapper
+   * script/scheduler) run with `solutions == 0 && unknowns == 0` silently falls through to the
+   * final `unsat`, unsoundly claiming a proof of infeasibility that was never actually completed. */
+  bool interrupted = must_quit(cp);
   cp.print_final_solution();
   cp.print_mzn_statistics();
 
   if (cp.stats.solutions > 0) printf("sat\n");
-  else if (cp.stats.unknowns > 0 && check_timeout(cp, start)) printf("unknown\n");
-  else if (!check_timeout(cp, start)) printf("timeout\n");
+  else if (cp.stats.unknowns > 0 && check_timeout(cp, start) && !interrupted) printf("unknown\n");
+  else if (!check_timeout(cp, start) || interrupted) printf("timeout\n");
   else printf("unsat\n");
 }
 

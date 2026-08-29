@@ -1,0 +1,2 @@
+onnx_path, vnnlib_path, result, time
+../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/test/onnx/ToyNet.onnx,../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/test/vnnlib/ToyNet.vnnlib,see stdout,0.0815526

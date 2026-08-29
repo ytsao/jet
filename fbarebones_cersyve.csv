@@ -1,0 +1,2 @@
+onnx_path, vnnlib_path, result, time
+../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/cersyve/onnx/pendulum_pretrain_con.onnx,../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/cersyve/vnnlib/prop_pendulum.vnnlib,see stdout,13.75

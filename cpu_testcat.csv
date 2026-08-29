@@ -1,0 +1,2 @@
+onnx_path, vnnlib_path, result, time
+../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/testcat/test_nano.onnx,../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/testcat/test_nano.vnnlib,see stdout,0.0238211

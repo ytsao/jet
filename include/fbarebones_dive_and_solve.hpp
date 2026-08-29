@@ -95,8 +95,43 @@ struct BlockData {
   /** The store of variables at the root of the current subproblem. */
   abstract_ptr<VStore<FItv, bt::global_allocator>> root_store;
 
-  // inner box 
+  // inner box
   abstract_ptr<VStore<FItv, bt::global_allocator>> inner_box;
+
+  /** Meet-free forward inclusion test (Definition `def-verify`).
+   *
+   * `verify_store`/`verify_iprop` and `postcondition_store`/`postcondition_iprop`
+   * are built directly from `unified_data.root.verify_store`/`verify_iprop`
+   * and `.postcondition_store`/`.postcondition_iprop` (see `allocate()`) --
+   * TWO INDEPENDENT store/propagator pairs, told host-side (in
+   * `GridCP::setup_verification_oracle`, common_solving.hpp) with ONLY the
+   * network's own equations and ONLY the postcondition's own atoms,
+   * respectively. Neither ever sees the other side's atoms: `verify_iprop`'s
+   * bytecodes are 100% network-derived (no boundary index needed -- ALL of
+   * them get run forward), and `postcondition_iprop`'s bytecodes are 100%
+   * postcondition-derived. This avoids both failure modes a single, combined
+   * `iprop` has: `PIR::deduce` sorting bytecodes by operator (destroying any
+   * notion of a contiguous "network vs postcondition" index range), and a
+   * simple bound postcondition atom (e.g. `Y_0 >= c`) being silently absorbed
+   * into a shared store's domain at TELL time (reproducing the meet-based
+   * collapse of Example `ex-phantom` before `fdeduce` even runs).
+   *
+   * `verify_store` does NOT share `store`'s `aty()`/`AVar` numbering (they are
+   * genuinely independent), so `strat.vars[i]` cannot be used to index into
+   * it directly -- `unified_data.root.verify_input_map` (see `allocate()`)
+   * gives the corresponding `AVar` for each strategy variable. After the
+   * forward-only fixpoint on `verify_iprop`, the shared (output) variables'
+   * computed domains are copied into `postcondition_store` via
+   * `unified_data.root.shared_var_map_verify`/`shared_var_map_postcondition`,
+   * and the postcondition is certified via `is_fsolution` over ALL of
+   * `postcondition_iprop`'s bytecodes. `has_verify_oracle` mirrors
+   * `GridCP::has_verify_oracle`: if it's false, we conservatively never
+   * declare `sat` rather than fall back to the old, unsound check. */
+  abstract_ptr<FStore> verify_store;
+  abstract_ptr<FProp> verify_iprop;
+  abstract_ptr<FStore> postcondition_store;
+  abstract_ptr<FProp> postcondition_iprop;
+  bool has_verify_oracle;
 
   /** The current store of variables.
    * We use a `pool_allocator`, this allows to easily switch between global memory and shared memory, if the store of variables can fit inside.
@@ -184,6 +219,24 @@ struct BlockData {
       inner_box = bt::make_shared<VStore<FItv, bt::global_allocator>, bt::global_allocator>(u_store);
       store = bt::allocate_shared<FStore, bt::pool_allocator>(store_allocator, u_store, store_allocator);
       iprop = bt::allocate_shared<FProp, bt::pool_allocator>(prop_allocator, u_iprop, store, prop_allocator);
+      has_verify_oracle = unified_data.root.has_verify_oracle;
+      if(has_verify_oracle) {
+        /** Built from `unified_data.root.verify_store`/`.verify_iprop` and
+         * `.postcondition_store`/`.postcondition_iprop` -- TWO INDEPENDENT
+         * store/propagator pairs (told host-side with only the network's own
+         * equations, and only the postcondition's own atoms, respectively;
+         * see `GridCP::setup_verification_oracle`). See the NOTE on
+         * `verify_store`/`verify_iprop`'s declaration above for why they must
+         * NOT be derived from `u_store`/`u_iprop`. */
+        const auto& u_verify_store = *(unified_data.root.verify_store);
+        const auto& u_verify_iprop = *(unified_data.root.verify_iprop);
+        const auto& u_postcondition_store = *(unified_data.root.postcondition_store);
+        const auto& u_postcondition_iprop = *(unified_data.root.postcondition_iprop);
+        verify_store = bt::allocate_shared<FStore, bt::pool_allocator>(store_allocator, u_verify_store, store_allocator);
+        verify_iprop = bt::allocate_shared<FProp, bt::pool_allocator>(prop_allocator, u_verify_iprop, verify_store, prop_allocator);
+        postcondition_store = bt::allocate_shared<FStore, bt::pool_allocator>(store_allocator, u_postcondition_store, store_allocator);
+        postcondition_iprop = bt::allocate_shared<FProp, bt::pool_allocator>(prop_allocator, u_postcondition_iprop, postcondition_store, prop_allocator);
+      }
       num_h_gradients = u_store.vars(); // only take input neurons.
       size_t gradient_bytes = sizeof(float) * static_cast<size_t>(num_h_gradients) * 4;
       void* gradient_mem = bt::global_allocator{}.allocate(gradient_bytes);
@@ -201,6 +254,10 @@ struct BlockData {
       // NOTE: .reset() does not work because it does not reset the allocator, which is itself allocated in global memory.
       store = abstract_ptr<FStore>();
       iprop = abstract_ptr<FProp>();
+      verify_store = abstract_ptr<FStore>();
+      verify_iprop = abstract_ptr<FProp>();
+      postcondition_store = abstract_ptr<FStore>();
+      postcondition_iprop = abstract_ptr<FProp>();
     }
   }
 
@@ -798,12 +855,30 @@ MemoryConfig configure_gpu_fbarebones(CP<FItv>& cp) {
    * */
   size_t store_bytes = gpu_sizeof<FStore>() + gpu_sizeof<abstract_ptr<FStore>>() + cp.store->vars() * gpu_sizeof<FItv>();
   size_t iprop_bytes = gpu_sizeof<FProp>() + gpu_sizeof<abstract_ptr<FProp>>() + cp.iprop->num_deductions() * gpu_sizeof<bytecode_type>() + gpu_sizeof<typename FProp::bytecodes_type>();
+  /** Meet-free forward inclusion test (Definition `def-verify`): each block
+   * additionally owns a `verify_store`/`verify_iprop` pair (told with ONLY
+   * the network's own equations) and a `postcondition_store`/
+   * `postcondition_iprop` pair (told with ONLY the postcondition's own
+   * atoms) -- two genuinely independent domains, budgeted from their OWN
+   * sizes, not `store`/`iprop`'s. */
+  size_t verify_store_bytes = 0;
+  size_t verify_iprop_bytes = 0;
+  size_t postcondition_store_bytes = 0;
+  size_t postcondition_iprop_bytes = 0;
+  if(cp.has_verify_oracle) {
+    verify_store_bytes = gpu_sizeof<FStore>() + gpu_sizeof<abstract_ptr<FStore>>() + cp.verify_store->vars() * gpu_sizeof<FItv>();
+    verify_iprop_bytes = gpu_sizeof<FProp>() + gpu_sizeof<abstract_ptr<FProp>>() + cp.verify_iprop->num_deductions() * gpu_sizeof<bytecode_type>() + gpu_sizeof<typename FProp::bytecodes_type>();
+    postcondition_store_bytes = gpu_sizeof<FStore>() + gpu_sizeof<abstract_ptr<FStore>>() + cp.postcondition_store->vars() * gpu_sizeof<FItv>();
+    postcondition_iprop_bytes = gpu_sizeof<FProp>() + gpu_sizeof<abstract_ptr<FProp>>() + cp.postcondition_iprop->num_deductions() * gpu_sizeof<bytecode_type>() + gpu_sizeof<typename FProp::bytecodes_type>();
+  }
   // size_t gradient_bytes = sizeof(float) * static_cast<size_t>(cp.store->vars()) * 4;
   size_t mem_per_block = gpu_sizeof<BlockData>()
     + store_bytes * size_t{3}  // current, root, best.
     + store_bytes * size_t{2}  // search strategies
     + iprop_bytes * size_t{2}
-    + cp.iprop->num_deductions() * size_t{4} * gpu_sizeof<bound_type>()  // fixpoint engine
+    + verify_store_bytes + verify_iprop_bytes  // verify_store + verify_iprop
+    + postcondition_store_bytes + postcondition_iprop_bytes  // postcondition_store + postcondition_iprop
+    + cp.iprop->num_deductions() * size_t{4} * gpu_sizeof<bound_type>()  // fixpoint engine (verify's own fixpoint is a plain hand-rolled loop, no extra engine to budget)
     // + gradient_bytes
     + (gpu_sizeof<bound_type>() + gpu_sizeof<LightBranch<FItv>>()) * size_t{MAX_SEARCH_DEPTH};
   // size_t estimated_global_mem = gpu_sizeof<UnifiedData>() + store_bytes * size_t{5} + iprop_bytes + gradient_bytes +
@@ -835,14 +910,21 @@ MemoryConfig configure_gpu_fbarebones(CP<FItv>& cp) {
     cp.stats.print_memory_statistics(cp.config.verbose_solving, "stack_memory", total_stack_size);
   }
 
-  /** V. Configure the shared memory size. */
+  /** V. Configure the shared memory size.
+   * `store_allocator`/`prop_allocator` (see `BlockData::allocate`) are each a
+   * SINGLE pool per block, drawn from for `store`/`iprop` AND (when the
+   * verify oracle is available) `verify_store`+`postcondition_store` /
+   * `verify_iprop`+`postcondition_iprop` -- the pool's budget must cover all
+   * of them, not just `store`/`iprop` alone. */
+  size_t total_store_bytes = store_bytes + verify_store_bytes + postcondition_store_bytes;
+  size_t total_prop_bytes = iprop_bytes + verify_iprop_bytes + postcondition_iprop_bytes;
   int blocks_per_sm = std::max(1, (cp.stats.num_blocks + deviceProp.multiProcessorCount - 1) / deviceProp.multiProcessorCount);
   MemoryConfig mem_config;
   if(config.only_global_memory) {
-    mem_config = MemoryConfig(store_bytes, iprop_bytes);
+    mem_config = MemoryConfig(total_store_bytes, total_prop_bytes);
   }
   else {
-    mem_config = MemoryConfig((void*) gpu_fbarebones_solve, config.verbose_solving, blocks_per_sm, store_bytes, iprop_bytes);
+    mem_config = MemoryConfig((void*) gpu_fbarebones_solve, config.verbose_solving, blocks_per_sm, total_store_bytes, total_prop_bytes);
   }
   mem_config.print_mzn_statistics(config, cp.stats);
   return mem_config;
@@ -872,6 +954,12 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
 
   block_data.allocate(*unified_data, *grid_data, shared_mem);
   __syncthreads();
+  if(threadIdx.x == 0 && blockIdx.x == 0) {
+    printf("[DEBUG] right after allocate(): verify_iprop.num_deductions=%d (ptr=%p), postcondition_iprop.num_deductions=%d (ptr=%p), has_verify_oracle=%d\n",
+      block_data.verify_iprop->num_deductions(), (void*)block_data.verify_iprop.get(),
+      block_data.postcondition_iprop->num_deductions(), (void*)block_data.postcondition_iprop.get(),
+      (int)block_data.has_verify_oracle);
+  }
   FProp& iprop = *block_data.iprop;
 #ifdef TURBO_NO_ENTAILED_PROP_REMOVAL
   __shared__ BlockAsynchronousFixpointGPU<true> fp_engine;
@@ -879,6 +967,15 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
   __shared__ FixpointSubsetGPU<BlockAsynchronousFixpointGPU<true>, bt::global_allocator, CUDA_THREADS_PER_BLOCK> fp_engine;
   fp_engine.init(iprop.num_deductions());
 #endif
+  /** Meet-free forward inclusion test (Definition `def-verify`): `verify_iprop`
+   * is checked to a fixpoint via a plain hand-rolled loop (see `propagate`'s
+   * verify branch below), NOT a second `FixpointSubsetGPU` instance. That
+   * generic engine's entailed-propagator-subset tracking is unneeded here --
+   * `verify_iprop` is a small, purely-forward, feedforward propagator set
+   * checked once per candidate, not repeatedly re-run over many search nodes
+   * like the main `iprop` is -- and instantiating a second full copy of it
+   * inside this already near-the-limit kernel (see this file's header
+   * comment) caused a severe build-time regression. */
   /** This shared variable is necessary to avoid multiple threads to read into `unified_data.stop.test()`,
    * potentially reading different values and leading to deadlock. */
   __shared__ bool stop;
@@ -1199,13 +1296,23 @@ void back_propagation(BlockData& block_data, Ort::Session& session) {
   block_data.h_mid_gradients = output_mid_tensors[0].GetTensorMutableData<float>();
   // block_data.h_lb_gradients = output_lb_tensors[0].GetTensorMutableData<float>();
   // block_data.h_ub_gradients = output_ub_tensors[0].GetTensorMutableData<float>();
+  float largest = battery::limits<float>::neg_inf();
+  float smallest = battery::limits<float>::inf();
+  for(size_t i = 0; i < block_data.num_h_gradients; ++i){
+    if(block_data.h_mid_gradients[i] > largest) {
+      largest = block_data.h_mid_gradients[i];
+    }
+    if(block_data.h_mid_gradients[i] < smallest) {
+      smallest = block_data.h_mid_gradients[i];
+    }
+  }
 
   // TODO: combine these gradients together. just use average
   // we also have to consider floating-point errors.
   // to simplicitly, we use only upper-towards rounding function
   for(size_t i = 0; i < block_data.num_h_gradients; ++i){
     // block_data.h_gradients[i] = battery::div_up(battery::add_up(battery::add_up(block_data.h_mid_gradients[i], block_data.h_lb_gradients[i]), block_data.h_ub_gradients[i]), float{3.0});
-    block_data.h_gradients[i] = block_data.h_mid_gradients[i];
+    block_data.h_gradients[i] = (block_data.h_mid_gradients[i] - smallest) / (largest - smallest);
     // block_data.h_gradients[i] = block_data.h_ub_gradients[i];
   }
 
@@ -1289,7 +1396,7 @@ __device__ INLINE void propagate(UnifiedData& unified_data, GridData& grid_data,
     __syncthreads();
     // This is an underapproximation caes. 
     for(int i = (int)group.thread_rank(); i < strat.vars.size(); i+=group.num_threads()){
-      if(store[i].lb().value() != store[i].ub().value()){
+      if(store[strat.vars[i].vid()].lb().value() != store[strat.vars[i].vid()].ub().value()){
         has_changed = true;
         break;
       }
@@ -1298,15 +1405,142 @@ __device__ INLINE void propagate(UnifiedData& unified_data, GridData& grid_data,
     num_active = has_changed ? 1 : 0;
     TIMEPOINT(SELECT_FP_FUNCTIONS);
     if (num_active == 0) {
-      // This is SAT case.
-      is_leaf_node = true;
+      /** All input/strategy variables are singleton and `!iprop.is_bot()`.
+       * This is NECESSARY but NOT SUFFICIENT evidence of a real solution
+       * (see the paper's Example on a spurious fixed point): `iprop` was
+       * told BOTH the network's equations AND the postcondition, so a
+       * sound-but-not-exact forward enclosure of an auxiliary/output
+       * variable can have been met against the goal region and collapsed
+       * to a non-bottom singleton that does not correspond to any real
+       * solution. We certify via the meet-free forward inclusion test
+       * (Definition `def-verify`) before ever declaring `sat`. */
+      __shared__ bool verified;
       if(threadIdx.x == 0) {
-        block_data.stats.timers.update_timer(Timer::LATEST_BEST_OBJ_FOUND, block_data.start_time);
+        verified = false;
       }
-      block_data.store->copy_to(group, *block_data.inner_box);
-      if(threadIdx.x == 0) {
-        block_data.stats.solutions++;
-        unified_data.stop.test_and_set();
+      __syncthreads();
+      if(threadIdx.x == 0 && blockIdx.x == 0 && !block_data.has_verify_oracle) {
+        printf("[DEBUG] has_verify_oracle=0, candidate cannot be verified at all\n");
+      }
+      if(block_data.has_verify_oracle) {
+        /** `verify_store` starts fully TOP (built fresh from
+         * `unified_data.root.verify_store`, which was never told anything
+         * but the network's own equations -- see `BlockData::allocate`), so
+         * pinning only the input/strategy variables here, then re-deriving
+         * every downstream (hidden/output) domain via a clean forward-only
+         * fixpoint below, makes the starting point for those dimensions
+         * irrelevant to soundness. `verify_store` does NOT share `store`'s
+         * `aty()`/`AVar` numbering (it is a genuinely independent domain), so
+         * `strat.vars[i]` must be translated via
+         * `unified_data.root.verify_input_map` before indexing into it.
+         *
+         * `block_data.verify_store`/`postcondition_store` are per-block, LONG
+         * -LIVED objects reused across every candidate this block checks:
+         * `embed` is a MEET, so without resetting them to a pristine TOP
+         * state first, narrowing from a previous candidate would silently
+         * persist into the next one. Re-seed both, each candidate, from the
+         * corresponding (untouched, always-TOP-for-network/postcondition-
+         * derived-variables) root object -- same `aty()`, so `copy_to` applies
+         * directly. */
+        unified_data.root.verify_store->copy_to(group, *block_data.verify_store);
+        unified_data.root.postcondition_store->copy_to(group, *block_data.postcondition_store);
+        __syncthreads();
+        for(int i = (int)group.thread_rank(); i < strat.vars.size(); i += group.num_threads()) {
+          AVar va = unified_data.root.verify_input_map[strat.vars[i].vid()];
+          if(!va.is_untyped()) {
+            block_data.verify_store->embed(va, store[strat.vars[i].vid()]);
+          }
+        }
+        __syncthreads();
+        FProp& viprop = *block_data.verify_iprop;
+        /** Forward-only fixpoint over ALL of `viprop`'s bytecodes: unlike an
+         * earlier version of this code, no boundary index is needed here --
+         * `verify_iprop` was told ONLY the network's own equations (never the
+         * postcondition, neither as a bytecode nor as a domain restriction),
+         * so every one of its bytecodes is already network-only. This can
+         * never reproduce the meet-based collapse of Example `ex-phantom`.
+         * Plain hand-rolled Gauss-Seidel loop (same idiom as e.g.
+         * `input_order_split` above), not `FixpointSubsetGPU`: this is a
+         * small, purely-forward propagator subset checked once per
+         * candidate. */
+        __shared__ bool verify_has_changed;
+        if(threadIdx.x == 0) {
+          verify_has_changed = true;
+        }
+        __syncthreads();
+        while(verify_has_changed && !viprop.is_bot()) {
+          __syncthreads();
+          if(threadIdx.x == 0) {
+            verify_has_changed = false;
+          }
+          __syncthreads();
+          for(int i = (int)group.thread_rank(); i < viprop.num_deductions(); i += group.num_threads()) {
+            if(viprop.fdeduce(i, config.epsilon)) {
+              verify_has_changed = true;
+            }
+          }
+          __syncthreads();
+        }
+        /** Transfer the network's forward-computed domains for the SHARED
+         * (output) variables into `postcondition_store` (which starts fully
+         * TOP, having been told ONLY the postcondition's own atoms), then
+         * certify via `is_fsolution` over ALL of `postcondition_iprop`'s
+         * bytecodes -- also 100% postcondition-derived, so again no boundary
+         * index is needed. `is_fsolution` checks both that each postcondition
+         * atom is entailed by the whole current enclosure (not merely some
+         * point of it) AND that every variable it touches is within
+         * `epsilon` width, matching the precision of a genuine
+         * floating-point counterexample. Every postcondition bytecode must
+         * hold (conjunction semantics). */
+        if(threadIdx.x == 0 && !viprop.is_bot()) {
+          FProp& piprop = *block_data.postcondition_iprop;
+          const auto& shared_verify = unified_data.root.shared_var_map_verify;
+          const auto& shared_post = unified_data.root.shared_var_map_postcondition;
+          for(int i = 0; i < shared_verify.size(); ++i) {
+            block_data.postcondition_store->embed(shared_post[i], (*block_data.verify_store)[shared_verify[i].vid()]);
+          }
+          verified = !piprop.is_bot();
+          if(blockIdx.x == 0) {
+            printf("[DEBUG] viprop.is_bot()=0 (checked above), piprop.is_bot()=%d, piprop.num_deductions=%d\n",
+              (int)piprop.is_bot(), piprop.num_deductions());
+          }
+          for(int i = 0; i < piprop.num_deductions(); ++i) {
+            bool ok = piprop.is_fsolution(i, config.epsilon);
+            if(blockIdx.x == 0) {
+              auto bc = piprop.load_deduce(i);
+              printf("[DEBUG]   post atom[%d] is_fsolution=%d, op=%d, x.vid=%d, y.vid=%d, z.vid=%d\n",
+                i, (int)ok, (int)bc.op, bc.x.vid(), bc.y.vid(), bc.z.vid());
+            }
+            verified = verified && ok;
+          }
+        }
+        else if(threadIdx.x == 0 && blockIdx.x == 0) {
+          printf("[DEBUG] viprop.is_bot()=1, candidate dropped before postcondition check\n");
+        }
+        __syncthreads();
+      }
+      is_leaf_node = true;
+      if(verified) {
+        // Genuine SAT, certified by `verify` (Lemma on SAT-rule soundness).
+        if(threadIdx.x == 0) {
+          block_data.stats.timers.update_timer(Timer::LATEST_BEST_OBJ_FOUND, block_data.start_time);
+        }
+        block_data.store->copy_to(group, *block_data.inner_box);
+        if(threadIdx.x == 0) {
+          block_data.stats.solutions++;
+          unified_data.stop.test_and_set();
+        }
+      }
+      else {
+        /** Spurious fixed point (candidate failed `verify`), or no
+         * verification oracle was available at all: drop this candidate
+         * rather than declare a possibly-unsound `sat`. Treated like an
+         * unresolved leaf, matching the bookkeeping of the `is_bot()`
+         * branch below. */
+        if(threadIdx.x == 0) {
+          block_data.stats.timers.update_timer(Timer::LATEST_BEST_OBJ_FOUND, block_data.start_time);
+          block_data.stats.unknowns++;
+        }
       }
     }
     // else if(strat.var_order == VariableOrder::GRA_ANTI_FIRST_FAIL){

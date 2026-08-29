@@ -1,6 +1,5 @@
 // Copyright 2026 Yi-Nung Tsao
 
-// #include "scip.hpp" // compile error with IBEX, they use same object name.
 #include "verifier.hpp"
 #include <filesystem>
 #include <chrono>
