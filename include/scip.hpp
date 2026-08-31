@@ -380,6 +380,9 @@ private:
                         extractNNIntAttributes(node, layer);
                         extractNNFloatAttributes(node, layer);
                         layer.weights = extract2DTensorData(tensor, layer.transB);
+                        if (layer.type == LayerType::MatMul && i == 0) {
+                            layer.matmul_weight_first = true;
+                        }
                     }
                     else if (tensor.dims().size() == 4 && layer.type == LayerType::Sub) {
                         layer.sub_values = extract1DTensorData(tensor);
@@ -560,16 +563,20 @@ private:
       else if (layer.type == LayerType::Div) { layer.size = layer.div_values.size(); }
       else if (layer.type == LayerType::Constant) { return true; }
       else if (layer.type == LayerType::Flatten) { layer.size = layers[layer.source_layers[0]].size; }
-      // Unlike Gemm (whose weights get transposed via layer.transB into an
-      // [input][output] layout, so weights[0].size() correctly reads the
-      // output dimension), a plain MatMul node's weight tensor stays in its
-      // native [output][input] layout (see extract2DTensorData's own "row:
-      // output, col: input" comment) — the output dimension is the row
-      // count, i.e. weights.size(), not weights[0].size(). For a square
-      // weight matrix the two are indistinguishable, which is how this went
-      // unnoticed; a non-square MatMul (e.g. nnet2onnx-exported networks)
-      // exposes it immediately as an out-of-bounds neuron access downstream.
-      else if (layer.type == LayerType::MatMul) { layer.size = layer.weights.size(); }
+      // MatMul is a generic op with no fixed operand order (unlike Gemm,
+      // whose A/B roles are fixed by the ONNX spec): when the weight
+      // initializer is the first operand (W @ X, e.g. nnet2onnx exports),
+      // its native [row][col] layout is [output][input], so the output
+      // dimension is the row count (weights.size()); when it's the second
+      // operand (X @ W, e.g. the VNN-COMP acasxu-style exports), the layout
+      // is [input][output], so the output dimension is the column count
+      // (weights[0].size()) instead. See matmul_weight_first in
+      // network.hpp. For a square weight matrix the two are
+      // indistinguishable, which is how the weight-first case going wrong
+      // went unnoticed until a non-square nnet2onnx export exposed it.
+      else if (layer.type == LayerType::MatMul) {
+        layer.size = layer.matmul_weight_first ? layer.weights.size() : layer.weights[0].size();
+      }
       else if (layer.type == LayerType::Add) { layer.size = layer.biases.size(); }
       else if (layer.type == LayerType::Gemm) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
@@ -692,11 +699,12 @@ private:
           std::vector<double> coeffs = { 1.0 };
           for (size_t j = 0; j < src.size; ++j) {
             vars.push_back(get_var(src.neurons[j]));
-            // weights[output][input] (see setLayerSize above) — i is the
-            // output index, j the input index, so it's weights[i][j], not
-            // weights[j][i] (that indexing is only correct for Gemm, whose
-            // weights are transposed into [input][output]).
-            coeffs.push_back(-layer.weights[i][j]);
+            // i is the output index, j the input index. weights is
+            // [output][input] when the weight was MatMul's first operand
+            // (matmul_weight_first, so weights[i][j]) but [input][output]
+            // when it was the second (weights[j][i]) — see setLayerSize
+            // above and matmul_weight_first in network.hpp.
+            coeffs.push_back(-(layer.matmul_weight_first ? layer.weights[i][j] : layer.weights[j][i]));
           }
           add_eq("matmul_" + layer.neurons[i], vars, coeffs, 0.0);
       }

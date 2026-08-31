@@ -53,6 +53,13 @@ struct Layer {
 
   tensor1d biases;
   tensor2d weights;
+  // For a MatMul node only (Gemm's A/B order is fixed by the ONNX spec):
+  // whether the weight initializer was MatMul's first operand (W @ X,
+  // weights shape [out][in], e.g. nnet2onnx-style exports) rather than its
+  // second (X @ W, weights shape [in][out], e.g. the VNN-COMP acasxu-style
+  // exports) — MatMul is a generic op with no fixed operand order, so
+  // either the activation or the weight initializer can appear first.
+  bool matmul_weight_first = false;
   tensor4d conv_weights;
 
   size_t batch_size;
