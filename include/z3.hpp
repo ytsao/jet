@@ -4,6 +4,7 @@
 #define Z3_HPP
 
 #include <cassert>
+#include <cfloat>
 #include <cmath>
 #include <cstring>
 #include <cstdlib>
@@ -12,6 +13,7 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <stdexcept>
 
 #include "onnx-1.15.0/onnx.proto3.pb.h"
 #include <google/protobuf/message_lite.h>
@@ -21,6 +23,64 @@
 #include "network.hpp"
 
 namespace jet {
+
+// z3's reals are exact rationals, but std::to_string() prints a double with
+// only 6 digits after the point, so pushing a vnnlib bound or an onnx weight
+// through it silently rounds the problem into a *different* problem -- enough
+// to flip sat/unsat when a constraint sits near zero. Every finite float or
+// double is a dyadic rational num * 2^e, so we hand z3 exactly that instead:
+// the shifted integer when e >= 0, and "num/2^-e" otherwise (Z3_mk_numeral
+// accepts the "numerator/denominator" form). Note a float widens to double
+// exactly, so the same path is lossless for the float32 tensors in Layer.
+
+// Double a non-negative decimal integer string.
+inline std::string decimal_twice(const std::string& d) {
+  std::string r;
+  r.reserve(d.size() + 1);
+  int carry = 0;
+  for(auto it = d.rbegin(); it != d.rend(); ++it) {
+    const int n = (*it - '0') * 2 + carry;
+    r.push_back(static_cast<char>('0' + n % 10));
+    carry = n / 10;
+  }
+  if(carry != 0) { r.push_back(static_cast<char>('0' + carry)); }
+  return std::string(r.rbegin(), r.rend());
+}
+
+// 2^n as a decimal integer string (n can exceed any built-in integer width:
+// a subnormal double needs 2^1074).
+inline std::string decimal_pow2(unsigned n) {
+  std::string r = "1";
+  for(unsigned i = 0; i < n; ++i) { r = decimal_twice(r); }
+  return r;
+}
+
+// The exact value of `v` as a z3 real. Use this instead of
+// ctx.real_val(std::to_string(v).c_str()).
+inline z3::expr exact_real(z3::context& ctx, double v) {
+  if(v == 0.0) { return ctx.real_val(0); }
+  // There is no infinite z3 real; a vnnlib +-inf bound has to be dropped by
+  // the caller rather than turned into a numeral.
+  if(!std::isfinite(v)) {
+    throw std::runtime_error("exact_real: " + std::to_string(v) + " is not a finite real");
+  }
+  int e;
+  const double m = std::frexp(v, &e); // v = m * 2^e, with 0.5 <= |m| < 1
+  // ldexp(m, DBL_MANT_DIG) is an exact integer for every finite double, and
+  // |num| < 2^53 so it always fits an int64_t (and negating it is safe).
+  int64_t num = static_cast<int64_t>(std::ldexp(m, DBL_MANT_DIG));
+  e -= DBL_MANT_DIG;
+  const bool negative = num < 0;
+  std::string digits = std::to_string(negative ? -num : num);
+  if(e >= 0) {
+    for(int i = 0; i < e; ++i) { digits = decimal_twice(digits); }
+  }
+  else {
+    digits += "/" + decimal_pow2(static_cast<unsigned>(-e));
+  }
+  if(negative) { digits.insert(digits.begin(), '-'); }
+  return ctx.real_val(digits.c_str());
+}
 
 class Z3 {
   using SV = peg::SemanticValues;
@@ -331,7 +391,7 @@ private:
       std::string name = std::any_cast<std::string>(sv[1]);
 
       try{
-        z3::expr value = ctx.real_val(std::to_string(std::any_cast<double>(sv[2])).c_str());
+        z3::expr value = exact_real(ctx, std::any_cast<double>(sv[2]));
         const auto& x = get_var(name);
         if (binary_operator == "<=") {
           return x <= value;
@@ -475,7 +535,7 @@ private:
           // create eq constraint
           for (size_t i = 0; i < layer.size; ++i) {
             int dim = i / (layer.input_height * layer.input_width);
-            solver.add(get_var(layer.neurons[i]) == get_var(layers[layer.source_layers[0]].neurons[i]) - ctx.real_val(std::to_string(layer.sub_values[dim]).c_str()));
+            solver.add(get_var(layer.neurons[i]) == get_var(layers[layer.source_layers[0]].neurons[i]) - exact_real(ctx, layer.sub_values[dim]));
           }
       }
       return true;
@@ -492,7 +552,7 @@ private:
       else {
           for (size_t i = 0; i < layer.size; ++i) {
             int dim = i / (layer.input_height * layer.input_width);
-            solver.add(get_var(layer.neurons[i]) == get_var(layers[layer.source_layers[0]].neurons[i]) / ctx.real_val(std::to_string(layer.div_values[dim]).c_str()));
+            solver.add(get_var(layer.neurons[i]) == get_var(layers[layer.source_layers[0]].neurons[i]) / exact_real(ctx, layer.div_values[dim]));
           }
       }
       return true;
@@ -513,7 +573,7 @@ private:
         for (size_t i = 0; i < layer.size; ++i) {
           // create eq constraint
           // x = x + bias
-          solver.add(get_var(layer.neurons[i]) == get_var(layers[layer.source_layers[0]].neurons[i]) + ctx.real_val(std::to_string(layer.biases[i]).c_str()));
+          solver.add(get_var(layer.neurons[i]) == get_var(layers[layer.source_layers[0]].neurons[i]) + exact_real(ctx, layer.biases[i]));
         }
       }
       else {
@@ -534,9 +594,9 @@ private:
       const auto& src = layers[layer.source_layers[0]];
       for (size_t i = 0; i < layer.size; ++i) {
           z3::expr& out = get_var(layer.neurons[i]);
-          z3::expr expr = ctx.real_val(std::to_string(layer.weights[0][i]).c_str()) * get_var(src.neurons[0]);
+          z3::expr expr = exact_real(ctx, layer.weights[0][i]) * get_var(src.neurons[0]);
           for (size_t j = 1; j < src.size; ++j)
-            expr = expr + ctx.real_val(std::to_string(layer.weights[j][i]).c_str()) * get_var(src.neurons[j]);
+            expr = expr + exact_real(ctx, layer.weights[j][i]) * get_var(src.neurons[j]);
           solver.add(expr == out);
       }
       return true;
@@ -547,10 +607,10 @@ private:
       const auto& src = layers[layer.source_layers[0]];
       for (size_t i = 0; i < layer.size; ++i) {
           z3::expr& out = get_var(layer.neurons[i]);
-          z3::expr expr = ctx.real_val(std::to_string(layer.weights[0][i]).c_str()) * get_var(src.neurons[0]);;
+          z3::expr expr = exact_real(ctx, layer.weights[0][i]) * get_var(src.neurons[0]);;
           for (size_t j = 1; j < src.size; ++j)
-            expr = expr + ctx.real_val(std::to_string(layer.weights[j][i]).c_str()) * get_var(src.neurons[j]);
-          solver.add(expr + ctx.real_val(std::to_string(layer.biases[i]).c_str()) == out);
+            expr = expr + exact_real(ctx, layer.weights[j][i]) * get_var(src.neurons[j]);
+          solver.add(expr + exact_real(ctx, layer.biases[i]) == out);
       }
       return true;
     }
