@@ -60,6 +60,9 @@ class SCIP_SOLVER {
   const std::string& vnnlib_directory;
   const std::string& onnx_model_directory;
   bool error;
+  // Set once nparse() has finished encoding the ONNX graph, so get_var() can
+  // tell "declare this neuron" from "the vnnlib mentions an unknown variable".
+  bool network_built = false;
 
   // Big-M used to linearize ReLU (y = max(x, 0)) as a MIP. Every intermediate
   // neuron value appearing in these VNN-COMP benchmarks is well within this
@@ -88,6 +91,7 @@ public:
     // rational (the value of its bit pattern), so building the model with
     // plain `double` transfers no precision loss into the exact solve.
     SCIP_CALL_THROW(SCIPenableExactSolving(scip, TRUE));
+    // SCIP_CALL_THROW( SCIPsetIntParam(scip, "presolving/maxrounds", 0));
     SCIP_CALL_THROW(SCIPcreateProbBasic(scip, "SCIP_Verify"));
     SCIP_CALL_THROW(SCIPsetObjsense(scip, SCIP_OBJSENSE_MINIMIZE));
   }
@@ -159,6 +163,17 @@ public:
   SCIP_VAR* get_var(const std::string& name) {
     auto it = variable_map.find(name);
     if (it == variable_map.end()) {
+      // Once the network is encoded, every variable the vnnlib file can
+      // legitimately mention (X_i, Y_i) already exists. Creating a missing
+      // one on the fly gives it the default free range [-inf, +inf], which
+      // makes the postcondition satisfiable by construction and silently
+      // turns a hole in the ONNX encoding into a wrong "sat" verdict — so
+      // flag it instead and let pparse() fail the instance (jet.cpp skips
+      // solve() when execute() returns false).
+      if (network_built) {
+        std::cerr << "Variable '" << name << "' is used by the vnnlib file but was never created by the ONNX encoding." << std::endl;
+        error = true;
+      }
       return create_var(name);
     }
     return it->second;
@@ -293,7 +308,7 @@ private:
         std::string input((std::istreambuf_iterator<char>(t)),
                           std::istreambuf_iterator<char>());
         parser.parse(input.c_str());
-        return true;
+        return !error;
       }
       else {
         std::cerr << "Failed to open vnnlib file." << std::endl;
@@ -429,6 +444,7 @@ private:
             }
         }
         google::protobuf::ShutdownProtobufLibrary();
+        network_built = true;
         return true;
     }
 
@@ -577,7 +593,20 @@ private:
       else if (layer.type == LayerType::MatMul) {
         layer.size = layer.matmul_weight_first ? layer.weights.size() : layer.weights[0].size();
       }
-      else if (layer.type == LayerType::Add) { layer.size = layer.biases.size(); }
+      // An Add is either a bias broadcast (one variable operand plus a 1-D
+      // bias initializer) or a residual/skip merge (two variable operands and
+      // no initializer at all). Sizing it from `biases` only covers the first
+      // case: a merge has an empty bias vector, so the layer would get size 0
+      // — no neurons, no constraints, and, when it is the graph output, no
+      // Y_i either, leaving the vnnlib property asserted over free variables
+      // and every instance trivially "sat" (this is what the whole cersyve
+      // benchmark hits: all 36 networks end in a two-branch Add). Take the
+      // size from a variable source layer whenever there is one; every
+      // operand of an elementwise Add has the same shape. z3.hpp already
+      // sizes Add this way.
+      else if (layer.type == LayerType::Add) {
+        layer.size = layer.source_layers.empty() ? layer.biases.size() : layers[layer.source_layers[0]].size;
+      }
       else if (layer.type == LayerType::Gemm) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
       else { return false; }
@@ -672,6 +701,14 @@ private:
       assert(layer.source_layers.size() > 0);
       if (layer.source_layers.size() == 1) {
         const auto& src = layers[layer.source_layers[0]];
+        // A one-operand Add must be the bias-broadcast form; without a bias
+        // there is nothing to add, and indexing layer.biases below would run
+        // off the end.
+        if (layer.biases.size() < layer.size) {
+          std::cerr << "Add layer " << layer.id << " has a single source but only "
+                    << layer.biases.size() << " bias values for " << layer.size << " neurons." << std::endl;
+          return false;
+        }
         for (size_t i = 0; i < layer.size; ++i) {
           // out = src + bias  <=>  out - src = bias
           add_eq("add_" + layer.neurons[i], { get_var(layer.neurons[i]), get_var(src.neurons[i]) }, { 1.0, -1.0 }, layer.biases[i]);

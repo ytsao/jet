@@ -31,6 +31,9 @@ class GUROBI {
   const std::string& vnnlib_directory;
   const std::string& onnx_model_directory;
   bool error;
+  // Set once nparse() has finished encoding the ONNX graph, so get_var() can
+  // tell "declare this neuron" from "the vnnlib mentions an unknown variable".
+  bool network_built = false;
 public:
   GUROBI(const std::string& vnnlib_directory, const std::string& onnx_model_directory):
     vnnlib_directory(vnnlib_directory),
@@ -75,6 +78,17 @@ public:
 
   GRBVar& get_var(const std::string& name) {
     if (variable_map.find(name) == variable_map.end()) {
+      // Once the network is encoded, every variable the vnnlib file can
+      // legitimately mention (X_i, Y_i) already exists. Creating a missing
+      // one on the fly gives it the default free range [-GRB_INFINITY,
+      // GRB_INFINITY], which makes the postcondition satisfiable by
+      // construction and silently turns a hole in the ONNX encoding into a
+      // wrong "sat" verdict — so flag it instead and let pparse() fail the
+      // instance (jet.cpp skips solve() when execute() returns false).
+      if (network_built) {
+        std::cerr << "Variable '" << name << "' is used by the vnnlib file but was never created by the ONNX encoding." << std::endl;
+        error = true;
+      }
       create_var(name);
     }
     return variable_map[name];
@@ -146,7 +160,7 @@ private:
         std::string input((std::istreambuf_iterator<char>(t)),
                           std::istreambuf_iterator<char>());
         parser.parse(input.c_str());
-        return true;
+        return !error;
       }
       else {
         std::cerr << "Failed to open vnnlib file." << std::endl;
@@ -295,6 +309,7 @@ private:
             }
         }
         google::protobuf::ShutdownProtobufLibrary();
+        network_built = true;
         return true;
     }
 
@@ -405,7 +420,20 @@ private:
       else if (layer.type == LayerType::Constant) { return true; }
       else if (layer.type == LayerType::Flatten) { layer.size = layers[layer.source_layers[0]].size; }
       else if (layer.type == LayerType::MatMul) { layer.size = layer.weights[0].size(); }
-      else if (layer.type == LayerType::Add) { layer.size = layer.biases.size(); }
+      // An Add is either a bias broadcast (one variable operand plus a 1-D
+      // bias initializer) or a residual/skip merge (two variable operands and
+      // no initializer at all). Sizing it from `biases` only covers the first
+      // case: a merge has an empty bias vector, so the layer would get size 0
+      // — no neurons, no constraints, and, when it is the graph output, no
+      // Y_i either, leaving the vnnlib property asserted over free variables
+      // and every instance trivially "sat" (this is what the whole cersyve
+      // benchmark hits: all 36 networks end in a two-branch Add). Take the
+      // size from a variable source layer whenever there is one; every
+      // operand of an elementwise Add has the same shape. z3.hpp already
+      // sizes Add this way.
+      else if (layer.type == LayerType::Add) {
+        layer.size = layer.source_layers.empty() ? layer.biases.size() : layers[layer.source_layers[0]].size;
+      }
       else if (layer.type == LayerType::Gemm) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
       else { return false; }
@@ -515,6 +543,14 @@ private:
     bool make_add_node(const Layer& layer) {
       assert(layer.source_layers.size() > 0);
       if(layer.source_layers.size() == 1) {
+        // A one-operand Add must be the bias-broadcast form; without a bias
+        // there is nothing to add, and indexing layer.biases below would run
+        // off the end.
+        if (layer.biases.size() < layer.size) {
+          std::cerr << "Add layer " << layer.id << " has a single source but only "
+                    << layer.biases.size() << " bias values for " << layer.size << " neurons." << std::endl;
+          return false;
+        }
         for (size_t i = 0; i < layer.size; ++i) {
           // create eq constraint
           // x = x + bias
