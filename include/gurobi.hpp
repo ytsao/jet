@@ -126,9 +126,17 @@ private:
 				Statements    <- (DeclareVar / Assertion / Comment)+
 
 				Integer       <- < [+-]?[0-9]+ >
-				Real          <- < ('inf' / '-inf' /
-														[+-]?[0-9]+ (('.' (&'..' / !'.') [0-9]*) /
-														([Ee][+-]?[0-9]+)) ) >
+				# A fractional part and an exponent may appear *together*: the
+				# previous rule allowed only one or the other, so a literal like
+				# "-7.213285775060875e-05" (966 of the safenlp_2024 vnnlib files
+				# use that form) matched just "-7.213285775060875" and left "e-05"
+				# behind, failing the enclosing Bound and aborting the parse
+				# mid-file -- which, with the parse result unchecked, silently
+				# dropped every constraint after that point (see pparse below).
+				Real          <- < [+-]? ( 'inf'
+														/ [0-9]+ '.' [0-9]* ([Ee][+-]?[0-9]+)?
+														/ [0-9]+ [Ee][+-]?[0-9]+
+														/ '.' [0-9]+ ([Ee][+-]?[0-9]+)? ) >
 				Identifier    <- < [a-zA-Z_][a-zA-Z0-9_]* >
 
 				BinaryOp      <- < '<=' / '>=' >
@@ -145,8 +153,13 @@ private:
       assert(static_cast<bool>(parser) == true);
 
       parser["Statements"] = [this](const SV& sv) { return make_statements(sv); };
-      parser["Integer"] = [](const SV& sv) { return sv.token_to_number<double>(); };
-      parser["Real"] = [](const SV& sv) { return sv.token_to_number<double>(); };
+      // token_to_number<double>() reads via std::istringstream, which fails
+      // on "inf"/"-inf" and then leaves the value at 0 — so an unbounded
+      // vnnlib bound like "(assert (<= X_0 inf))" silently became "X_0 <= 0".
+      // literal_to_double() below uses strtod (which does understand inf),
+      // maps it to +-GRB_INFINITY, and reports anything it cannot read.
+      parser["Integer"] = [this](const SV& sv) { return literal_to_double(sv.token_to_string()); };
+      parser["Real"] = [this](const SV& sv) { return literal_to_double(sv.token_to_string()); };
       parser["Identifier"] = [](const SV& sv) { return sv.token_to_string(); };
       parser["BinaryOp"] = [](const SV& sv) { return sv.token_to_string(); };
       parser["LogicOp"] = [](const SV& sv) { return sv.token_to_string(); };
@@ -155,11 +168,32 @@ private:
       parser["Constraint"] = [this](const SV& sv) { return make_constraint(sv); };
       parser["Assertion"] = [this](const SV& sv) { return make_assertion(sv); };
 
+      // Report *where* a file stops being understood, rather than failing mute.
+      parser.set_logger([this](size_t line, size_t col, const std::string& msg) {
+        std::cerr << vnnlib_directory << ":" << line << ":" << col
+                  << ": vnnlib syntax error: " << msg << std::endl;
+      });
+
       std::ifstream t(vnnlib_directory);
       if (t.is_open()) {
         std::string input((std::istreambuf_iterator<char>(t)),
                           std::istreambuf_iterator<char>());
-        parser.parse(input.c_str());
+        // The result of parse() must be checked. peglib runs each rule's
+        // semantic action as soon as that rule matches, so a parse that dies
+        // partway through a file leaves behind a *partially built* model:
+        // every constraint before the failure point is in the model, and
+        // everything after it is silently gone — usually including the output
+        // property, which reduces the MIP to the network equations alone.
+        // That is trivially feasible, so Gurobi reports GRB_OPTIMAL and the
+        // instance comes back as "sat" (see solve()) in a fraction of a
+        // second. Discard the model instead of answering from it (jet.cpp
+        // skips solve() when execute() returns false).
+        if (!parser.parse(input.c_str())) {
+          std::cerr << "Failed to parse vnnlib file '" << vnnlib_directory
+                    << "'; refusing to solve a partially built model." << std::endl;
+          error = true;
+          return false;
+        }
         return !error;
       }
       else {
@@ -320,6 +354,33 @@ private:
 
     static std::vector<GRBTempConstr> g(const std::any& any) {
       return std::any_cast<std::vector<GRBTempConstr>>(any);
+    }
+
+    // Converts a vnnlib numeric literal to the double Gurobi will use.
+    //
+    // Note this is *not* exact and cannot be: Gurobi solves in floating
+    // point with feasibility tolerances, so a bound is inevitably the
+    // nearest double to the decimal written in the file (off by up to half
+    // an ULP, in either direction). That is a limitation of the backend, not
+    // something the parser can fix — the scip backend keeps the literal as
+    // text and builds an exact rational, and the ibex backend brackets it
+    // with a directed-rounding interval, because those solvers can act on
+    // it. What this function *does* fix is reading the literal at all:
+    // strtod handles "inf" and scientific notation, and a value that cannot
+    // be read is reported instead of silently becoming 0.
+    double literal_to_double(const std::string& text) {
+      const char* s = text.c_str();
+      char* end = nullptr;
+      const double v = std::strtod(s, &end);
+      if (end == s || *end != '\0') {
+        std::cerr << "Cannot read vnnlib numeric literal '" << text << "'." << std::endl;
+        error = true;
+        return 0.0;
+      }
+      // Gurobi's own infinity sentinel; it treats anything >= 1e30 as
+      // unbounded, and passing a raw IEEE inf is not valid input.
+      if (std::isinf(v)) { return v > 0.0 ? GRB_INFINITY : -GRB_INFINITY; }
+      return v;
     }
 
     bool make_error(const SV& sv, const std::string& msg) {

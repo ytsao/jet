@@ -39,6 +39,15 @@ namespace jet {
 class SCIP_SOLVER {
   using SV = peg::SemanticValues;
 
+  // A numeric literal, kept as its verbatim text from the vnnlib file. This
+  // is a distinct type (rather than plain std::string) so that a Bound's
+  // right-hand side can still tell a number from a variable name — the job
+  // the std::any_cast<double> vs. <std::string> dance in make_bound() did
+  // back when literals were converted to double during parsing.
+  struct NumLit {
+    std::string text;
+  };
+
   // A single linear bound as it comes out of the vnnlib grammar, e.g.
   // "X_0 <= 0.5" or "X_0 <= X_1". Kept unevaluated (not turned into a SCIP
   // constraint right away) so an OR-of-ANDs assertion can later wrap each
@@ -48,7 +57,15 @@ class SCIP_SOLVER {
     std::string name;
     bool is_leq; // true: <=, false: >=
     bool rhs_is_var;
-    double rhs_value;
+    // The numeric right-hand side as the *verbatim literal text*, not a
+    // double. Converting the decimal text to double rounds to nearest (up
+    // to half an ULP, in either direction depending on the value), which
+    // shifts the region being verified off the one the file actually
+    // specifies — and once shifted inward, an "unsat" no longer rules out a
+    // counterexample that the true bound admits. Keeping the text lets
+    // rational_from_literal() turn it into an exact rational instead, so
+    // the exact-mode solve answers the question the file asked.
+    std::string rhs_text;
     std::string rhs_name;
   };
   using Conjunct = std::vector<Bound>;
@@ -196,9 +213,85 @@ public:
     RationalGuard(const RationalGuard&) = delete;
   };
 
-  // sum(coeffs[i] * vars[i]) in [lhs, rhs]. lhs/rhs may be +-infinity
-  // (SCIP_DEFAULT_INFINITY / -SCIP_DEFAULT_INFINITY, see create_var above).
-  void add_linear(const std::string& name, const std::vector<SCIP_VAR*>& vars, const std::vector<double>& coeffs, double lhs, double rhs) {
+  // Rewrites a vnnlib numeric literal into a form SCIPrationalSetString
+  // parses *exactly*: a plain integer, or "numerator/denominator".
+  //
+  // SCIPrationalSetString does understand decimals and exponents on its own,
+  // but it applies the exponent as `val *= pow(10, exponent)` in floating
+  // point (see SCIP's rational.cpp), so a literal like "-7.213e-05" would
+  // come back off by ~1e-16 relative. Folding the exponent into the
+  // denominator here keeps the whole conversion exact and arbitrary
+  // precision (SCIP's rationals are GMP/Boost-backed, so long digit strings
+  // are fine). "inf"/"+inf"/"-inf" are handed through untouched, since
+  // SCIPrationalSetString represents those exactly already.
+  static std::string normalize_literal(const std::string& lit) {
+    size_t i = 0;
+    std::string sign;
+    if (i < lit.size() && (lit[i] == '+' || lit[i] == '-')) {
+      if (lit[i] == '-') { sign = "-"; }
+      ++i;
+    }
+    // Infinity: let SCIPrationalSetString handle it (it sets the isinf flag).
+    if (lit.size() - i >= 3 &&
+        (lit.compare(i, 3, "inf") == 0 || lit.compare(i, 3, "Inf") == 0 || lit.compare(i, 3, "INF") == 0)) {
+      return lit;
+    }
+
+    // Split off the exponent, then the fractional part.
+    std::string mantissa = lit.substr(i);
+    long exponent = 0;
+    const size_t epos = mantissa.find_first_of("eE");
+    if (epos != std::string::npos) {
+      const std::string exp_text = mantissa.substr(epos + 1);
+      mantissa.resize(epos);
+      try {
+        exponent = std::stol(exp_text);
+      } catch (const std::exception&) {
+        return lit; // malformed; let the caller's validation reject it
+      }
+    }
+    std::string int_part = mantissa;
+    std::string frac_part;
+    const size_t dot = mantissa.find('.');
+    if (dot != std::string::npos) {
+      int_part = mantissa.substr(0, dot);
+      frac_part = mantissa.substr(dot + 1);
+    }
+
+    std::string digits = int_part + frac_part;
+    if (digits.empty() || digits.find_first_not_of("0123456789") != std::string::npos) {
+      return lit; // malformed; let the caller's validation reject it
+    }
+    // Every digit after the point scales the value down by another power of
+    // ten, on top of whatever the explicit exponent said.
+    const long scale = exponent - static_cast<long>(frac_part.size());
+
+    // Drop leading zeros so the emitted numerator stays tidy ("007" -> "7").
+    const size_t nz = digits.find_first_not_of('0');
+    digits = (nz == std::string::npos) ? "0" : digits.substr(nz);
+
+    if (scale >= 0) {
+      return sign + digits + std::string(static_cast<size_t>(scale), '0');
+    }
+    return sign + digits + "/1" + std::string(static_cast<size_t>(-scale), '0');
+  }
+
+  // Sets `out` to the exact value of a vnnlib numeric literal.
+  void rational_from_literal(SCIP_RATIONAL* out, const std::string& lit) {
+    const std::string normalized = normalize_literal(lit);
+    if (!SCIPrationalIsString(normalized.c_str())) {
+      std::cerr << "Cannot interpret vnnlib numeric literal '" << lit << "' as an exact rational." << std::endl;
+      error = true;
+      SCIPrationalSetReal(out, 0.0);
+      return;
+    }
+    SCIPrationalSetString(out, normalized.c_str());
+  }
+
+  // sum(coeffs[i] * vars[i]) in [lhs, rhs], with the sides given as exact
+  // rationals (so a bound taken verbatim from the vnnlib file keeps its
+  // exact value instead of being routed through a double).
+  void add_linear_rat(const std::string& name, const std::vector<SCIP_VAR*>& vars, const std::vector<double>& coeffs, SCIP_RATIONAL* lhs, SCIP_RATIONAL* rhs) {
     std::vector<std::unique_ptr<RationalGuard>> val_guards(vars.size());
     std::vector<SCIP_RATIONAL*> vals(vars.size());
     for (size_t i = 0; i < vars.size(); ++i) {
@@ -206,15 +299,25 @@ public:
       SCIPrationalSetReal(val_guards[i]->r, coeffs[i]);
       vals[i] = val_guards[i]->r;
     }
-    RationalGuard lhs_r, rhs_r;
-    if (lhs <= -JET_SCIP_DEFAULT_INFINITY) { SCIPrationalSetNegInfinity(lhs_r.r); } else { SCIPrationalSetReal(lhs_r.r, lhs); }
-    if (rhs >= JET_SCIP_DEFAULT_INFINITY) { SCIPrationalSetInfinity(rhs_r.r); } else { SCIPrationalSetReal(rhs_r.r, rhs); }
 
     SCIP_CONS* cons = nullptr;
     SCIP_CALL_THROW(SCIPcreateConsBasicExactLinear(scip, &cons, name.c_str(), static_cast<int>(vars.size()),
-                                                    const_cast<SCIP_VAR**>(vars.data()), vals.data(), lhs_r.r, rhs_r.r));
+                                                    const_cast<SCIP_VAR**>(vars.data()), vals.data(), lhs, rhs));
     SCIP_CALL_THROW(SCIPaddCons(scip, cons));
     owned_cons.push_back(cons);
+  }
+
+  // sum(coeffs[i] * vars[i]) in [lhs, rhs]. lhs/rhs may be +-infinity
+  // (SCIP_DEFAULT_INFINITY / -SCIP_DEFAULT_INFINITY, see create_var above).
+  // Used for the network encoding, whose coefficients and sides are ONNX
+  // float32 values: those are already exact as doubles, so SetReal loses
+  // nothing. Bounds coming from the vnnlib *text* go through
+  // add_linear_rat() with rational_from_literal() instead.
+  void add_linear(const std::string& name, const std::vector<SCIP_VAR*>& vars, const std::vector<double>& coeffs, double lhs, double rhs) {
+    RationalGuard lhs_r, rhs_r;
+    if (lhs <= -JET_SCIP_DEFAULT_INFINITY) { SCIPrationalSetNegInfinity(lhs_r.r); } else { SCIPrationalSetReal(lhs_r.r, lhs); }
+    if (rhs >= JET_SCIP_DEFAULT_INFINITY) { SCIPrationalSetInfinity(rhs_r.r); } else { SCIPrationalSetReal(rhs_r.r, rhs); }
+    add_linear_rat(name, vars, coeffs, lhs_r.r, rhs_r.r);
   }
 
   void add_eq(const std::string& name, const std::vector<SCIP_VAR*>& vars, const std::vector<double>& coeffs, double value) {
@@ -227,12 +330,17 @@ public:
   // build): sum(coeffs*vars) + M*binvar <= rhs + M. Sound as long as M
   // dominates the LHS range whenever binvar == 0, same assumption
   // RELU_BIG_M relies on for the ReLU encoding below.
-  void add_indicator_leq(const std::string& name, SCIP_VAR* binvar, const std::vector<SCIP_VAR*>& vars, const std::vector<double>& coeffs, double rhs) {
+  void add_indicator_leq(const std::string& name, SCIP_VAR* binvar, const std::vector<SCIP_VAR*>& vars, const std::vector<double>& coeffs, SCIP_RATIONAL* rhs) {
     std::vector<SCIP_VAR*> all_vars = vars;
     std::vector<double> all_coeffs = coeffs;
     all_vars.push_back(binvar);
     all_coeffs.push_back(RELU_BIG_M);
-    add_linear(name, all_vars, all_coeffs, -JET_SCIP_DEFAULT_INFINITY, rhs + RELU_BIG_M);
+    // rhs + M, done in rational arithmetic so an exactly-parsed bound stays
+    // exact (RELU_BIG_M is a power of ten that is exact as a double).
+    RationalGuard lhs_r, rhs_r;
+    SCIPrationalSetNegInfinity(lhs_r.r);
+    SCIPrationalAddReal(rhs_r.r, rhs, RELU_BIG_M);
+    add_linear_rat(name, all_vars, all_coeffs, lhs_r.r, rhs_r.r);
   }
 
   void write(const char* filename) {
@@ -245,6 +353,7 @@ public:
 
     try {
       SCIP_CALL_THROW(SCIPsetRealParam(scip, "limits/time", timeout));
+      // SCIP_CALL_THROW(SCIPsetIntParam(scip, "presolving/maxrounds", 0));
       SCIP_CALL_THROW(SCIPsolve(scip));
       runtime = std::to_string(SCIPgetSolvingTime(scip));
 
@@ -274,9 +383,18 @@ private:
 				Statements    <- (DeclareVar / Assertion / Comment)+
 
 				Integer       <- < [+-]?[0-9]+ >
-				Real          <- < ('inf' / '-inf' /
-														[+-]?[0-9]+ (('.' (&'..' / !'.') [0-9]*) /
-														([Ee][+-]?[0-9]+)) ) >
+				# A fractional part and an exponent may appear *together*: the
+				# previous rule allowed only one or the other, so a literal like
+				# "-7.213285775060875e-05" (966 of the safenlp_2024 vnnlib files
+				# use that form) matched just "-7.213285775060875" and left "e-05"
+				# behind, failing the enclosing Bound and aborting the parse
+				# mid-file. Note the exponent-only branch must be tried before the
+				# bare-integer fallthrough, and the fraction branch before it, so
+				# the longest form always wins.
+				Real          <- < [+-]? ( 'inf'
+														/ [0-9]+ '.' [0-9]* ([Ee][+-]?[0-9]+)?
+														/ [0-9]+ [Ee][+-]?[0-9]+
+														/ '.' [0-9]+ ([Ee][+-]?[0-9]+)? ) >
 				Identifier    <- < [a-zA-Z_][a-zA-Z0-9_]* >
 
 				BinaryOp      <- < '<=' / '>=' >
@@ -293,8 +411,13 @@ private:
       assert(static_cast<bool>(parser) == true);
 
       parser["Statements"] = [this](const SV& sv) { return make_statements(sv); };
-      parser["Integer"] = [](const SV& sv) { return sv.token_to_number<double>(); };
-      parser["Real"] = [](const SV& sv) { return sv.token_to_number<double>(); };
+      // Numeric literals are carried as text, not as doubles: see Bound's
+      // rhs_text and rational_from_literal(). token_to_number<double>() was
+      // lossy twice over — it rounds the decimal to nearest, and it silently
+      // yields 0 for anything std::istringstream can't read (notably "inf",
+      // which turned "(assert (<= X_0 inf))" into "X_0 <= 0").
+      parser["Integer"] = [](const SV& sv) { return NumLit{sv.token_to_string()}; };
+      parser["Real"] = [](const SV& sv) { return NumLit{sv.token_to_string()}; };
       parser["Identifier"] = [](const SV& sv) { return sv.token_to_string(); };
       parser["BinaryOp"] = [](const SV& sv) { return sv.token_to_string(); };
       parser["LogicOp"] = [](const SV& sv) { return sv.token_to_string(); };
@@ -303,11 +426,32 @@ private:
       parser["Constraint"] = [this](const SV& sv) { return make_constraint(sv); };
       parser["Assertion"] = [this](const SV& sv) { return make_assertion(sv); };
 
+      // Report *where* a file stops being understood, rather than failing mute.
+      parser.set_logger([this](size_t line, size_t col, const std::string& msg) {
+        std::cerr << vnnlib_directory << ":" << line << ":" << col
+                  << ": vnnlib syntax error: " << msg << std::endl;
+      });
+
       std::ifstream t(vnnlib_directory);
       if (t.is_open()) {
         std::string input((std::istreambuf_iterator<char>(t)),
                           std::istreambuf_iterator<char>());
-        parser.parse(input.c_str());
+        // The result of parse() must be checked. peglib runs each rule's
+        // semantic action as soon as that rule matches, so a parse that dies
+        // partway through a file leaves behind a *partially built* model:
+        // every constraint before the failure point is in the model, and
+        // everything after it is silently gone — usually including the output
+        // property, which reduces the MIP to the network equations alone.
+        // That is trivially feasible, so SCIP returns OPTIMAL and the
+        // instance gets reported as "sat" in a fraction of a second. Discard
+        // the model instead of answering from it (jet.cpp skips solve() when
+        // execute() returns false).
+        if (!parser.parse(input.c_str())) {
+          std::cerr << "Failed to parse vnnlib file '" << vnnlib_directory
+                    << "'; refusing to solve a partially built model." << std::endl;
+          error = true;
+          return false;
+        }
         return !error;
       }
       else {
@@ -484,9 +628,8 @@ private:
       get_var(name);
 
       try {
-        double value = std::any_cast<double>(sv[2]);
         b.rhs_is_var = false;
-        b.rhs_value = value;
+        b.rhs_text = std::any_cast<NumLit>(sv[2]).text;
       } catch (const std::bad_any_cast&) {
         std::string name2 = std::any_cast<std::string>(sv[2]);
         get_var(name2);
@@ -506,13 +649,17 @@ private:
 
     // Turns a single Bound into the (vars, coeffs, rhs) triple for
     // sum(coeffs*vars) <= rhs, e.g. "X_0 <= 0.5" -> ({X_0}, {1}, 0.5) and
-    // "X_0 >= X_1" -> ({X_0, X_1}, {-1, 1}, 0.0).
-    void linearize_leq(const Bound& b, std::vector<SCIP_VAR*>& vars, std::vector<double>& coeffs, double& rhs) {
+    // "X_0 >= X_1" -> ({X_0, X_1}, {-1, 1}, 0.0). `rhs` is filled exactly
+    // from the literal text; the caller owns it (see RationalGuard).
+    void linearize_leq(const Bound& b, std::vector<SCIP_VAR*>& vars, std::vector<double>& coeffs, SCIP_RATIONAL* rhs) {
       SCIP_VAR* x = get_var(b.name);
       if (!b.rhs_is_var) {
         vars = { x };
         coeffs = { b.is_leq ? 1.0 : -1.0 };
-        rhs = b.is_leq ? b.rhs_value : -b.rhs_value;
+        rational_from_literal(rhs, b.rhs_text);
+        // "x >= v" is imposed as "-x <= -v", so the side flips too. Negating
+        // the rational (rather than the literal's text) also gets -inf right.
+        if (!b.is_leq) { SCIPrationalNegate(rhs, rhs); }
       }
       else {
         SCIP_VAR* x2 = get_var(b.rhs_name);
@@ -526,7 +673,7 @@ private:
           vars = { x2, x };
           coeffs = { 1.0, -1.0 };
         }
-        rhs = 0.0;
+        SCIPrationalSetReal(rhs, 0.0);
       }
     }
 
@@ -537,9 +684,10 @@ private:
         Bound b = f(sv[0]);
         std::vector<SCIP_VAR*> vars;
         std::vector<double> coeffs;
-        double rhs;
-        linearize_leq(b, vars, coeffs, rhs);
-        add_linear("assert_" + std::to_string(assertion_count), vars, coeffs, -SCIPinfinity(scip), rhs);
+        RationalGuard rhs, lhs;
+        SCIPrationalSetNegInfinity(lhs.r);
+        linearize_leq(b, vars, coeffs, rhs.r);
+        add_linear_rat("assert_" + std::to_string(assertion_count), vars, coeffs, lhs.r, rhs.r);
       }
       else {
         std::string logic_operator = std::any_cast<std::string>(sv[0]); // OR
@@ -551,9 +699,9 @@ private:
           for (size_t j = 0; j < conj.size(); ++j) {
             std::vector<SCIP_VAR*> vars;
             std::vector<double> coeffs;
-            double rhs;
-            linearize_leq(conj[j], vars, coeffs, rhs);
-            add_indicator_leq("ind_" + bname + "_" + std::to_string(j), bvars[i - 1], vars, coeffs, rhs);
+            RationalGuard rhs;
+            linearize_leq(conj[j], vars, coeffs, rhs.r);
+            add_indicator_leq("ind_" + bname + "_" + std::to_string(j), bvars[i - 1], vars, coeffs, rhs.r);
           }
         }
 

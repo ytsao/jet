@@ -202,12 +202,33 @@ private:
       parser["Constraint"] = [this](const SV& sv) { return make_constraint(sv); };
       parser["Assertion"] = [this](const SV& sv) { return make_assertion(sv); };
 
+      // Report *where* a file stops being understood, rather than failing mute.
+      parser.set_logger([this](size_t line, size_t col, const std::string& msg) {
+        std::cerr << vnnlib_directory << ":" << line << ":" << col
+                  << ": vnnlib syntax error: " << msg << std::endl;
+      });
+
       std::ifstream t(vnnlib_directory);
       if (t.is_open()) {
         std::string input((std::istreambuf_iterator<char>(t)),
                           std::istreambuf_iterator<char>());
-        parser.parse(input.c_str());
-        return true;
+        // The result of parse() must be checked. peglib runs each rule's
+        // semantic action as soon as that rule matches, so a parse that dies
+        // partway through a file leaves behind a *partially built* model:
+        // every constraint before the failure point is asserted, and
+        // everything after it is silently gone — usually including the output
+        // property, without which the formula is trivially satisfiable and
+        // the instance comes back as a bogus "sat". Discard the model instead
+        // of answering from it (jet.cpp skips solve() when execute() returns
+        // false). Returning `true` unconditionally also swallowed any error
+        // flagged while building the assertions, so report that too.
+        if (!parser.parse(input.c_str())) {
+          std::cerr << "Failed to parse vnnlib file '" << vnnlib_directory
+                    << "'; refusing to solve a partially built model." << std::endl;
+          error = true;
+          return false;
+        }
+        return !error;
       }
       else {
         std::cerr << "Failed to open vnnlib file." << std::endl;
