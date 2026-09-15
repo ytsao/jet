@@ -450,12 +450,13 @@ private:
       }
       else {
         std::string logic_operator = std::any_cast<std::string>(sv[0]); // OR
-        z3::expr dnf = ctx.bool_val(true);
+        z3::expr dnf = ctx.bool_val(false);
         for (int i = 1; i < sv.size(); ++i) {
           std::vector<z3::expr> exprs = g(sv[i]);
+          if(exprs.empty()) continue;
           z3::expr conj = exprs[0];
           for (int j = 1; j < exprs.size(); ++j) {
-            conj = conj && exprs[i];
+            conj = conj && exprs[j];
           }
           dnf = dnf || conj;
         }
