@@ -158,7 +158,11 @@ public:
     }
     if (status == z3::sat) { result = "sat"; }
     else if (status == z3::unsat) { result = "unsat"; }
-    else if (status == z3::unknown) { result = "unknown"; }
+    else if (status == z3::unknown) { 
+      std::string reason = solver.reason_unknown();
+      if (reason == "timeout") result = "timeout";
+      else result = "unknown"; 
+    }
     else { 
       std::cout << "The status did not be defined " << status << std::endl;
     }
