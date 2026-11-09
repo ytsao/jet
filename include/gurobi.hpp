@@ -105,6 +105,7 @@ public:
 
     model.set(GRB_DoubleParam_TimeLimit, timeout);
     model.set(GRB_IntParam_NonConvex, 2); // 2 代表允許 Gurobi 使用非凸 MINLP 算法來求解
+    // model.set(GRB_IntParam_Presolve, 0);
     model.optimize();
     runtime = std::to_string(model.get(GRB_DoubleAttr_Runtime));
 

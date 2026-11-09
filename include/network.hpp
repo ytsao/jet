@@ -2,6 +2,7 @@
 #ifndef NETWORK_HPP
 #define NETWORK_HPP
 
+#include <cstdint>
 #include <vector>
 #include <string>
 
@@ -22,6 +23,9 @@ enum class LayerType {
   Gemm,
   Conv,
   Flatten,
+  Reshape,
+  Dropout,
+  Identity,
   Relu,
   Unknown
 };
@@ -61,6 +65,14 @@ struct Layer {
   // either the activation or the weight initializer can appear first.
   bool matmul_weight_first = false;
   tensor4d conv_weights;
+  // Conv (see onnx_cnn.hpp): the kernel, flat in the ONNX layout [cout][cin / group][kh][kw] -- neither
+  // nested (tensor4d) nor lowered to a matrix. `biases` then holds one value per output channel.
+  tensor1d conv_kernel;
+  // The shape of the output of the layer, batch first as in ONNX ([1, C, H, W], [1, N], ...).
+  std::vector<int64_t> shape;
+  // Flatten/Reshape/Dropout/Identity that is not the output of the graph: the layer has no variables of
+  // its own, `neurons` are those of its source and no constraint is generated for it.
+  bool passthrough = false;
 
   size_t batch_size;
   size_t input_dim;

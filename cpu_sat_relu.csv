@@ -1,2 +1,0 @@
-onnx_path, vnnlib_path, result, time
-../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v9_c9.onnx,../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v9_c9.vnnlib,see stdout,3.33451

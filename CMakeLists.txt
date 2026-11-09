@@ -18,6 +18,18 @@ option(NO_CONCURRENT_MANAGED_MEMORY "Add support for platform not supporting con
 option(TURBO_IPC_ABSTRACT_DOMAIN "Use the interval propagator completion (PC) abstract domain instead of PIR." OFF)
 option(TURBO_NO_ENTAILED_PROP_REMOVAL "Do not remove the entailed propagators." ON)
 
+# Width of the interval bounds used by the cpu/fbarebones backends. With
+# WITH_NNV these are *floating-point* bounds (common_solving.hpp's FItv), so
+# 32 means float and 64 means double. float carries ~7 significant digits,
+# which is not enough to refute a property that holds by less than one ulp:
+# e.g. with X_0 = 0.3333333432674407959, float gives 3*X_0 in
+# [1 .. 1.0000001192], so `Y_0 = 3*X_0 - 1 <= 0` survives as the point box
+# Y_0 = [0..0] and is reported as a solution, whereas double computes
+# 3*X_0 = 1.0000000298023223877 exactly and refutes it. Prefer 64 for
+# verification; 32 is faster and packs better on a GPU.
+set(JET_ITV_BITS 32 CACHE STRING "Bit width of interval bounds for the cpu/fbarebones backends (16, 32 or 64)")
+set_property(CACHE JET_ITV_BITS PROPERTY STRINGS 16 32 64)
+
 # Compile definitions gated by the options above, same as turbo/CMakeLists.txt's
 # own `if(WITH_NNV) target_compile_definitions(turbo PRIVATE WITH_NNV) endif()`
 # pattern — shared between the CPU and fbarebones sections below (6/7).
@@ -139,7 +151,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # build directories, one per backend, passing -DJET_DISABLE_IBEX=ON to the
 # one that should get scip instead of ibex-default/ibex-hc4, e.g.:
 #   cmake -S . -B build/scip -DJET_DISABLE_IBEX=ON ...
-option(JET_DISABLE_IBEX "Skip probing for Ibex, so SCIP can be enabled instead (they can't coexist in one binary)" ON)
+option(JET_DISABLE_IBEX "Skip probing for Ibex, so SCIP can be enabled instead (they can't coexist in one binary)" OFF)
 if(NOT JET_DISABLE_IBEX)
   find_package(IBEX)
 endif()
@@ -371,7 +383,7 @@ if(EXISTS "${JET_CPU_SOLVING_HPP}")
     ${JET_TURBO_OPTION_DEFS}
     JET_WITH_CPU_SOLVER
     CUDA_THREADS_PER_BLOCK=256
-    TURBO_ITV_BITS=32
+    TURBO_ITV_BITS=${JET_ITV_BITS}
   )
   target_link_libraries(jet PRIVATE lala_parsing lala_pc lala_power)
   message(STATUS "cpu: include/cpu_solving.hpp found, cpu backend enabled")
@@ -443,7 +455,7 @@ target_compile_definitions(jet PRIVATE
   ${JET_TURBO_OPTION_DEFS}
   JET_WITH_FBAREBONES
   CUDA_THREADS_PER_BLOCK=256
-  TURBO_ITV_BITS=32
+  TURBO_ITV_BITS=${JET_ITV_BITS}
 )
 add_library(ort_gpu SHARED IMPORTED)
 set_target_properties(ort_gpu PROPERTIES

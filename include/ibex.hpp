@@ -3,6 +3,7 @@
 #define IBEX_HPP
 
 #include <cassert>
+#include <cfenv>
 #include <cmath>
 #include <cstring>
 #include <cstdlib>
@@ -25,6 +26,7 @@
 #include "peglib.h"
 
 #include "network.hpp"
+#include "onnx_cnn.hpp"
 
 namespace jet {
 
@@ -308,15 +310,19 @@ private:
         std::cout << "number of initializers (weights/biases): " << graph.initializer_size() << std::endl;
 #endif
 
-        // Create a map from tensor name to TensorProto for fast lookup
-        // As long as the parameters (weights, biases, etc.) exist, the input_name will be stored in tensor_map
-        std::unordered_map<std::string, onnx::TensorProto> tensor_map;
-        for (const auto& initializer : graph.initializer()) {
-            tensor_map[initializer.name()] = initializer;
-        }
+        // Initializers and the values of the Constant nodes, by pointer into `network` (no copy of the weights).
+        cnn::TensorMap tensor_map;
+        cnn::collect_tensors(graph, tensor_map);
 
         // Shape of input.
-        const onnx::ValueInfoProto& graph_input = graph.input(0);
+        // Not graph.input(0): with ir_version < 4 the initializers are listed among the inputs too.
+        const onnx::ValueInfoProto* graph_input_ptr = cnn::graph_input(graph);
+        if (graph_input_ptr == nullptr) {
+            std::cerr << "The onnx graph has no input." << std::endl;
+            error = true;
+            return false;
+        }
+        const onnx::ValueInfoProto& graph_input = *graph_input_ptr;
         const auto& input_shape = graph_input.type().tensor_type().shape();  // <batch_size, num_input_channels, input_H, input_W>;
         size_t batch_size = input_shape.dim(0).dim_value() != 0 ? input_shape.dim(0).dim_value() : 1;
         size_t input_channels = input_shape.dim().size() > 1 ? input_shape.dim(1).dim_value() : 1;
@@ -333,6 +339,9 @@ private:
         input_layer.size = input_dimensions;
         input_layer.input_height = input_height;
         input_layer.input_width = input_width;
+        if (!cnn::input_shape(graph_input, input_layer.shape) || cnn::numel(input_layer.shape) != static_cast<int64_t>(input_dimensions)) {
+            input_layer.shape = {1, static_cast<int64_t>(input_dimensions)};
+        }
         if (!make_input_node(input_layer)) {
           std::cerr << "Failed to make input node." << std::endl;
           error = true;
@@ -342,7 +351,7 @@ private:
 
         // Iterate over nodes in the network graph
         std::unordered_map<std::string, size_t> layer_index_map; // key: input node name, value: its layer index
-        layer_index_map[graph.input()[0].name()] = input_layer.id;
+        layer_index_map[graph_input.name()] = input_layer.id;
         for (const auto& node : graph.node()) {
             Layer layer;
             layer.id = layers.size();
@@ -360,10 +369,20 @@ private:
             // Note: in some networks, there is no node name, but the output name is always well defined.
             //       So we use output name to match the layer index except input layer.
             layer_index_map[node.output()[0]] = layer.id;
+            if (cnn::handled_here(layer.type)) {
+                // Conv / Flatten / Reshape / Dropout / Identity: see onnx_cnn.hpp.
+                std::string err;
+                if (!cnn::parse_layer(node, tensor_map, layer_index_map, layers, layer, err)) {
+                    std::cerr << "Layer " << node.output()[0] << ": " << err << std::endl;
+                    error = true;
+                    return false;
+                }
+            }
+            else
             for (size_t i = 0; i < node.input().size(); ++i) {
                 const std::string input_name = node.input()[i];
                 if (tensor_map.find(input_name) != tensor_map.end()) {
-                    const auto& tensor = tensor_map[input_name];
+                    const auto& tensor = *tensor_map.at(input_name);
                     if (tensor.dims().size() == 1) {
                         layer.biases = extract1DTensorData(tensor);
                         updateBiasTensor(layer);
@@ -415,6 +434,14 @@ private:
             // Ibex requires all variables to be added before any constraint.
             // Pass 1: create variables for this layer only.
             setLayerSize(layer);
+            if (!cnn::handled_here(layer.type)) {
+                std::string err;
+                if (!cnn::infer_shape(layer, layers, err)) {
+                    std::cerr << "Layer " << node.output()[0] << ": " << err << std::endl;
+                    error = true;
+                    return false;
+                }
+            }
             make_neurons(layer, graph.output()[0].name() == node.output()[0].c_str());
             layers.push_back(layer);
         }
@@ -426,6 +453,8 @@ private:
               return false;
           }
         }
+        // The model holds its own copy of the coefficients.
+        cnn::release_parameters(layers);
         google::protobuf::ShutdownProtobufLibrary();
         return true;
     }
@@ -561,6 +590,10 @@ private:
       else if (node.op_type() == "Add") { return LayerType::Add; }
       else if (node.op_type() == "Gemm") { return LayerType::Gemm; }
       else if (node.op_type() == "Relu") { return LayerType::Relu; }
+      else if (node.op_type() == "Conv") { return LayerType::Conv; }
+      else if (node.op_type() == "Reshape") { return LayerType::Reshape; }
+      else if (node.op_type() == "Dropout") { return LayerType::Dropout; }
+      else if (node.op_type() == "Identity") { return LayerType::Identity; }
       else { return LayerType::Unknown; }
     }
 
@@ -573,11 +606,19 @@ private:
       else if (layer.type == LayerType::Add) { layer.size = layers[layer.source_layers[0]].size; }
       else if (layer.type == LayerType::Gemm) { layer.size = layer.weights[0].size(); }
       else if (layer.type == LayerType::Relu) { layer.size = layers[layer.source_layers[0]].size; }
+      else if (cnn::handled_here(layer.type)) { return true; } // sized by cnn::parse_layer
       else { return false; }
       return true;
     }
 
     void make_neurons(Layer& layer, bool isOutputLayer) {
+      // Flatten/Reshape/Dropout/Identity change neither the values nor their order: reuse the source's
+      // variables (no new variable, no equality), unless the layer is the output, whose variables are the Y_i.
+      if (cnn::is_passthrough(layer.type) && !isOutputLayer) {
+        layer.neurons = layers[layer.source_layers[0]].neurons;
+        layer.passthrough = true;
+        return;
+      }
       if (isOutputLayer){
           for (size_t i = 0; i < layer.size; ++i) {
               std::string name = "Y_" + std::to_string(i);
@@ -596,6 +637,10 @@ private:
     }
 
     bool make_node(Layer& layer) {
+      if (layer.passthrough) { return true; }
+      if (layer.type == LayerType::Conv) { return make_conv_node(layer); }
+      // A Flatten/Reshape/Dropout/Identity that is the output of the graph: Y_i == source_i.
+      if (cnn::is_passthrough(layer.type)) { return make_flatten_node(layer); }
       if (layer.type == LayerType::Sub) { return make_sub_node(layer); }
       else if (layer.type == LayerType::Div) { return make_div_node(layer); }
       else if (layer.type == LayerType::Constant) { return make_constant_node(layer); }
@@ -683,14 +728,16 @@ private:
       assert(layer.source_layers.size() == 1);
       const auto& src = layers[layer.source_layers[0]];
       
+      std::vector<const ibex::ExprNode*> terms;
       for (size_t i = 0; i < layer.size; ++i) {
-          // Accumulate using heap-allocated ExprNode references (never copy by value).
-          // operator* and operator+ return const ExprNode& to heap-allocated nodes.
-          const ibex::ExprNode* acc = &(get_var(src.neurons[0]) * layer.weights[0][i]);
-          for (size_t j = 1; j < src.size; ++j) {
-              acc = &(*acc + get_var(src.neurons[j]) * layer.weights[j][i]);
+          // Heap-allocated ExprNode references (never copied by value), summed as a balanced tree (see
+          // balanced_sum), with no term for a zero weight.
+          terms.clear();
+          for (size_t j = 0; j < src.size; ++j) {
+              if (layer.weights[j][i] != 0.0f) { terms.push_back(&(get_var(src.neurons[j]) * layer.weights[j][i])); }
           }
-          factory.add_ctr_eq(get_var(layer.neurons[i]) - *acc);
+          if (terms.empty()) { factory.add_ctr_eq(get_var(layer.neurons[i]) - ibex::ExprConstant::new_scalar(ibex::Interval(0.0))); }
+          else { factory.add_ctr_eq(get_var(layer.neurons[i]) - balanced_sum(terms)); }
       }
       return true;
     }
@@ -698,14 +745,57 @@ private:
     bool make_gemm_node(const Layer& layer) {
       assert(layer.source_layers.size() == 1);
       const auto& src = layers[layer.source_layers[0]];
+      std::vector<const ibex::ExprNode*> terms;
       for (size_t i = 0; i < layer.size; ++i) {
-          // Accumulate using heap-allocated ExprNode references (never copy by value).
-          const ibex::ExprNode* acc = &(get_var(src.neurons[0]) * layer.weights[0][i]);
-          for (size_t j = 1; j < src.size; ++j) {
-              acc = &(*acc + get_var(src.neurons[j]) * layer.weights[j][i]);
+          // As make_matmul_node, plus the bias: y_i = sum + b_i.
+          terms.clear();
+          for (size_t j = 0; j < src.size; ++j) {
+              if (layer.weights[j][i] != 0.0f) { terms.push_back(&(get_var(src.neurons[j]) * layer.weights[j][i])); }
           }
-          // Add bias: y_i = sum + b_i
-          factory.add_ctr_eq(get_var(layer.neurons[i]) - (*acc + layer.biases[i]));
+          if (terms.empty()) { factory.add_ctr_eq(get_var(layer.neurons[i]) - ibex::ExprConstant::new_scalar(ibex::Interval(layer.biases[i]))); }
+          else { factory.add_ctr_eq(get_var(layer.neurons[i]) - (balanced_sum(terms) + layer.biases[i])); }
+      }
+      return true;
+    }
+
+    // The sum of `terms` (not empty) as a balanced tree of additions, depth log2(n) instead of the n of a
+    // chain acc = acc + t: Ibex walks expressions recursively, and a row can be long (1152 terms for a
+    // 3x3 Conv over 128 channels, 61504 for the Gemm of malbeware). Consumes `terms`.
+    static const ibex::ExprNode& balanced_sum(std::vector<const ibex::ExprNode*>& terms) {
+      assert(!terms.empty());
+      while (terms.size() > 1) {
+        size_t n = 0;
+        for (size_t t = 0; t + 1 < terms.size(); t += 2) { terms[n++] = &(*terms[t] + *terms[t + 1]); }
+        if (terms.size() % 2 == 1) { terms[n++] = terms.back(); }
+        terms.resize(n);
+      }
+      return *terms[0];
+    }
+
+    // Conv: one equation per output neuron, out == b_o + sum w * in over the kernel positions inside the
+    // input (cnn::for_each_term), built on the fly from the flat kernel -- no lowered matrix and no zero
+    // term, summed by balanced_sum. The source ibex::Variable are looked up once; each use still converts
+    // to a fresh symbol, as get_var() does.
+    bool make_conv_node(const Layer& layer) {
+      assert(layer.source_layers.size() == 1);
+      const auto& src = layers[layer.source_layers[0]];
+      std::vector<ibex::Variable*> in(src.size);
+      for (size_t s = 0; s < src.size; ++s) {
+        get_var(src.neurons[s]);
+        in[s] = variable_map[src.neurons[s]];
+      }
+      std::vector<const ibex::ExprNode*> terms;
+      for (size_t j = 0; j < layer.size; ++j) {
+        terms.clear();
+        cnn::for_each_term(layer, j, [&](size_t s, size_t k) {
+          terms.push_back(&((const ibex::ExprSymbol&) *in[s] * static_cast<double>(layer.conv_kernel[k])));
+        });
+        const double b = layer.biases[cnn::channel_of(layer, j)];
+        if (terms.empty()) {
+          factory.add_ctr_eq(get_var(layer.neurons[j]) - ibex::ExprConstant::new_scalar(ibex::Interval(b)));
+          continue;
+        }
+        factory.add_ctr_eq(get_var(layer.neurons[j]) - (balanced_sum(terms) + b));
       }
       return true;
     }
