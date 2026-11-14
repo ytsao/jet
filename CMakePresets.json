@@ -139,6 +139,34 @@
                 "cpu-release",
                 "local"
             ]
+        },
+        {
+            "name": "no-ibex",
+            "hidden": true,
+            "cacheVariables": {
+                "JET_DISABLE_IBEX": {
+                    "type": "BOOL",
+                    "value": "ON"
+                }
+            }
+        },
+        {
+            "name": "scip-debug-local",
+            "displayName": "SCIP CPU Debug Local Configuration",
+            "description": "Like cpu-debug-local, but with Ibex disabled so the SCIP backend is enabled instead (they can't coexist in one binary).",
+            "inherits": [
+                "cpu-debug-local",
+                "no-ibex"
+            ]
+        },
+        {
+            "name": "scip-release-local",
+            "displayName": "SCIP CPU Release Local Configuration",
+            "description": "Like cpu-release-local, but with Ibex disabled so the SCIP backend is enabled instead (they can't coexist in one binary).",
+            "inherits": [
+                "cpu-release-local",
+                "no-ibex"
+            ]
         }
     ],
     "buildPresets": [
@@ -173,63 +201,145 @@
         {
             "name": "cpu-release-local",
             "configurePreset": "cpu-release-local"
+        },
+        {
+            "name": "scip-debug-local",
+            "configurePreset": "scip-debug-local"
+        },
+        {
+            "name": "scip-release-local",
+            "configurePreset": "scip-release-local"
         }
     ],
     "workflowPresets": [
         {
             "name": "cpu-debug",
             "steps": [
-                { "type": "configure", "name": "cpu-debug" },
-                { "type": "build", "name": "cpu-debug" }
+                {
+                    "type": "configure",
+                    "name": "cpu-debug"
+                },
+                {
+                    "type": "build",
+                    "name": "cpu-debug"
+                }
             ]
         },
         {
             "name": "cpu-release",
             "steps": [
-                { "type": "configure", "name": "cpu-release" },
-                { "type": "build", "name": "cpu-release" }
+                {
+                    "type": "configure",
+                    "name": "cpu-release"
+                },
+                {
+                    "type": "build",
+                    "name": "cpu-release"
+                }
             ]
         },
         {
             "name": "gpu-debug",
             "steps": [
-                { "type": "configure", "name": "gpu-debug" },
-                { "type": "build", "name": "gpu-debug" }
+                {
+                    "type": "configure",
+                    "name": "gpu-debug"
+                },
+                {
+                    "type": "build",
+                    "name": "gpu-debug"
+                }
             ]
         },
         {
             "name": "gpu-release",
             "steps": [
-                { "type": "configure", "name": "gpu-release" },
-                { "type": "build", "name": "gpu-release" }
+                {
+                    "type": "configure",
+                    "name": "gpu-release"
+                },
+                {
+                    "type": "build",
+                    "name": "gpu-release"
+                }
             ]
         },
         {
             "name": "cpu-debug-local",
             "steps": [
-                { "type": "configure", "name": "cpu-debug-local" },
-                { "type": "build", "name": "cpu-debug-local" }
+                {
+                    "type": "configure",
+                    "name": "cpu-debug-local"
+                },
+                {
+                    "type": "build",
+                    "name": "cpu-debug-local"
+                }
             ]
         },
         {
             "name": "cpu-release-local",
             "steps": [
-                { "type": "configure", "name": "cpu-release-local" },
-                { "type": "build", "name": "cpu-release-local" }
+                {
+                    "type": "configure",
+                    "name": "cpu-release-local"
+                },
+                {
+                    "type": "build",
+                    "name": "cpu-release-local"
+                }
             ]
         },
         {
             "name": "gpu-debug-local",
             "steps": [
-                { "type": "configure", "name": "gpu-debug-local" },
-                { "type": "build", "name": "gpu-debug-local" }
+                {
+                    "type": "configure",
+                    "name": "gpu-debug-local"
+                },
+                {
+                    "type": "build",
+                    "name": "gpu-debug-local"
+                }
             ]
         },
         {
             "name": "gpu-release-local",
             "steps": [
-                { "type": "configure", "name": "gpu-release-local" },
-                { "type": "build", "name": "gpu-release-local" }
+                {
+                    "type": "configure",
+                    "name": "gpu-release-local"
+                },
+                {
+                    "type": "build",
+                    "name": "gpu-release-local"
+                }
+            ]
+        },
+        {
+            "name": "scip-debug-local",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "scip-debug-local"
+                },
+                {
+                    "type": "build",
+                    "name": "scip-debug-local"
+                }
+            ]
+        },
+        {
+            "name": "scip-release-local",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "scip-release-local"
+                },
+                {
+                    "type": "build",
+                    "name": "scip-release-local"
+                }
             ]
         }
     ]
