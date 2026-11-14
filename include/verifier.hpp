@@ -60,8 +60,12 @@ public:
   // support them (currently cpu/fbarebones, via Turbo's own parse_args() —
   // see config.cpp). Backends that don't support extra config (Ibex/Z3/
   // Gurobi) just ignore it.
-  virtual void solve(double timeout, const std::string& instance_path, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv, const std::vector<std::string>& extra_args = {}) = 0;
-  // Extension of the intermediate instance file each backend writes out (e.g. for debugging/reuse).
+  // Solves the in-memory model built by execute(); no file round-trip.
+  virtual void solve(double timeout, const std::vector<std::string>& extra_args = {}) = 0;
+  // Optional: dump the built model to a file for debugging/reuse. Not needed
+  // for solving — jet.cpp only calls this when JET_DUMP_MODEL is set.
+  virtual void write_model(const std::string& path) = 0;
+  // Extension of the file write_model() produces.
   virtual const char* file_extension() const = 0;
 };
 
@@ -75,9 +79,11 @@ public:
 
   bool execute() override { return impl.execute(); }
 
-  void solve(double timeout, const std::string& instance_path, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv, const std::vector<std::string>& extra_args = {}) override {
-    fly(impl, timeout, use_hc4, instance_path.c_str(), onnx_path, vnnlib_path, results_csv);
+  void solve(double timeout, const std::vector<std::string>& extra_args = {}) override {
+    fly(impl, timeout, use_hc4);
   }
+
+  void write_model(const std::string& path) override { save_system_to_file(impl.get_system(), path.c_str()); }
 
   const char* file_extension() const override { return "bch"; }
 };
@@ -92,10 +98,11 @@ public:
 
   bool execute() override { return impl.execute(); }
 
-  void solve(double timeout, const std::string& instance_path, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv, const std::vector<std::string>& extra_args = {}) override {
-    impl.write(instance_path.c_str());
-    impl.solve(timeout * 1000, onnx_path, vnnlib_path, results_csv);
+  void solve(double timeout, const std::vector<std::string>& extra_args = {}) override {
+    impl.solve(timeout * 1000);
   }
+
+  void write_model(const std::string& path) override { impl.write(path.c_str()); }
 
   const char* file_extension() const override { return "smt2"; }
 };
@@ -110,10 +117,11 @@ public:
 
   bool execute() override { return impl.execute(); }
 
-  void solve(double timeout, const std::string& instance_path, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv, const std::vector<std::string>& extra_args = {}) override {
-    impl.write(instance_path.c_str());
-    impl.solve(timeout, onnx_path, vnnlib_path, results_csv);
+  void solve(double timeout, const std::vector<std::string>& extra_args = {}) override {
+    impl.solve(timeout);
   }
+
+  void write_model(const std::string& path) override { impl.write(path.c_str()); }
 
   const char* file_extension() const override { return "lp"; }
 };
@@ -133,10 +141,11 @@ public:
 
   bool execute() override { return impl.execute(); }
 
-  void solve(double timeout, const std::string& instance_path, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& results_csv, const std::vector<std::string>& extra_args = {}) override {
-    impl.write(instance_path.c_str());
-    impl.solve(timeout, onnx_path, vnnlib_path, results_csv);
+  void solve(double timeout, const std::vector<std::string>& extra_args = {}) override {
+    impl.solve(timeout);
   }
+
+  void write_model(const std::string& path) override { impl.write(path.c_str()); }
 
   const char* file_extension() const override { return "cip"; }
 };

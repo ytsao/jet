@@ -1,5 +1,6 @@
 // Copyright 2026 Yi-Nung Tsao
 
+#include <cstdlib>
 #include "verifier.hpp"
 #include <filesystem>
 #include <chrono>
@@ -23,10 +24,9 @@
 
 #if defined(JET_WITH_CPU_SOLVER) || defined(JET_WITH_FBAREBONES)
 // cpu_solve()/fbarebones_dive_and_solve() print their own sat/unsat/unknown/
-// timeout verdict directly (see common_solving.hpp) and return void — same
-// as Turbo's own turbo.cpp, we don't capture/parse that back into the CSV
-// row here, we just record that the run happened and how long it took.
-bool run_turbo_backend(const std::string& solver_arg, const std::string& onnx_path, const std::string& vnnlib_path, double timeout, std::ofstream& results_csv, const std::vector<std::string>& extra_args) {
+// timeout verdict directly to stdout (see common_solving.hpp) and return
+// void — same as Turbo's own turbo.cpp.
+bool run_turbo_backend(const std::string& solver_arg, const std::string& onnx_path, const std::string& vnnlib_path, double timeout, const std::vector<std::string>& extra_args) {
 	using namespace battery;
 	std::vector<std::string> argv_storage = {
 		"jet", "-arch", solver_arg,
@@ -42,23 +42,18 @@ bool run_turbo_backend(const std::string& solver_arg, const std::string& onnx_pa
 	}
 	Configuration<standard_allocator> config = parse_args(static_cast<int>(argv_ptrs.size()), argv_ptrs.data());
 
-	auto start = std::chrono::steady_clock::now();
 #ifdef JET_WITH_CPU_SOLVER
 	if (solver_arg == "cpu") { cpu_solve(config); }
 #endif
 #ifdef JET_WITH_FBAREBONES
 	if (solver_arg == "fbarebones") { fbarebones::fbarebones_dive_and_solve(config); }
 #endif
-	auto end = std::chrono::steady_clock::now();
-	double elapsed = std::chrono::duration<double>(end - start).count();
-
-	results_csv << onnx_path << "," << vnnlib_path << ",see stdout," << elapsed << std::endl;
 	return true;
 }
 #endif
 
 #ifdef JET_WITH_IBEX
-bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout, std::ofstream& results_csv) {
+bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout) {
 	std::ifstream f(bch_path);
 	if (!f.good()) {
 		std::cerr << "Error: cannot open file '" << bch_path << "'\n";
@@ -68,7 +63,7 @@ bool bch_instance(const std::string& solver_arg, const std::string& category, co
 	const bool use_hc4 = (solver_arg == "ibex-hc4");
 	try {
 		ibex::System system(bch_path.c_str());
-		jet::fly(system, timeout, use_hc4, bch_path, results_csv);
+		jet::fly_bch(system, timeout, use_hc4);
 	} catch (const ibex::SyntaxError&) {
 		std::cerr << "Error: invalid syntax in '" << bch_path << "'.\n"
 					<< "Ibex expects .bch or .mbx format only (not FlatZinc .fzn).\n"
@@ -82,14 +77,14 @@ bool bch_instance(const std::string& solver_arg, const std::string& category, co
 	return true;
 }
 #else
-bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout, std::ofstream& results_csv) {
+bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout) {
 	std::cerr << "Error: .bch/.mbx instances require the Ibex backend, which this build doesn't support.\n"
 	          << "Available solvers: [" << jet::available_solvers() << "]\n";
 	return false;
 }
 #endif
 
-bool single_instance(const std::string& solver_arg, const std::string& category, const std::string& onnx_path, const std::string& vnnlib_path, const double timeout, std::ofstream& results_csv, const std::string& safe_onnx = "", const std::string& safe_vnnlib = "", const std::vector<std::string>& extra_args = {}) {
+bool single_instance(const std::string& solver_arg, const std::string& category, const std::string& onnx_path, const std::string& vnnlib_path, const double timeout, const std::string& safe_onnx = "", const std::string& safe_vnnlib = "", const std::vector<std::string>& extra_args = {}) {
 	std::string onnx_name = safe_onnx == "" ? onnx_path : safe_onnx;
 	std::string vnnlib_name = safe_vnnlib == "" ? vnnlib_path : safe_vnnlib;
 	std::cout << "onnx_name : " << onnx_name << " vnnlib_name : " << vnnlib_name << std::endl;
@@ -97,12 +92,12 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 	if (!onnx_path.empty()) {
 #ifdef JET_WITH_CPU_SOLVER
 		if (solver_arg == "cpu") {
-			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, results_csv, extra_args);
+			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, extra_args);
 		}
 #endif
 #ifdef JET_WITH_FBAREBONES
 		if (solver_arg == "fbarebones") {
-			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, results_csv, extra_args);
+			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, extra_args);
 		}
 #endif
 		auto verifier = jet::make_verifier(solver_arg, vnnlib_path, onnx_path);
@@ -111,12 +106,17 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 			jet::print_usage(solver_arg.c_str());
 			return false;
 		}
-		std::filesystem::create_directories("./" + solver_arg);
-		const std::string instance_name = "./" + solver_arg + "/" + onnx_name + "_" + vnnlib_name + "." + verifier->file_extension();
 		if (verifier->execute()) {
-			verifier->solve(timeout, instance_name, onnx_path, vnnlib_path, results_csv, extra_args);
+			// Model files are only for debugging: every backend solves its
+			// in-memory model. Set JET_DUMP_MODEL=1 to keep a copy in ./<solver>/.
+			if (std::getenv("JET_DUMP_MODEL")) {
+				std::filesystem::create_directories("./" + solver_arg);
+				const std::string model_path = "./" + solver_arg + "/" + onnx_name + "_" + vnnlib_name + "." + verifier->file_extension();
+				verifier->write_model(model_path);
+				std::cout << "model written to " << model_path << std::endl;
+			}
+			verifier->solve(timeout, extra_args);
 		}
-		std::filesystem::remove(instance_name);
 	}
 	// else {
 	// 	/* This part is for bch files. We turn-off this part until we need it*/
@@ -148,21 +148,13 @@ bool batch_instances(const std::string& solver_arg, const std::string& category,
 		std::replace(safe_vnnlib.begin(), safe_vnnlib.end(), '/', '_');
 		onnx_path = dir_path + row[0];
 		vnnlib_path = dir_path + row[1];
-		
-		std::ofstream result_csv(solver_arg + "_" + category + "_" + safe_onnx + "_" + safe_vnnlib + ".csv");
-		if(!result_csv.is_open()){
-			std::cerr << "Error: Cannot open file " << solver_arg + "_" + category + "_" + safe_onnx + "_" + safe_vnnlib + ".csv for writing\n";
-			return false;
-		}
-		result_csv << "onnx_path, vnnlib_path, result, time\n";
+
 		timeout = std::stod(row[2]);
 		std::cout << "onnx_path: " << onnx_path << " vnnlib_path: " << vnnlib_path << " timeout: " << timeout << std::endl;
 
-		if (!single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, result_csv, safe_onnx, safe_vnnlib)) {
-			result_csv.close();
+		if (!single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, safe_onnx, safe_vnnlib)) {
 			return false;
 		}
-		result_csv.close();
 	}
 	return true;
 }
@@ -195,27 +187,20 @@ int main(int argc, char** argv) {
 	vnnlib_path = dir_path + vnnlib_path;
 	onnx_path = dir_path + onnx_path;
 
-	// create a output csv file, its name is [solver_arg + category].csv
-	std::ofstream results_csv(solver_arg + "_" + category + ".csv");
-	if (!results_csv.is_open()) {
-		std::cerr << "Error: cannot open file '" << solver_arg + "_" + category + ".csv' for writing\n";
-		return 1;
-	}
-	results_csv << "onnx_path, vnnlib_path, result, time\n"; // create header
-
+	// Results go to stdout only; vnn_bench's postprocess_*.py scripts parse them from there.
 	bool result = false;
 	switch(argc) {
 		case 3:
-			result = bch_instance(solver_arg, category, bch_path, timeout, results_csv);
+			result = bch_instance(solver_arg, category, bch_path, timeout);
 			break;
 		case 4: 
 			result = batch_instances(solver_arg, category, csv_path);
 			break;
 		case 5:
-			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib, extra_args);
+			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, safe_onnx, safe_vnnlib, extra_args);
 			break;
 		default: // argc == 6, or argc > 6 with extra config args forwarded to the backend
-			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, results_csv, safe_onnx, safe_vnnlib, extra_args);
+			result = single_instance(solver_arg, category, onnx_path, vnnlib_path, timeout, safe_onnx, safe_vnnlib, extra_args);
 			break;
 	}
 

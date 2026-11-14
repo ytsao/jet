@@ -99,7 +99,7 @@ public:
     model.write(filename);
   }
 
-  bool solve(const double timeout, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+  bool solve(const double timeout) {
     std::string result = "";
     std::string runtime = "";
 
@@ -117,7 +117,6 @@ public:
     else if (status == GRB_TIME_LIMIT) { result = "timeout"; }
     std::cout << status << std::endl;
 
-    result_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
     return result == "sat" ? true : false;
   }
 

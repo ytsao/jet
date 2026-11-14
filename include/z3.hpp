@@ -145,7 +145,7 @@ public:
     out.close();
   }
 
-  bool solve(const double timeout, const std::string& onnx_path, const std::string& vnnlib_path, std::ofstream& result_csv) {
+  bool solve(const double timeout) {
     std::string result = "";
     std::string runtime = "";
 
@@ -169,7 +169,6 @@ public:
     }
     std::cout << "result: " << result << " runtime: " << runtime << std::endl;
 
-    result_csv << onnx_path << "," << vnnlib_path << "," << result << "," << runtime << std::endl;
     return result == "sat" ? true : false;
   }
 
