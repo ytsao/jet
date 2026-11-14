@@ -152,8 +152,21 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # one that should get scip instead of ibex-default/ibex-hc4, e.g.:
 #   cmake -S . -B build/scip -DJET_DISABLE_IBEX=ON ...
 option(JET_DISABLE_IBEX "Skip probing for Ibex, so SCIP can be enabled instead (they can't coexist in one binary)" OFF)
+# On clusters without an installed Ibex (Aion, MeluXina), point IBEX_SOURCE_DIR
+# (env var or -D) at an ibex-lib source tree to build it in-tree instead, e.g.
+#   export IBEX_SOURCE_DIR=$HOME/ibex-lib-ibex-2.9.1
+# Read from the environment so it survives the presets' `--fresh`.
+set(IBEX_SOURCE_DIR "$ENV{IBEX_SOURCE_DIR}" CACHE PATH "ibex-lib source tree to build in-tree (empty: use an installed Ibex)")
 if(NOT JET_DISABLE_IBEX)
-  find_package(IBEX)
+  if(IBEX_SOURCE_DIR)
+    if(NOT EXISTS "${IBEX_SOURCE_DIR}/CMakeLists.txt")
+      message(FATAL_ERROR "IBEX_SOURCE_DIR=${IBEX_SOURCE_DIR} is not an ibex-lib source tree (no CMakeLists.txt)")
+    endif()
+    message(STATUS "ibex: building in-tree from ${IBEX_SOURCE_DIR}")
+    add_subdirectory(${IBEX_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/ibex_build)
+  else()
+    find_package(IBEX QUIET)
+  endif()
 endif()
 
 # So IDEs (clangd, etc.) get correct include paths for ibex
@@ -177,6 +190,10 @@ if(TARGET Ibex::ibex)
   if(IBEX_INCS)
     target_include_directories(jet PRIVATE ${IBEX_INCS})
   endif()
+elseif(TARGET ibex AND NOT JET_DISABLE_IBEX)
+  # In-tree build via IBEX_SOURCE_DIR above (same as CMakeLists2.txt).
+  set(JET_WITH_IBEX TRUE)
+  target_link_libraries(jet PRIVATE ibex)
 elseif(NOT JET_DISABLE_IBEX)
   # Fallback: an `ibex` target/library found some other way (e.g. plain
   # find_library, no IBEXConfig.cmake). Only claim success if it's real.
