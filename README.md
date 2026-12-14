@@ -121,6 +121,7 @@ This is the first experimental results. We test all verifiers as following on SA
 
 # Related Publications
 
-* Tsao, Y., Talbot, P. (2026). Towards Continuous Constraint Programming for Sound Neural Network Verification. LogigNN. [coming soon]
+* Tsao, Y., et al. (2026). Improving Counterexample Search in Constraint Programming for Neural Network Verification. (preprint) [PDF]()
+* Tsao, Y., Talbot, P. (2026). Towards Continuous Constraint Programming for Sound Neural Network Verification. LogigNN. [PDF](https://ceur-ws.org/Vol-4276/paper1.pdf)
 * Talbot, P. (2026). A GPU-based Constraint Programming Solver. [PDF](https://ptal.github.io/papers/aaai2026.pdf) 
 * Talbot, P., Pinel, F. G., & Bouvry, P. (2022, June). A Variant of Concurrent Constraint Programming on GPU. In Proceedings of the AAAI Conference on Artificial Intelligence (Vol. 36, No. 4, pp. 3830-3839). [PDF](https://cdn.aaai.org/ojs/20298/20298-13-24311-1-2-20220628.pdf)
