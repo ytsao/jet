@@ -1,2 +1,0 @@
-onnx_path, vnnlib_path, result, time
-../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/cersyve/onnx/lane_keep_pretrain_con.onnx,../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/cersyve/vnnlib/prop_lane_keep.vnnlib,unknown,2.586001
