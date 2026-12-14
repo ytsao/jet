@@ -22,7 +22,15 @@ Indeed, using interval to overapproximate real number is not a new idea. Some ex
 
 # Setup
  
-Basically, the all implementations of `JET` are done in its ancestor, `Turbo`. So, you can directly follow the installation instructions in [HERE](https://github.com/lattice-land/.github). But, at this point, you should switch all the repositories to `nnv` branch, respectively. For the complete integration, we are still working in progress.
+The GPU solver of `JET` was developed in its ancestor, `Turbo` (branch `nnv`). This repository contains a copy of it:
+* `solver/`: the JET (`-arch jet`) and fbarebones (`-arch fbarebones`) code of Turbo, built as the executable `jet_solver`;
+* `third_party/`: the headers of the [Lattice Land](https://github.com/lattice-land) libraries it includes (cuda-battery, lala-core, lala-interval, lala-pc, lala-power, lala-parsing) and cpp-peglib.
+
+`VERSIONS.md` lists the commits they come from. Building needs CUDA (`nvcc` >= 12), CMake (>= 3.24), and, for `-under scip`, SCIP 10 built with exact solving (`-DSCIP_DIR=<prefix>/lib/cmake/scip`); protobuf 3.19.2 is downloaded and built when CMake configures.
+```bash
+cmake --workflow --preset gpu-release      # or: cmake -S . -B build/gpu-release -DGPU=ON -DCMAKE_BUILD_TYPE=Release
+solver/tests/run_host_tests.sh             # the host tests of the solver (no GPU needed)
+```
 
 In this repository, we mainly provide the details about how to compare `JET` or your neural network verification tools with others. 
 Of course, you can directly use the scripts from [VNN-COMP](https://github.com/VNN-COMP). They provided a general script for running different verifiers and benchmarks. 
@@ -37,9 +45,9 @@ Let's start to fly!
 
 # How to use?
 
-By using this command after building `Turbo` under `nnv` branch, you can have `JET` for verifying neural networks.
+The GPU solver of `JET` (`jet_solver` has the command-line options of Turbo, see `solver/src/config.cpp`):
 ```bash
-./build/gpu-local-releasse/turbo -s -v -i -arch fbarebones -disable_simplify -vnnlib_path [vnnlib_file_path] -onnx_path [onnx_file_path]
+./build/gpu-release/solver/jet_solver -s -v -i -arch jet -vnnlib_path [vnnlib_file_path] -onnx_path [onnx_file_path]
 ```
 
 Running a simple experiment for other solvers such as `IBEX`, `Z3`, `Gurobi`, you can use the following instructions.

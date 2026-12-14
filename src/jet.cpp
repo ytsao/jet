@@ -1,56 +1,18 @@
 // Copyright 2026 Yi-Nung Tsao
 
+#include <algorithm>
 #include <cstdlib>
+#include <sstream>
+#include <string>
+#include <vector>
 #include "verifier.hpp"
 #include <filesystem>
 #include <chrono>
 
 //#include "test_onnxruntime.hpp"
 
-// cpu/fbarebones mirror turbo/src/turbo.cpp's own structure directly: build
-// a Configuration via Turbo's own parse_args() (src/config.cpp, a dev copy
-// of Turbo's) and dispatch straight to cpu_solve() /
-// fbarebones::fbarebones_dive_and_solve() — no wrapper translation unit, no
-// Verifier subclass, no stdout-capture trick.
-#if defined(JET_WITH_CPU_SOLVER) || defined(JET_WITH_FBAREBONES)
-#include "config.hpp"
-#endif
-#ifdef JET_WITH_CPU_SOLVER
-#include "cpu_solving.hpp"
-#endif
-#ifdef JET_WITH_FBAREBONES
-#include "fbarebones_dive_and_solve.hpp"
-#endif
-
-#if defined(JET_WITH_CPU_SOLVER) || defined(JET_WITH_FBAREBONES)
-// cpu_solve()/fbarebones_dive_and_solve() print their own sat/unsat/unknown/
-// timeout verdict directly to stdout (see common_solving.hpp) and return
-// void — same as Turbo's own turbo.cpp.
-bool run_turbo_backend(const std::string& solver_arg, const std::string& onnx_path, const std::string& vnnlib_path, double timeout, const std::vector<std::string>& extra_args) {
-	using namespace battery;
-	std::vector<std::string> argv_storage = {
-		"jet", "-arch", solver_arg,
-		"-vnnlib_path", vnnlib_path,
-		"-onnx_path", onnx_path,
-		"-t", std::to_string(static_cast<size_t>(timeout * 1000.0)),
-	};
-	argv_storage.insert(argv_storage.end(), extra_args.begin(), extra_args.end());
-	std::vector<char*> argv_ptrs;
-	argv_ptrs.reserve(argv_storage.size());
-	for (auto& s : argv_storage) {
-		argv_ptrs.push_back(s.data());
-	}
-	Configuration<standard_allocator> config = parse_args(static_cast<int>(argv_ptrs.size()), argv_ptrs.data());
-
-#ifdef JET_WITH_CPU_SOLVER
-	if (solver_arg == "cpu") { cpu_solve(config); }
-#endif
-#ifdef JET_WITH_FBAREBONES
-	if (solver_arg == "fbarebones") { fbarebones::fbarebones_dive_and_solve(config); }
-#endif
-	return true;
-}
-#endif
+// The GPU solver of JET (-arch jet, -arch fbarebones) is the separate executable `jet_solver` (solver/),
+// built from the JET code of Turbo; this executable runs the other solvers (Ibex, Z3, Gurobi, SCIP).
 
 #ifdef JET_WITH_IBEX
 bool bch_instance(const std::string& solver_arg, const std::string& category, const std::string& bch_path, const double timeout) {
@@ -90,16 +52,6 @@ bool single_instance(const std::string& solver_arg, const std::string& category,
 	std::cout << "onnx_name : " << onnx_name << " vnnlib_name : " << vnnlib_name << std::endl;
 
 	if (!onnx_path.empty()) {
-#ifdef JET_WITH_CPU_SOLVER
-		if (solver_arg == "cpu") {
-			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, extra_args);
-		}
-#endif
-#ifdef JET_WITH_FBAREBONES
-		if (solver_arg == "fbarebones") {
-			return run_turbo_backend(solver_arg, onnx_path, vnnlib_path, timeout, extra_args);
-		}
-#endif
 		auto verifier = jet::make_verifier(solver_arg, vnnlib_path, onnx_path);
 		if (!verifier) {
 			std::cerr << "Error: solver must be one of [" << jet::available_solvers() << "], got '" << solver_arg << "'\n";
@@ -173,10 +125,8 @@ int main(int argc, char** argv) {
 	std::string vnnlib_path = argc >= 5 ? argv[3] : "";
 	std::string onnx_path = argc >= 5 ? argv[4] : "";
 	const double timeout = argc >= 6 ? std::stod(argv[5]) : 999999;
-	// Any args past the timeout are forwarded verbatim to backends that
-	// support extra configuration (currently cpu/fbarebones, via Turbo's own
-	// parse_args() — see config.cpp), e.g.:
-	//   ./jet cpu sat_relu vnnlib/x.vnnlib onnx/x.onnx 100 -seed 42 -disable_simplify
+	// Any args past the timeout are forwarded verbatim to the backend (Verifier::solve); the current
+	// backends ignore them.
 	const std::vector<std::string> extra_args(argv + (argc > 6 ? 6 : argc), argv + argc);
 	// const std::string dir_path = "../../data/vnncomp2025_benchmarks/benchmarks/" + category + "/";
 	const std::string dir_path = "../vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/" + category + "/";

@@ -11,9 +11,7 @@
 // Ibex/Z3/Gurobi are treated as optional: CMakeLists.txt only defines
 // JET_WITH_IBEX/JET_WITH_Z3/JET_WITH_GUROBI when each was actually found on
 // this machine (e.g. an HPC cluster typically has neither a Gurobi license
-// nor Ibex installed, but is exactly where you'd want the cpu/fbarebones
-// backends to work). Same detachable-dev-copy pattern as JET_WITH_CPU_SOLVER
-// / JET_WITH_FBAREBONES below.
+// nor Ibex installed).
 #ifdef JET_WITH_IBEX
 #include "ibex.hpp"
 #include "utility.hpp"
@@ -31,10 +29,8 @@
 #ifdef JET_WITH_SCIP
 #include "scip.hpp"
 #endif
-// cpu/fbarebones are NOT wrapped as Verifier subclasses — jet.cpp dispatches
-// to cpu_solve()/fbarebones::fbarebones_dive_and_solve() directly, mirroring
-// turbo/src/turbo.cpp's own structure (parse_args() + dispatch on
-// config.arch), rather than going through this interface.
+// The GPU solver of JET (-arch jet, -arch fbarebones) is not a Verifier: it is the separate executable
+// `jet_solver` (solver/).
 
 namespace jet {
 
@@ -56,10 +52,8 @@ class Verifier {
 public:
   virtual ~Verifier() = default;
   virtual bool execute() = 0;
-  // extra_args: additional CLI flags forwarded verbatim to backends that
-  // support them (currently cpu/fbarebones, via Turbo's own parse_args() —
-  // see config.cpp). Backends that don't support extra config (Ibex/Z3/
-  // Gurobi) just ignore it.
+  // extra_args: additional CLI flags forwarded verbatim to the backend; the current backends
+  // (Ibex/Z3/Gurobi/SCIP) ignore them.
   // Solves the in-memory model built by execute(); no file round-trip.
   virtual void solve(double timeout, const std::vector<std::string>& extra_args = {}) = 0;
   // Optional: dump the built model to a file for debugging/reuse. Not needed
@@ -167,7 +161,6 @@ inline std::unique_ptr<Verifier> make_verifier(const std::string& solver_arg, co
 #ifdef JET_WITH_SCIP
   if (solver_arg == "scip") return std::make_unique<ScipVerifier>(vnnlib_path, onnx_path);
 #endif
-  // "cpu"/"fbarebones" are handled directly in jet.cpp, not through here.
   return nullptr;
 }
 
@@ -188,12 +181,6 @@ inline std::string available_solvers() {
 #endif
 #ifdef JET_WITH_SCIP
   names.push_back("scip");
-#endif
-#ifdef JET_WITH_CPU_SOLVER
-  names.push_back("cpu");
-#endif
-#ifdef JET_WITH_FBAREBONES
-  names.push_back("fbarebones");
 #endif
   std::string result;
   for (size_t i = 0; i < names.size(); ++i) {

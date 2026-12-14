@@ -7,8 +7,13 @@
 #include "common_solving.hpp"
 #include "memory_gpu.hpp"
 #include "lala/light_branch.hpp"
+/** For `-split_on relu`. */
+#include "relu_split.hpp"
+#include "fbarebones_forward.hpp"
 #include <mutex>
 #include <thread>
+#include <type_traits>
+#include <utility>
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -36,8 +41,8 @@ namespace bt = ::battery;
 
 #include <cuda/std/chrono>
 #include <cuda/semaphore>
-#include "lala/onnxruntime-linux-x64-gpu-1.19.2/include/onnxruntime_cxx_api.h" 
-#include <cuda_runtime.h>
+// #include "lala/onnxruntime-linux-x64-gpu-1.19.2/include/onnxruntime_cxx_api.h" 
+// #include <cuda_runtime.h>
 
 #endif
 
@@ -72,10 +77,20 @@ struct UnifiedData {
   /** The memory configuration of each block. */
   MemoryConfig mem_config;
 
+  /** For `-split_on relu`: the variables `p` of the bytecodes `y = max(p, 0)`, in the order of the
+   * bytecodes (`relu_pre_activations`). */
+  bt::vector<int, ConcurrentAllocator> relu_pre;
+
+  /** For `-forward_only`: the direction of each bytecode (`fbarebones_forward::analyze`), empty
+   * otherwise. */
+  bt::vector<uint8_t, ConcurrentAllocator> forward_dir;
+
   UnifiedData(const CP<FItv>& cp, MemoryConfig mem_config)
    : root(GridCP::tag_gpu_block_copy{}, false, cp)
    , stop(false)
    , mem_config(mem_config)
+   , relu_pre()
+   , forward_dir()
   {
     size_t num_subproblems = 1;
     num_subproblems <<= root.config.subproblems_power;
@@ -90,48 +105,21 @@ using bound_type = typename FItv::LB::value_type;
 using UB = FUB<bound_type, bt::atomic_memory_grid>;
 using strategies_type = bt::vector<StrategyType<bt::global_allocator>, bt::global_allocator>;
 
+/** Whether the PIR of lala-pc has `fdeduce_v2` (`-pir_fdeduce v2`); without it, `-pir_fdeduce v2` falls
+ * back to `fdeduce`, so that Turbo still compiles with a lala-pc that predates it. */
+template <class P, class = void>
+struct has_fdeduce_v2 : std::false_type {};
+
+template <class P>
+struct has_fdeduce_v2<P, std::void_t<decltype(std::declval<P&>().fdeduce_v2(0, 0.0f))>> : std::true_type {};
+
 /** Data private to a single block. */
 struct BlockData {
   /** The store of variables at the root of the current subproblem. */
   abstract_ptr<VStore<FItv, bt::global_allocator>> root_store;
 
-  // inner box
+  // inner box 
   abstract_ptr<VStore<FItv, bt::global_allocator>> inner_box;
-
-  /** Meet-free forward inclusion test (Definition `def-verify`).
-   *
-   * `verify_store`/`verify_iprop` and `postcondition_store`/`postcondition_iprop`
-   * are built directly from `unified_data.root.verify_store`/`verify_iprop`
-   * and `.postcondition_store`/`.postcondition_iprop` (see `allocate()`) --
-   * TWO INDEPENDENT store/propagator pairs, told host-side (in
-   * `GridCP::setup_verification_oracle`, common_solving.hpp) with ONLY the
-   * network's own equations and ONLY the postcondition's own atoms,
-   * respectively. Neither ever sees the other side's atoms: `verify_iprop`'s
-   * bytecodes are 100% network-derived (no boundary index needed -- ALL of
-   * them get run forward), and `postcondition_iprop`'s bytecodes are 100%
-   * postcondition-derived. This avoids both failure modes a single, combined
-   * `iprop` has: `PIR::deduce` sorting bytecodes by operator (destroying any
-   * notion of a contiguous "network vs postcondition" index range), and a
-   * simple bound postcondition atom (e.g. `Y_0 >= c`) being silently absorbed
-   * into a shared store's domain at TELL time (reproducing the meet-based
-   * collapse of Example `ex-phantom` before `fdeduce` even runs).
-   *
-   * `verify_store` does NOT share `store`'s `aty()`/`AVar` numbering (they are
-   * genuinely independent), so `strat.vars[i]` cannot be used to index into
-   * it directly -- `unified_data.root.verify_input_map` (see `allocate()`)
-   * gives the corresponding `AVar` for each strategy variable. After the
-   * forward-only fixpoint on `verify_iprop`, the shared (output) variables'
-   * computed domains are copied into `postcondition_store` via
-   * `unified_data.root.shared_var_map_verify`/`shared_var_map_postcondition`,
-   * and the postcondition is certified via `is_fsolution` over ALL of
-   * `postcondition_iprop`'s bytecodes. `has_verify_oracle` mirrors
-   * `GridCP::has_verify_oracle`: if it's false, we conservatively never
-   * declare `sat` rather than fall back to the old, unsound check. */
-  abstract_ptr<FStore> verify_store;
-  abstract_ptr<FProp> verify_iprop;
-  abstract_ptr<FStore> postcondition_store;
-  abstract_ptr<FProp> postcondition_iprop;
-  bool has_verify_oracle;
 
   /** The current store of variables.
    * We use a `pool_allocator`, this allows to easily switch between global memory and shared memory, if the store of variables can fit inside.
@@ -183,14 +171,15 @@ struct BlockData {
   cuda::std::chrono::system_clock::time_point start_time;
 
   /** The gradients from the neural network. */
-  float* h_gradients;
-  float* h_mid_gradients;
+  // float* h_gradients;
+  // float* h_mid_gradients;
   // float* h_lb_gradients;
   // float* h_ub_gradients;
-  int num_h_gradients;
+  // int num_h_gradients;
 
-  /* For underapproximation search strategy. */
-  bool is_uass;
+  /** The depth of the first decision of the current path that underapproximates (fixes a variable to
+   * a point), -1 if there is none: a failure below it is counted in `unknowns` (see `uass.hpp`). */
+  int uass_depth;
 
   __device__ BlockData()
    : subproblem_idx(0)
@@ -198,12 +187,12 @@ struct BlockData {
    , next_unassigned_var(0)
    , decisions(5000)
    , depth(0)
-   , h_gradients(nullptr)
+  //  , h_gradients(nullptr)
   //  , h_mid_gradients(nullptr)
   //  , h_lb_gradients(nullptr)
   //  , h_ub_gradients(nullptr)
   //  , num_h_gradients(0)
-   , is_uass(false)
+   , uass_depth(-1)
   {}
 
   __device__ void allocate(const UnifiedData& unified_data, const GridData& grid_data, unsigned char* shared_mem) {
@@ -219,32 +208,15 @@ struct BlockData {
       inner_box = bt::make_shared<VStore<FItv, bt::global_allocator>, bt::global_allocator>(u_store);
       store = bt::allocate_shared<FStore, bt::pool_allocator>(store_allocator, u_store, store_allocator);
       iprop = bt::allocate_shared<FProp, bt::pool_allocator>(prop_allocator, u_iprop, store, prop_allocator);
-      has_verify_oracle = unified_data.root.has_verify_oracle;
-      if(has_verify_oracle) {
-        /** Built from `unified_data.root.verify_store`/`.verify_iprop` and
-         * `.postcondition_store`/`.postcondition_iprop` -- TWO INDEPENDENT
-         * store/propagator pairs (told host-side with only the network's own
-         * equations, and only the postcondition's own atoms, respectively;
-         * see `GridCP::setup_verification_oracle`). See the NOTE on
-         * `verify_store`/`verify_iprop`'s declaration above for why they must
-         * NOT be derived from `u_store`/`u_iprop`. */
-        const auto& u_verify_store = *(unified_data.root.verify_store);
-        const auto& u_verify_iprop = *(unified_data.root.verify_iprop);
-        const auto& u_postcondition_store = *(unified_data.root.postcondition_store);
-        const auto& u_postcondition_iprop = *(unified_data.root.postcondition_iprop);
-        verify_store = bt::allocate_shared<FStore, bt::pool_allocator>(store_allocator, u_verify_store, store_allocator);
-        verify_iprop = bt::allocate_shared<FProp, bt::pool_allocator>(prop_allocator, u_verify_iprop, verify_store, prop_allocator);
-        postcondition_store = bt::allocate_shared<FStore, bt::pool_allocator>(store_allocator, u_postcondition_store, store_allocator);
-        postcondition_iprop = bt::allocate_shared<FProp, bt::pool_allocator>(prop_allocator, u_postcondition_iprop, postcondition_store, prop_allocator);
-      }
-      num_h_gradients = u_store.vars(); // only take input neurons.
-      size_t gradient_bytes = sizeof(float) * static_cast<size_t>(num_h_gradients) * 4;
-      void* gradient_mem = bt::global_allocator{}.allocate(gradient_bytes);
-      h_gradients = static_cast<float*>(gradient_mem);
+      
+      // num_h_gradients = u_store.vars(); // only take input neurons.
+      // size_t gradient_bytes = sizeof(float) * static_cast<size_t>(num_h_gradients) * 4;
+      // void* gradient_mem = bt::global_allocator{}.allocate(gradient_bytes);
+      // h_gradients = static_cast<float*>(gradient_mem);
       // h_mid_gradients = h_gradients + num_h_gradients;
       // h_lb_gradients = h_mid_gradients + num_h_gradients;
       // h_ub_gradients = h_lb_gradients + num_h_gradients;
-      is_uass = false;
+      uass::reset(*this);
     }
   }
 
@@ -254,10 +226,6 @@ struct BlockData {
       // NOTE: .reset() does not work because it does not reset the allocator, which is itself allocated in global memory.
       store = abstract_ptr<FStore>();
       iprop = abstract_ptr<FProp>();
-      verify_store = abstract_ptr<FStore>();
-      verify_iprop = abstract_ptr<FProp>();
-      postcondition_store = abstract_ptr<FStore>();
-      postcondition_iprop = abstract_ptr<FProp>();
     }
   }
 
@@ -291,7 +259,7 @@ struct BlockData {
         }
         case VariableOrder::GRA_ANTI_FIRST_FAIL: {
           lattice_smallest_split(has_changed, idx, strategies[i], epsilon,
-            [&](const FItv& u, int g_idx) { return LB2(battery::mul_up(u.width().ub().value(), h_gradients[g_idx])); });
+            [&](const FItv& u, int g_idx) { return LB2(u.width().ub().value()); });
           break;
         }
         case VariableOrder::LARGEST: {
@@ -342,7 +310,7 @@ struct BlockData {
       __syncthreads();
       for(int i = next_unassigned_var + threadIdx.x; i < n; i += blockDim.x) {
         const auto& dom = (*store)[split_in_store ? i : strategy.vars[i].vid()];
-        if(dom.width().ub().value() > epsilon && !dom.lb().is_top() && !dom.ub().is_top()) {
+        if(uass::splittable(dom, epsilon)) {
           if(idx.meet(local::ZUB(split_in_store ? i : strategy.vars[i].vid()))) {
             has_changed = true;
           }
@@ -386,7 +354,7 @@ struct BlockData {
       __syncthreads();
       for(int i = next_unassigned_var + threadIdx.x; i < n; i += blockDim.x) {
         const auto& dom = (*store)[split_in_store ? i : strategy.vars[i].vid()];
-        if(dom.width().ub().value() > epsilon && !dom.lb().is_top() && !dom.ub().is_top()) {
+        if(uass::splittable(dom, epsilon)) {
         //if (dom.lb().value() != dom.ub().value() && !dom.lb().is_top() && !dom.ub().is_top()) {
           if(value.meet(f(dom, strategy.vars[i].vid()))) {
             has_changed = true;
@@ -405,7 +373,6 @@ struct BlockData {
         next_unassigned_var = idx.value();
         idx = n;
         has_changed = true;
-	      is_uass = false;
       }
       __syncthreads();
       // This fixpoint loop is not strictly necessary.
@@ -417,7 +384,7 @@ struct BlockData {
         __syncthreads();
         for(int i = next_unassigned_var + threadIdx.x; i < n; i += blockDim.x) {
           const auto& dom = (*store)[split_in_store ? i : strategy.vars[i].vid()];
-          if(dom.width().ub().value() > epsilon && !dom.lb().is_top() && !dom.ub().is_top() && f(dom,strategy.vars[i].vid()) == value) {
+          if(uass::splittable(dom, epsilon) && f(dom,strategy.vars[i].vid()) == value) {
             if(idx.meet(local::ZUB(strategy.vars[i].vid()))) {
               has_changed = true;
             }
@@ -437,40 +404,56 @@ struct BlockData {
       return;
     }
 
-    /*
-      Original search stategy. When using SPLIT && all widths <= epsilon, we check the solution with midpoints.
-    */
+    /** `SPLIT` on a box of width at most `epsilon` (no variable of the strategy is wider): the
+     * underapproximation tries the middle of the box, all the variables at once (`uass.hpp`).
+     *   - The middles are written in the store, not in the decisions: the decision has a single child,
+     *     the current domain of a variable, so that the search never comes back to this node for
+     *     another child. With the two children of `push_decision(SPLIT)`, both points `[m0, m0]`, the
+     *     right child was explored with the store restored from the decisions only, that is with
+     *     `x0 = m0` alone (the other middles are lost): its failure proved the box empty (unsound
+     *     `unsat`), and otherwise the same split was repeated forever.
+     *   - The decision marks the node as underapproximated (`push_decision(SPLIT)` reset `is_uass`, so
+     *     a failure of the middle was a proof).
+     *   - All the variables are fixed, from the first one: those before `next_unassigned_var` are not
+     *     split any more (their width is at most `epsilon`), but are not points either, and the node is
+     *     a solution only when all of them are points.
+     * A variable without finite bounds has no middle and is left as it is: the node is then not a
+     * solution, and the next split finds nothing to branch on (the search is not exhaustive). */
     if(strategy.val_order == ValueOrder::SPLIT){
       if(threadIdx.x == 0){
         has_changed = false;
       }
       __syncthreads();
-      for(int i = next_unassigned_var + threadIdx.x; i < n; i += blockDim.x){
+      for(int i = threadIdx.x; i < n; i += blockDim.x){
         const auto& dom = (*store)[split_in_store ? i : strategy.vars[i].vid()];
-        if(dom.width().ub().value() <= epsilon && dom.lb().value() != dom.ub().value() && !dom.lb().is_top() && !dom.ub().is_top()){
+        if(uass::in_epsilon_box(dom, epsilon)){
           has_changed = true;
         }
       }
       __syncthreads();
       if(has_changed) {
-        for(int i = next_unassigned_var + threadIdx.x; i < n; i += blockDim.x){
+        for(int i = threadIdx.x; i < n; i += blockDim.x){
           AVar var = split_in_store ? AVar{store->aty(), i} : strategy.vars[i];
           const auto& dom = (*store)[var.vid()];
-          auto mid = battery::midpoint(dom.lb().value(), dom.ub().value());
-          store->embed(var, FItv(mid, mid));
+          if(dom.lb().value() != dom.ub().value() && !dom.lb().is_top() && !dom.ub().is_top()) {
+            auto mid = battery::midpoint(dom.lb().value(), dom.ub().value());
+            store->embed(var, FItv(mid, mid));
+          }
         }
         __syncthreads();
         if(threadIdx.x == 0){
-          is_uass = true;
-          push_decision(strategy.val_order, strategy.vars[0], epsilon);
+          AVar var = split_in_store ? AVar{store->aty(), 0} : strategy.vars[0];
+          const auto& dom = (*store)[var.vid()];
+          uass::push_point_decision(*this, var, FItv(dom.lb().value(), dom.ub().value()));
         }
       }
       return;
     }
 
-    /*
-    Underapproximation search strategy.
-    */
+    /** The underapproximation of the other value orders (`push_decision`): one variable of width at
+     * most `epsilon`, chosen by the variable order among all the variables of the strategy (from the
+     * first one, see `SPLIT` above). The decision is marked as an underapproximation whatever the value
+     * order (e.g. `REVERSE_SPLIT`, which splits the domain in two), as before. */
     if(threadIdx.x == 0){
       has_changed = true;
     }
@@ -481,9 +464,9 @@ struct BlockData {
         has_changed = false;
       }
       __syncthreads();
-      for(int i = next_unassigned_var + threadIdx.x; i < n; i += blockDim.x) {
+      for(int i = threadIdx.x; i < n; i += blockDim.x) {
         const auto& dom = (*store)[split_in_store ? i : strategy.vars[i].vid()];
-        if(dom.width().ub().value() <= epsilon && dom.lb().value() != dom.ub().value() && !dom.lb().is_top() && !dom.ub().is_top()){
+        if(uass::in_epsilon_box(dom, epsilon)){
           if(value.meet(f(dom, strategy.vars[i].vid()))){
             has_changed = true;
           }
@@ -500,7 +483,7 @@ struct BlockData {
         next_unassigned_var = idx.value();
         idx = n;
         has_changed = true;
-	      is_uass = true;
+        uass::mark(*this);
       }
       __syncthreads();
       while(has_changed) {
@@ -509,7 +492,7 @@ struct BlockData {
         __syncthreads();
         for(int i = next_unassigned_var + threadIdx.x; i < n; i += blockDim.x) {
           const auto& dom = (*store)[split_in_store ? i : strategy.vars[i].vid()];
-          if(dom.width().ub().value() <= epsilon && dom.lb().value() != dom.ub().value() && !dom.lb().is_top() && !dom.ub().is_top() && f(dom, strategy.vars[i].vid()) == value){
+          if(uass::in_epsilon_box(dom, epsilon) && f(dom, strategy.vars[i].vid()) == value){
             if(idx.meet(local::ZUB(strategy.vars[i].vid()))){
               has_changed = true;
             }
@@ -556,7 +539,7 @@ struct BlockData {
     for(int i = threadIdx.x; i < n; i += blockDim.x) {
       const int dom_id = split_in_store ? i : strategy.vars[i].vid();
       const auto& dom = (*store)[dom_id];
-      if(dom.width().ub().value() > epsilon && E[dom_id] && !dom.lb().is_top() && !dom.ub().is_top()) {
+      if(uass::splittable(dom, epsilon) && E[dom_id]) {
         if(idx.meet(local::ZUB(i))) {
           has_changed = true;
           break;
@@ -589,11 +572,15 @@ struct BlockData {
     // bound_type half = battery::div_up(width, bound_type{2.0});
     // bound_type mid = battery::add_up(dom.lb().value(), half);
     bound_type mid = battery::midpoint(dom.lb().value(), dom.ub().value());
+    /** The underapproximation of `LB_SPLIT`, `UB_SPLIT` and `MID_SPLIT` (a domain of width at most
+     * `epsilon`) tries a single point: the decision has only `children[0]`, see the ropes below. */
+    bool single_child = false;
+    /** Whether the children are points of the domain instead of covering it (`uass.hpp`). */
+    bool underapproximates = false;
     // printf("split on %d, lb = %.20f, ub = %.20f, mid = %.20f \n", decisions[depth].var.vid(), dom.lb().value(), dom.ub().value(), mid);
 
     switch(val_order) {
       case ValueOrder::SPLIT: {
-				is_uass = false;
         decisions[depth].children[0] = FItv(dom.lb(), mid);
         decisions[depth].children[1] = FItv(mid, dom.ub());
         break;
@@ -604,62 +591,60 @@ struct BlockData {
         break;
       }
       case ValueOrder::LB_SPLIT: {
-        if(dom.lb().value() != dom.ub().value() && dom.width().ub().value() <= epsilon) {
-		      is_uass = true;
+        if(uass::in_epsilon_box(dom, epsilon)) {
+          underapproximates = true;
+          single_child = true;
           decisions[depth].children[0] = FItv(dom.lb().value(), dom.lb().value());
         }
         else {
-		      is_uass = false;
           decisions[depth].children[0] = FItv(dom.lb(), mid);
           decisions[depth].children[1] = FItv(mid, dom.ub());
         }
 	      break;
       }
       case ValueOrder::UB_SPLIT: {
-        if(dom.lb().value() != dom.ub().value() && dom.width().ub().value() <= epsilon) {
-		      is_uass = true;
+        if(uass::in_epsilon_box(dom, epsilon)) {
+          underapproximates = true;
+          single_child = true;
           decisions[depth].children[0] = FItv(dom.ub().value(), dom.ub().value());
         }
         else {
-		      is_uass = false;
           decisions[depth].children[0] = FItv(dom.lb(), mid);
           decisions[depth].children[1] = FItv(mid, dom.ub());
         }
 	      break;
       }
       case ValueOrder::MID_SPLIT: {
-        if(dom.lb().value() != dom.ub().value() && dom.width().ub().value() <= epsilon) {
-		      is_uass = true;
+        if(uass::in_epsilon_box(dom, epsilon)) {
+          underapproximates = true;
+          single_child = true;
           decisions[depth].children[0] = FItv(mid, mid);
         }
         else {
-		      is_uass = false;
           decisions[depth].children[0] = FItv(dom.lb(), mid);
           decisions[depth].children[1] = FItv(mid, dom.ub());
         }
 	      break;
       }
       case ValueOrder::MID_LB_SPLIT: {
-        if(dom.lb().value() != dom.ub().value() && dom.width().ub().value() <= epsilon) {
-		      is_uass = true;
+        if(uass::in_epsilon_box(dom, epsilon)) {
+          underapproximates = true;
           decisions[depth].children[0] = FItv(mid, mid);
           decisions[depth].children[1] = FItv(dom.lb().value(), dom.lb().value());
         }
         else {
-		      is_uass = false;
           decisions[depth].children[0] = FItv(dom.lb(), mid);
           decisions[depth].children[1] = FItv(mid, dom.ub());
         }
 	      break;
       }
       case ValueOrder::MID_UB_SPLIT: {
-        if(dom.lb().value() != dom.ub().value() && dom.width().ub().value() <= epsilon) {
-		      is_uass = true;
+        if(uass::in_epsilon_box(dom, epsilon)) {
+          underapproximates = true;
           decisions[depth].children[0] = FItv(mid, mid);
           decisions[depth].children[1] = FItv(dom.ub().value(), dom.ub().value());
         }
         else {
-		      is_uass = false;
           decisions[depth].children[0] = FItv(dom.lb(), mid);
           decisions[depth].children[1] = FItv(mid, dom.ub());
         }
@@ -667,6 +652,7 @@ struct BlockData {
       }
       case ValueOrder::MIX_SPLIT: {
         // TODO: not complete yet. The current version doesn't support multiple chil nodes, only binary.
+        underapproximates = true;
         decisions[depth].children[0] = FItv(mid, mid);
         decisions[depth].children[1] = FItv(dom.lb().value(), dom.lb().value());
 	      break;
@@ -677,12 +663,24 @@ struct BlockData {
       // ValueOrder::MEDIAN is not possible with interval.
       default: assert(false); 
     }
+    if(underapproximates) {
+      uass::mark(*this);
+    }
     /** Ropes are a mechanism for fast backtracking.
      * The rope of a left node is always the depth of the right node (also its depth), because after completing the exploration of the left subtree, we must visit the right subtree (rooted at the current depth).
      * The rope of the right node is inherited from its parent, we set -1 if there is no next node to visit.
      */
     decisions[depth].ropes[0] = depth + 1;
     decisions[depth].ropes[1] = depth > 0 ? decisions[depth-1].ropes[decisions[depth-1].current_idx] : -1;
+    /** A decision with a single child: once the left subtree is explored, go where the right child would
+     * go after its own subtree, so that the right child, which does not exist, is never visited (the
+     * backtracking would otherwise embed whatever `children[1]` holds: the default `[-oo, +oo]`, or the
+     * child of an older decision of this slot). The descendants inherit this rope through `ropes[0]`.
+     * Such a decision is recognized by `ropes[0] == ropes[1]`, which never holds for two children since
+     * `ropes[1]` is at most `depth`. */
+    if(single_child) {
+      decisions[depth].ropes[0] = decisions[depth].ropes[1];
+    }
     ++depth;
     // printf("depth(%d), var = %d, children = [%lf, %lf] | [%lf, %lf], ropes = [%d, %d]\n",
     //   depth, decisions[depth-1].var.vid(),
@@ -737,14 +735,35 @@ struct GridData {
 };
 
 MemoryConfig configure_gpu_fbarebones(CP<FItv>&);
+std::vector<int> relu_pre_activations(const CP<FItv>& cp);
 __global__ void initialize_global_data(UnifiedData*, bt::unique_ptr<GridData, bt::global_allocator>*);
-__global__ void gpu_fbarebones_solve(UnifiedData*, GridData*, Ort::Session&);
+__global__ void gpu_fbarebones_solve(UnifiedData*, GridData*);
 template <class FPEngine>
 __device__ INLINE void propagate(UnifiedData& unified_data, GridData& grid_data, BlockData& block_data,
-   FPEngine& fp_engine, bool& stop, bool& has_changed, bool& is_leaf_node, Ort::Session&);
+   FPEngine& fp_engine, bool& stop, bool& has_changed, bool& is_leaf_node);
 // __device__ INLINE void back_propagation(BlockData& block_data, Ort::Session& session);
 __global__ void reduce_blocks(UnifiedData*, GridData*);
 __global__ void deallocate_global_data(bt::unique_ptr<GridData, bt::global_allocator>*);
+
+/** Branch on the current node, by all the threads: with the search strategy of the model
+ * (`BlockData::split`), or on the phase of a ReLU with `-split_on relu` (`relu_split.hpp`; `p` is split
+ * at 0). Once every ReLU has a phase, `-relu_leaf input` goes on with the search strategy of the model,
+ * and `-relu_leaf point` fixes its variables to points (`relu_split::fix_inputs`). */
+__device__ INLINE void branch(const UnifiedData& unified_data, GridData& grid_data, BlockData& block_data, bool& has_changed) {
+  const auto& config = unified_data.root.config;
+  if(config.split_on == SPLIT_ON_RELU) {
+    if(relu_split::split_relu(block_data, unified_data.relu_pre.data(),
+      static_cast<int>(unified_data.relu_pre.size()), bound_type{0}, config.relu_order))
+    {
+      return;
+    }
+    if(config.relu_leaf == RELU_LEAF_POINT) {
+      relu_split::fix_inputs<BlockData, bound_type>(block_data, has_changed, grid_data.search_strategies[block_data.current_strategy]);
+      return;
+    }
+  }
+  block_data.split(has_changed, grid_data.search_strategies, config.epsilon);
+}
 
 void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>& config) {
   if(config.print_intermediate_solutions) {
@@ -755,6 +774,12 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
   check_support_concurrent_managed_memory();
   /** We start with some preprocessing to reduce the number of variables and constraints. */
   CP<FItv> cp(config);
+  /** `-forward_only`: the simplification runs the deductions of PIR, in every direction, on the root
+   * (and uses them to eliminate variables and bytecodes), so we disable it. */
+  if(cp.config.forward_only && !cp.config.disable_simplify) {
+    printf("%% -forward_only: the simplification of the model is disabled (-disable_simplify): it runs the deductions of the bytecodes in every direction on the root. Use -disable_simplify to compare with the fixpoint.\n");
+    cp.config.disable_simplify = true;
+  }
   cp.preprocess();
   if(cp.iprop->is_bot()) {
     cp.print_final_solution();
@@ -762,16 +787,122 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
     return;
   }
 
+  if(cp.config.pir_fdeduce == 2 && !has_fdeduce_v2<FProp>::value) {
+    printf("%% WARNING: -pir_fdeduce v2 needs PIR::fdeduce_v2, which this version of lala-pc does not have: using v1.\n");
+    cp.config.pir_fdeduce = 1;
+  }
+
+  /** The symbolic bounds (`-jet_symbolic`, `jet_symbolic.hpp`) are computed by `-arch jet` only. */
+  if(cp.config.jet_symbolic) {
+    printf("%% WARNING: -jet_symbolic is only supported by -arch jet, it is ignored.\n");
+    cp.config.jet_symbolic = false;
+  }
+  /** `-jet_interval_prop` selects the interval propagation of `-arch jet`; with `-arch fbarebones`,
+   * `-forward_only` gives the forward propagation of the bytecodes. */
+  if(cp.config.jet_leaf_check != JET_LEAF_STRICT) {
+    printf("%% WARNING: -jet_leaf_check is only supported by -arch jet, it is ignored.\n");
+    cp.config.jet_leaf_check = JET_LEAF_STRICT;
+  }
+  if(cp.config.jet_disjuncts != JET_DISJUNCTS_INTERLEAVED) {
+    printf("%% WARNING: -jet_disjuncts is only supported by -arch jet (fbarebones searches the disjunctions of the property in one tree), it is ignored.\n");
+    cp.config.jet_disjuncts = JET_DISJUNCTS_INTERLEAVED;
+  }
+  if(cp.config.jet_candidates) {
+    printf("%% WARNING: -jet_candidates is only supported by -arch jet, it is ignored.\n");
+    cp.config.jet_candidates = false;
+  }
+  if(cp.config.jet_backward != JET_BACKWARD_OFF) {
+    printf("%% WARNING: -jet_backward is only supported by -arch jet, it is ignored.\n");
+    cp.config.jet_backward = JET_BACKWARD_OFF;
+  }
+  if(cp.config.jet_linear != JET_LINEAR_BOTH) {
+    printf("%% WARNING: -jet_linear is only supported by -arch jet, it is ignored.\n");
+    cp.config.jet_linear = JET_LINEAR_BOTH;
+  }
+  if(cp.config.under != UNDER_JET) {
+    printf("%% WARNING: -under is only supported by -arch jet, it is ignored.\n");
+    cp.config.under = UNDER_JET;
+  }
+  if(cp.config.jet_interval_prop != JET_INTERVAL_FIXPOINT) {
+    printf("%% WARNING: -jet_interval_prop is only supported by -arch jet, it is ignored (use -forward_only for a forward propagation of the bytecodes).\n");
+    cp.config.jet_interval_prop = JET_INTERVAL_FIXPOINT;
+  }
+  /** `-forward_only`: the direction of each bytecode (`fbarebones_forward.hpp`). */
+  fbarebones_forward::Analysis forward;
+  if(cp.config.forward_only) {
+    forward = fbarebones_forward::analyze(cp);
+    cp.stats.print_stat("forward_only_network_bytecodes", forward.network);
+    cp.stats.print_stat("forward_only_property_bytecodes", forward.property);
+    cp.stats.print_stat("forward_only_onto_x", forward.onto[fbarebones_forward::ONTO_X]);
+    cp.stats.print_stat("forward_only_onto_y", forward.onto[fbarebones_forward::ONTO_Y]);
+    cp.stats.print_stat("forward_only_onto_z", forward.onto[fbarebones_forward::ONTO_Z]);
+    cp.stats.print_stat("forward_only_copies", forward.copies);
+    cp.stats.print_stat("forward_only_outputs", forward.outputs);
+    cp.stats.print_stat("forward_only_outputs_reached", forward.outputs_reached);
+    if(forward.outputs == 0 || forward.outputs_reached < forward.outputs) {
+      printf("%% WARNING: -forward_only: %d of the %d output neurons Y_* are computed by the bytecodes from the inputs; the bytecodes of the others keep all their projections.\n",
+        forward.outputs_reached, forward.outputs);
+    }
+  }
+
+  /** `-split_on relu`: the pre-activations of the ReLUs of the model. */
+  std::vector<int> relu_pre;
+  /** The choices by score of the ReLUs and the inputs are those of `-arch jet` (`jet_abs.hpp`). */
+  if(cp.config.split_on == SPLIT_ON_MIXED) {
+    printf("%% WARNING: -split_on mixed is only available with -arch jet, the search splits the inputs.\n");
+    cp.config.split_on = SPLIT_ON_INPUT;
+  }
+  if(cp.config.relu_order == RELU_ORDER_SMEAR || cp.config.relu_order == RELU_ORDER_ABS) {
+    if(cp.config.split_on == SPLIT_ON_RELU) {
+      printf("%% WARNING: -relu_order %s is only available with -arch jet, the ReLUs are split in the order of the model (earliest).\n",
+        name_of_relu_order(cp.config.relu_order));
+    }
+    cp.config.relu_order = RELU_ORDER_EARLIEST;
+  }
+  if(cp.config.split_on == SPLIT_ON_RELU) {
+    relu_pre = relu_pre_activations(cp);
+    if(relu_pre.empty()) {
+      printf("%% WARNING: -split_on relu: the model has no ReLU `y = max(p, 0)`, the search follows its strategy.\n");
+      cp.config.split_on = SPLIT_ON_INPUT;
+    }
+    else {
+      cp.stats.print_stat("relu_split_relus", static_cast<int>(relu_pre.size()));
+      const auto& strategies = cp.split->strategies_();
+      const bool point = cp.config.relu_leaf == RELU_LEAF_POINT;
+      for(int i = 0; point && i < static_cast<int>(strategies.size()); ++i) {
+        if(!relu_split::is_leaf_value_order(strategies[i].val_order)) {
+          printf("%% WARNING: -split_on relu -relu_leaf point: the value order %s does not fix the inputs of the leaves, they are fixed as with split (all at their middle).\n",
+            string_of_value_order(strategies[i].val_order));
+        }
+      }
+      if(cp.config.verbose_solving >= 1 && strategies.size() > 0) {
+        const auto& main = strategies[strategies.size() - 1];
+        printf("%% -split_on relu: the search splits the phase of %d ReLUs (-relu_order %s), then %s the inputs with %s and %s.\n",
+          static_cast<int>(relu_pre.size()), name_of_relu_order(cp.config.relu_order),
+          point ? "fixes" : "splits (-relu_leaf input)",
+          string_of_variable_order(main.var_order), string_of_value_order(main.val_order));
+      }
+    }
+  }
+
   MemoryConfig mem_config = configure_gpu_fbarebones(cp);
   auto unified_data = bt::make_unique<UnifiedData, ConcurrentAllocator>(cp, mem_config);
+  unified_data->relu_pre.resize(relu_pre.size());
+  for(size_t i = 0; i < relu_pre.size(); ++i) {
+    unified_data->relu_pre[i] = relu_pre[i];
+  }
+  unified_data->forward_dir.resize(forward.direction.size());
+  for(size_t i = 0; i < forward.direction.size(); ++i) {
+    unified_data->forward_dir[i] = forward.direction[i];
+  }
   auto grid_data = bt::make_unique<bt::unique_ptr<GridData, bt::global_allocator>, ConcurrentAllocator>();
   initialize_global_data<<<1,1>>>(unified_data.get(), grid_data.get());
-  Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "nnv");
-  Ort::SessionOptions session_options;
-  OrtCUDAProviderOptions cuda_options;
-  cuda_options.device_id = 0; 
-  session_options.AppendExecutionProvider_CUDA(cuda_options);
-  Ort::Session session(env, config.onnx_path.data(), session_options);
+  // Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "nnv");
+  // Ort::SessionOptions session_options;
+  // OrtCUDAProviderOptions cuda_options;
+  // cuda_options.device_id = 0; 
+  // session_options.AppendExecutionProvider_CUDA(cuda_options);
+  // Ort::Session session(env, config.onnx_path.data(), session_options);
   CUDAEX(cudaDeviceSynchronize());
   /** We wait that either the solving is interrupted, or that all threads have finished. */
   /** Block the signal CTRL-C to notify the threads if we must exit. */
@@ -780,7 +911,7 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
     <<<static_cast<unsigned int>(cp.stats.num_blocks),
       CUDA_THREADS_PER_BLOCK,
       mem_config.shared_bytes>>>
-    (unified_data.get(), grid_data->get(), session);
+    (unified_data.get(), grid_data->get());
   auto now = std::chrono::steady_clock::now();
   int64_t time_to_kernel_start = std::chrono::duration_cast<std::chrono::nanoseconds>(now - start).count();
   bool interrupted = wait_solving_ends(unified_data->stop, unified_data->root, start);
@@ -808,6 +939,9 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
   if (uroot.stats.solutions > 0) printf("sat\n");
   else if (uroot.stats.unknowns > 0) printf("unknown\n");
   else if (interrupted) printf("timeout\n");
+  /** Some subtrees were skipped (e.g. an input without finite bounds cannot be split), so the absence
+   * of a counterexample proves nothing. */
+  else if (!uroot.stats.exhaustive) printf("unknown\n");
   else printf("unsat\n");
   deallocate_global_data<<<1,1>>>(grid_data.get());
   CUDAEX(cudaDeviceSynchronize());
@@ -855,30 +989,12 @@ MemoryConfig configure_gpu_fbarebones(CP<FItv>& cp) {
    * */
   size_t store_bytes = gpu_sizeof<FStore>() + gpu_sizeof<abstract_ptr<FStore>>() + cp.store->vars() * gpu_sizeof<FItv>();
   size_t iprop_bytes = gpu_sizeof<FProp>() + gpu_sizeof<abstract_ptr<FProp>>() + cp.iprop->num_deductions() * gpu_sizeof<bytecode_type>() + gpu_sizeof<typename FProp::bytecodes_type>();
-  /** Meet-free forward inclusion test (Definition `def-verify`): each block
-   * additionally owns a `verify_store`/`verify_iprop` pair (told with ONLY
-   * the network's own equations) and a `postcondition_store`/
-   * `postcondition_iprop` pair (told with ONLY the postcondition's own
-   * atoms) -- two genuinely independent domains, budgeted from their OWN
-   * sizes, not `store`/`iprop`'s. */
-  size_t verify_store_bytes = 0;
-  size_t verify_iprop_bytes = 0;
-  size_t postcondition_store_bytes = 0;
-  size_t postcondition_iprop_bytes = 0;
-  if(cp.has_verify_oracle) {
-    verify_store_bytes = gpu_sizeof<FStore>() + gpu_sizeof<abstract_ptr<FStore>>() + cp.verify_store->vars() * gpu_sizeof<FItv>();
-    verify_iprop_bytes = gpu_sizeof<FProp>() + gpu_sizeof<abstract_ptr<FProp>>() + cp.verify_iprop->num_deductions() * gpu_sizeof<bytecode_type>() + gpu_sizeof<typename FProp::bytecodes_type>();
-    postcondition_store_bytes = gpu_sizeof<FStore>() + gpu_sizeof<abstract_ptr<FStore>>() + cp.postcondition_store->vars() * gpu_sizeof<FItv>();
-    postcondition_iprop_bytes = gpu_sizeof<FProp>() + gpu_sizeof<abstract_ptr<FProp>>() + cp.postcondition_iprop->num_deductions() * gpu_sizeof<bytecode_type>() + gpu_sizeof<typename FProp::bytecodes_type>();
-  }
   // size_t gradient_bytes = sizeof(float) * static_cast<size_t>(cp.store->vars()) * 4;
   size_t mem_per_block = gpu_sizeof<BlockData>()
     + store_bytes * size_t{3}  // current, root, best.
     + store_bytes * size_t{2}  // search strategies
     + iprop_bytes * size_t{2}
-    + verify_store_bytes + verify_iprop_bytes  // verify_store + verify_iprop
-    + postcondition_store_bytes + postcondition_iprop_bytes  // postcondition_store + postcondition_iprop
-    + cp.iprop->num_deductions() * size_t{4} * gpu_sizeof<bound_type>()  // fixpoint engine (verify's own fixpoint is a plain hand-rolled loop, no extra engine to budget)
+    + cp.iprop->num_deductions() * size_t{4} * gpu_sizeof<bound_type>()  // fixpoint engine
     // + gradient_bytes
     + (gpu_sizeof<bound_type>() + gpu_sizeof<LightBranch<FItv>>()) * size_t{MAX_SEARCH_DEPTH};
   // size_t estimated_global_mem = gpu_sizeof<UnifiedData>() + store_bytes * size_t{5} + iprop_bytes + gradient_bytes +
@@ -910,24 +1026,49 @@ MemoryConfig configure_gpu_fbarebones(CP<FItv>& cp) {
     cp.stats.print_memory_statistics(cp.config.verbose_solving, "stack_memory", total_stack_size);
   }
 
-  /** V. Configure the shared memory size.
-   * `store_allocator`/`prop_allocator` (see `BlockData::allocate`) are each a
-   * SINGLE pool per block, drawn from for `store`/`iprop` AND (when the
-   * verify oracle is available) `verify_store`+`postcondition_store` /
-   * `verify_iprop`+`postcondition_iprop` -- the pool's budget must cover all
-   * of them, not just `store`/`iprop` alone. */
-  size_t total_store_bytes = store_bytes + verify_store_bytes + postcondition_store_bytes;
-  size_t total_prop_bytes = iprop_bytes + verify_iprop_bytes + postcondition_iprop_bytes;
+  /** V. Configure the shared memory size. */
   int blocks_per_sm = std::max(1, (cp.stats.num_blocks + deviceProp.multiProcessorCount - 1) / deviceProp.multiProcessorCount);
   MemoryConfig mem_config;
   if(config.only_global_memory) {
-    mem_config = MemoryConfig(total_store_bytes, total_prop_bytes);
+    mem_config = MemoryConfig(store_bytes, iprop_bytes);
   }
   else {
-    mem_config = MemoryConfig((void*) gpu_fbarebones_solve, config.verbose_solving, blocks_per_sm, total_store_bytes, total_prop_bytes);
+    mem_config = MemoryConfig((void*) gpu_fbarebones_solve, config.verbose_solving, blocks_per_sm, store_bytes, iprop_bytes);
   }
   mem_config.print_mzn_statistics(config, cp.stats);
   return mem_config;
+}
+
+/** For `-split_on relu`: the variables `p` of the ReLUs of the ternarized model, the bytecodes
+ * `y = max(p, c)` whose operand `c` is a constant 0 (a variable fixed to 0 at the root) and `p` is not
+ * a constant, in the order of the bytecodes, each variable once. */
+std::vector<int> relu_pre_activations(const CP<FItv>& cp) {
+  const auto& store = *cp.store;
+  auto is_zero = [&](int v) {
+    const auto& d = store[v];
+    return !d.lb().is_top() && !d.ub().is_top() && d.lb().value() == 0 && d.ub().value() == 0;
+  };
+  auto is_constant = [&](int v) {
+    const auto& d = store[v];
+    return !d.lb().is_top() && !d.ub().is_top() && d.lb().value() == d.ub().value();
+  };
+  std::vector<int> pre;
+  std::vector<char> seen(static_cast<size_t>(store.vars()), 0);
+  const int n = static_cast<int>(cp.iprop->num_deductions());
+  for(int i = 0; i < n; ++i) {
+    const auto bc = cp.iprop->load_deduce(i);
+    if(bc.op != lala::MAX) { continue; }
+    const int y = bc.y.vid();
+    const int z = bc.z.vid();
+    int p = -1;
+    if(is_zero(z) && !is_constant(y)) { p = y; }
+    else if(is_zero(y) && !is_constant(z)) { p = z; }
+    if(p >= 0 && !seen[p]) {
+      seen[p] = 1;
+      pre.push_back(p);
+    }
+  }
+  return pre;
 }
 
 __global__ void initialize_global_data(
@@ -942,7 +1083,7 @@ __global__ void initialize_global_data(
     block_data.timer = block_data.stats.stop_timer(Timer::KIND, block_data.timer); \
   }
 
-__global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_data, Ort::Session& session) {
+__global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_data) {
   extern __shared__ unsigned char shared_mem[];
   auto& config = unified_data->root.config;
   BlockData& block_data = grid_data->blocks[blockIdx.x];
@@ -954,12 +1095,6 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
 
   block_data.allocate(*unified_data, *grid_data, shared_mem);
   __syncthreads();
-  if(threadIdx.x == 0 && blockIdx.x == 0) {
-    printf("[DEBUG] right after allocate(): verify_iprop.num_deductions=%d (ptr=%p), postcondition_iprop.num_deductions=%d (ptr=%p), has_verify_oracle=%d\n",
-      block_data.verify_iprop->num_deductions(), (void*)block_data.verify_iprop.get(),
-      block_data.postcondition_iprop->num_deductions(), (void*)block_data.postcondition_iprop.get(),
-      (int)block_data.has_verify_oracle);
-  }
   FProp& iprop = *block_data.iprop;
 #ifdef TURBO_NO_ENTAILED_PROP_REMOVAL
   __shared__ BlockAsynchronousFixpointGPU<true> fp_engine;
@@ -967,15 +1102,6 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
   __shared__ FixpointSubsetGPU<BlockAsynchronousFixpointGPU<true>, bt::global_allocator, CUDA_THREADS_PER_BLOCK> fp_engine;
   fp_engine.init(iprop.num_deductions());
 #endif
-  /** Meet-free forward inclusion test (Definition `def-verify`): `verify_iprop`
-   * is checked to a fixpoint via a plain hand-rolled loop (see `propagate`'s
-   * verify branch below), NOT a second `FixpointSubsetGPU` instance. That
-   * generic engine's entailed-propagator-subset tracking is unneeded here --
-   * `verify_iprop` is a small, purely-forward, feedforward propagator set
-   * checked once per candidate, not repeatedly re-run over many search nodes
-   * like the main `iprop` is -- and instantiating a second full copy of it
-   * inside this already near-the-limit kernel (see this file's header
-   * comment) caused a severe build-time regression. */
   /** This shared variable is necessary to avoid multiple threads to read into `unified_data.stop.test()`,
    * potentially reading different values and leading to deadlock. */
   __shared__ bool stop;
@@ -1004,6 +1130,10 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
     block_data.current_strategy = 0;
     block_data.next_unassigned_var = 0;
     block_data.depth = 0;
+    /** A subproblem starts with no underapproximation (`uass.hpp`). */
+    if(threadIdx.x == 0) {
+      uass::reset(block_data);
+    }
     unified_data->root.store->copy_to(group, *block_data.store);
 #ifndef TURBO_NO_ENTAILED_PROP_REMOVAL
     fp_engine.reset(iprop.num_deductions());
@@ -1019,17 +1149,17 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
     __syncthreads();
     while(remaining_depth > 0 && !is_leaf_node && !stop) {
       __syncthreads();
-      propagate(*unified_data, *grid_data, block_data, fp_engine, stop, has_changed, is_leaf_node, session);
+      propagate(*unified_data, *grid_data, block_data, fp_engine, stop, has_changed, is_leaf_node);
       __syncthreads();
       if(!is_leaf_node) {
-        block_data.split(has_changed, grid_data->search_strategies, config.epsilon);
+        branch(*unified_data, *grid_data, block_data, has_changed);
         __syncthreads();
         // Split was not able to split a domain. It means that the search strategy is not complete due to unsplittable infinite domains.
         // We skip the subtree, and set exhaustive to `false`.
         if(block_data.decisions[0].var.is_untyped()) {
           is_leaf_node = true;
           block_data.stats.exhaustive = false;
-          if(threadIdx.x == 0 && config.verbose_solving >= 1) { printf("%% WARNING: infinite element detected during branching, search is not exhaustive\n");}
+          if(threadIdx.x == 0 && config.verbose_solving >= 1) { printf("%% WARNING: nothing to branch on (a domain without finite bounds, or a box of width at most epsilon with -var_order input_order), search is not exhaustive\n");}
         }
         else if(threadIdx.x == 0) {
           --remaining_depth;
@@ -1043,7 +1173,14 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
           size_t branch_idx = (block_data.subproblem_idx & (size_t{1} << remaining_depth)) >> remaining_depth;
           /** We immediately commit to the branch. */
           // printf("split on %d (", block_data.decisions[0].var.vid()); block_data.store->project(block_data.decisions[0].var).print(); printf(")\n");
-          block_data.store->embed(block_data.decisions[0].var, block_data.decisions[0].children[branch_idx]);
+          /** The right child of a decision with a single child (`push_decision`) does not exist: the
+           * subproblems of this subtree are skipped, as those of a leaf. */
+          if(branch_idx == 1 && block_data.decisions[0].ropes[0] == block_data.decisions[0].ropes[1]) {
+            is_leaf_node = true;
+          }
+          else {
+            block_data.store->embed(block_data.decisions[0].var, block_data.decisions[0].children[branch_idx]);
+          }
         }
       }
       __syncthreads();
@@ -1091,7 +1228,7 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
       while(!stop) {
 
         // I. Propagate the current node.
-        propagate(*unified_data, *grid_data, block_data, fp_engine, stop, has_changed, is_leaf_node, session);
+        propagate(*unified_data, *grid_data, block_data, fp_engine, stop, has_changed, is_leaf_node);
         __syncthreads();
 
         // II. Branching
@@ -1106,14 +1243,19 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
             }
           }
           __syncthreads();
-          block_data.split(has_changed, grid_data->search_strategies, config.epsilon);
+          /** `split` writes an untyped variable in `decisions[depth]` and pushes nothing when it finds no
+           * variable to branch on: the test must be on that slot, not on `decisions[depth - 1]` (the
+           * decision of the parent, already applied: `next()` would move it to its right child, and
+           * `decisions[-1]` at the root). Thread 0 increments `depth` only after a `__syncthreads()`. */
+          const int depth_before_branch = block_data.depth;
+          branch(*unified_data, *grid_data, block_data, has_changed);
           __syncthreads();
           // Split was not able to split a domain. It means that the search strategy is not complete due to unsplittable infinite domains.
           // We trigger backtracking, and set exhaustive to `false`.
-          if(block_data.decisions[block_data.depth - 1].var.is_untyped()) {
+          if(block_data.decisions[depth_before_branch].var.is_untyped()) {
             is_leaf_node = true;
             block_data.stats.exhaustive = false;
-            if(threadIdx.x == 0 && config.verbose_solving >= 1) { printf("%% WARNING: infinite element detected during branching, search is not exhaustive\n");}
+            if(threadIdx.x == 0 && config.verbose_solving >= 1) { printf("%% WARNING: nothing to branch on (a domain without finite bounds, or a box of width at most epsilon with -var_order input_order), search is not exhaustive\n");}
           }
           else if(threadIdx.x == 0) {
             // Apply the decision.
@@ -1168,6 +1310,8 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
           if(threadIdx.x == 0) {
             block_data.store->embed(block_data.decisions[block_data.depth - 1].var, block_data.decisions[block_data.depth - 1].next());
             // printf("right decision: %d [", block_data.decisions[block_data.depth - 1].var.vid()); block_data.decisions[block_data.depth - 1].current().print(); printf("]\n");
+            /** The path of the right child has the decisions `0..depth-1` (`uass.hpp`). */
+            uass::backtrack(block_data);
             block_data.current_strategy = block_data.snapshot_root_strategy;
             block_data.next_unassigned_var = block_data.snapshot_next_unassigned_var;
           }
@@ -1216,25 +1360,25 @@ __global__ void gpu_fbarebones_solve(UnifiedData* unified_data, GridData* grid_d
   __syncthreads();
 }
 
-void back_propagation(BlockData& block_data, Ort::Session& session) {
-  // Step 1. 
-  Ort::MemoryInfo cuda_mem_info("Cuda", OrtAllocatorType::OrtDeviceAllocator, 0, OrtMemType::OrtMemTypeDefault);
+void back_propagation(BlockData& block_data) {
+  // // Step 1. 
+  // Ort::MemoryInfo cuda_mem_info("Cuda", OrtAllocatorType::OrtDeviceAllocator, 0, OrtMemType::OrtMemTypeDefault);
 
-  // Step 2. 
-  Ort::TypeInfo input_type_info = session.GetInputTypeInfo(0);
-  battery::vector<int64_t> input_dims = input_type_info.GetTensorTypeAndShapeInfo().GetShape();
-  size_t total_elements = 1;
-  for (size_t i = 0; i < input_dims.size(); ++i) {
-    total_elements *= input_dims[i];
-  }
+  // // Step 2. 
+  // Ort::TypeInfo input_type_info = session.GetInputTypeInfo(0);
+  // battery::vector<int64_t> input_dims = input_type_info.GetTensorTypeAndShapeInfo().GetShape();
+  // size_t total_elements = 1;
+  // for (size_t i = 0; i < input_dims.size(); ++i) {
+  //   total_elements *= input_dims[i];
+  // }
 
-  Ort::Value input_mid_tensor = Ort::Value::CreateTensor<float>(
-    cuda_mem_info,
-    block_data.h_mid_gradients,
-    total_elements,
-    input_dims.data(),
-    input_dims.size()
-  );
+  // Ort::Value input_mid_tensor = Ort::Value::CreateTensor<float>(
+  //   cuda_mem_info,
+  //   block_data.h_mid_gradients,
+  //   total_elements,
+  //   input_dims.data(),
+  //   input_dims.size()
+  // );
   // Ort::Value input_lb_tensor = Ort::Value::CreateTensor<float>(
   //   cuda_mem_info,
   //   block_data.h_lb_gradients,
@@ -1251,30 +1395,30 @@ void back_propagation(BlockData& block_data, Ort::Session& session) {
   // );
 
   // Step 3.
-  Ort::RunOptions run_opts;
-  Ort::AllocatorWithDefaultOptions ort_allocator;
-  Ort::AllocatedStringPtr input_name_alloc = session.GetInputNameAllocated(0, ort_allocator);
-  std::string real_input_name = input_name_alloc.get();
-  Ort::AllocatedStringPtr output_name_alloc = session.GetOutputNameAllocated(0, ort_allocator);
-  std::string real_output_name = output_name_alloc.get();
+  // Ort::RunOptions run_opts;
+  // Ort::AllocatorWithDefaultOptions ort_allocator;
+  // Ort::AllocatedStringPtr input_name_alloc = session.GetInputNameAllocated(0, ort_allocator);
+  // std::string real_input_name = input_name_alloc.get();
+  // Ort::AllocatedStringPtr output_name_alloc = session.GetOutputNameAllocated(0, ort_allocator);
+  // std::string real_output_name = output_name_alloc.get();
 
-  const char* input_names[] = { real_input_name.c_str() };
-  const char* output_names[] = { real_output_name.c_str() };
-  const char* const* input_names_ptr = input_names;
-  const char* const* output_names_ptr = output_names;
+  // const char* input_names[] = { real_input_name.c_str() };
+  // const char* output_names[] = { real_output_name.c_str() };
+  // const char* const* input_names_ptr = input_names;
+  // const char* const* output_names_ptr = output_names;
 
   // Step 4.
-  std::vector<Ort::Value> output_mid_tensors;
+  // std::vector<Ort::Value> output_mid_tensors;
   // std::vector<Ort::Value> output_lb_tensors;
   // std::vector<Ort::Value> output_ub_tensors;
-  output_mid_tensors = session.Run(
-    run_opts,
-    input_names_ptr, 
-    &input_mid_tensor,
-    1,
-    output_names_ptr,
-    1
-  );
+  // output_mid_tensors = session.Run(
+  //   run_opts,
+  //   input_names_ptr, 
+  //   &input_mid_tensor,
+  //   1,
+  //   output_names_ptr,
+  //   1
+  // );
   // output_lb_tensors = session.Run(
   //   run_opts,
   //   input_names_ptr,
@@ -1293,35 +1437,107 @@ void back_propagation(BlockData& block_data, Ort::Session& session) {
   // );
 
   // Step 5. 
-  block_data.h_mid_gradients = output_mid_tensors[0].GetTensorMutableData<float>();
+  // block_data.h_mid_gradients = output_mid_tensors[0].GetTensorMutableData<float>();
   // block_data.h_lb_gradients = output_lb_tensors[0].GetTensorMutableData<float>();
   // block_data.h_ub_gradients = output_ub_tensors[0].GetTensorMutableData<float>();
-  float largest = battery::limits<float>::neg_inf();
-  float smallest = battery::limits<float>::inf();
-  for(size_t i = 0; i < block_data.num_h_gradients; ++i){
-    if(block_data.h_mid_gradients[i] > largest) {
-      largest = block_data.h_mid_gradients[i];
-    }
-    if(block_data.h_mid_gradients[i] < smallest) {
-      smallest = block_data.h_mid_gradients[i];
-    }
-  }
 
   // TODO: combine these gradients together. just use average
   // we also have to consider floating-point errors.
   // to simplicitly, we use only upper-towards rounding function
-  for(size_t i = 0; i < block_data.num_h_gradients; ++i){
+  // for(size_t i = 0; i < block_data.num_h_gradients; ++i){
     // block_data.h_gradients[i] = battery::div_up(battery::add_up(battery::add_up(block_data.h_mid_gradients[i], block_data.h_lb_gradients[i]), block_data.h_ub_gradients[i]), float{3.0});
-    block_data.h_gradients[i] = (block_data.h_mid_gradients[i] - smallest) / (largest - smallest);
+    // block_data.h_gradients[i] = block_data.h_mid_gradients[i];
     // block_data.h_gradients[i] = block_data.h_ub_gradients[i];
-  }
+  // }
 
-  cudaDeviceSynchronize();
+  // cudaDeviceSynchronize();
+}
+
+/** `fwarp_fixpoint` of lala-core with `PIR::fdeduce_v2` (`-pir_fdeduce v2`) in place of `PIR::fdeduce`. */
+template <int TPB, class A>
+__device__ local::B fwarp_fixpoint_v2(A& a, int i, int* warp_iterations, const double epsilon) {
+  auto ded = a.load_deduce(i);
+  local::B has_changed = false;
+  __shared__ bool warp_changed[TPB/32];
+  int warp_id = threadIdx.x / 32;
+  warp_changed[warp_id] = true;
+  while(warp_changed[warp_id]) {
+    __syncwarp();
+    warp_changed[warp_id] = false;
+    __syncwarp();
+    if(a.fdeduce_v2(ded, epsilon)) {
+      has_changed = true;
+      /** If something changed, we continue to iterate only if we did not reach bot. */
+      if(!a.is_bot()) {
+        warp_changed[warp_id] = true;
+      }
+    }
+    if(threadIdx.x % 32 == 0) {
+      warp_iterations[warp_id]++;
+    }
+    __syncwarp();
+  }
+  return has_changed;
+}
+
+/** `p.fdeduce_v2(i, epsilon)` if `v2` and `P` has it, `p.fdeduce(i, epsilon)` otherwise. */
+template <class P>
+__device__ INLINE local::B fdeduce_selected(P& p, int i, const float epsilon, bool v2) {
+  if constexpr(has_fdeduce_v2<P>::value) {
+    if(v2) { return p.fdeduce_v2(i, epsilon); }
+  }
+  return p.fdeduce(i, epsilon);
+}
+
+/** `fwarp_fixpoint_v2` if `v2` and `P` has `fdeduce_v2`, `fwarp_fixpoint` otherwise. */
+template <int TPB, class P>
+__device__ INLINE local::B fwarp_fixpoint_selected(P& p, int i, int* warp_iterations, const double epsilon, bool v2) {
+  if constexpr(has_fdeduce_v2<P>::value) {
+    if(v2) { return fwarp_fixpoint_v2<TPB>(p, i, warp_iterations, epsilon); }
+  }
+  return fwarp_fixpoint<TPB>(p, i, warp_iterations, epsilon);
+}
+
+/** `-forward_only`: the deduction of the bytecode `i` in its direction `direction[i]`
+ * (`fbarebones_forward::deduce_onto`), or `fdeduce_selected` for the bytecodes of the property. */
+template <class P, class S>
+__device__ INLINE local::B fdeduce_directed(P& p, S& store, int i, const float epsilon, bool v2, const uint8_t* direction) {
+  const uint8_t d = direction[i];
+  if(d == fbarebones_forward::BOTH) {
+    return fdeduce_selected(p, i, epsilon, v2);
+  }
+  return fbarebones_forward::deduce_onto<typename P::Itv>(store, p.load_deduce(i), d);
+}
+
+/** `fwarp_fixpoint` of lala-core with `fdeduce_directed` (`-forward_only`). */
+template <int TPB, class P, class S>
+__device__ local::B fwarp_fixpoint_directed(P& p, S& store, int i, int* warp_iterations, const float epsilon, bool v2, const uint8_t* direction) {
+  local::B has_changed = false;
+  __shared__ bool warp_changed[TPB/32];
+  int warp_id = threadIdx.x / 32;
+  warp_changed[warp_id] = true;
+  while(warp_changed[warp_id]) {
+    __syncwarp();
+    warp_changed[warp_id] = false;
+    __syncwarp();
+    if(fdeduce_directed(p, store, i, epsilon, v2, direction)) {
+      has_changed = true;
+      /** If something changed, we continue to iterate only if we did not reach bot. */
+      if(!p.is_bot()) {
+        warp_changed[warp_id] = true;
+      }
+    }
+    if(threadIdx.x % 32 == 0) {
+      warp_iterations[warp_id]++;
+    }
+    __syncwarp();
+  }
+  return has_changed;
 }
 
 template <class FPEngine>
 __device__ INLINE void propagate(UnifiedData& unified_data, GridData& grid_data, BlockData& block_data,
-   FPEngine& fp_engine, bool& stop, bool& has_changed, bool& is_leaf_node, Ort::Session& session)
+   FPEngine& fp_engine, bool& stop, bool& has_changed, bool& is_leaf_node)
 {
   __shared__ int warp_iterations[CUDA_THREADS_PER_BLOCK/32];
   warp_iterations[threadIdx.x / 32] = 0;
@@ -1341,47 +1557,69 @@ __device__ INLINE void propagate(UnifiedData& unified_data, GridData& grid_data,
 #else
   int num_active = fp_engine.num_active();
 #endif
-  switch(config.fixpoint) {
-    case FixpointKind::AC1: {
-      fp_iterations = fp_engine.fixpoint(
-#ifdef TURBO_NO_ENTAILED_PROP_REMOVAL
-        iprop.num_deductions(),
-#endif
-        [&](int i){ return iprop.fdeduce(i, config.epsilon); },
-        [&](){ return iprop.is_bot(); });
-      if(threadIdx.x == 0) {
-        block_data.stats.num_deductions += fp_iterations * num_active;
-      }
-      break;
-    }
-    case FixpointKind::WAC1: {
-      if(num_active <= config.wac1_threshold) {
-        fp_iterations = fp_engine.fixpoint(
-#ifdef TURBO_NO_ENTAILED_PROP_REMOVAL
-        iprop.num_deductions(),
-#endif
-          [&](int i){ return iprop.fdeduce(i, config.epsilon); },
-          [&](){ return iprop.is_bot(); });
-        if(threadIdx.x == 0) {
-          block_data.stats.num_deductions += fp_iterations * num_active;
-        }
-      }
-      else {
-        fp_iterations = fp_engine.fixpoint(
+  /** The deduction of one bytecode, `PIR::fdeduce` or `PIR::fdeduce_v2` (`-pir_fdeduce`): the same
+   * results bitwise, `fdeduce_v2` with less floating-point work. The choice is the same for all the
+   * threads, so the branch does not diverge. */
+  const bool use_fdeduce_v2 = has_fdeduce_v2<FProp>::value && (config.pir_fdeduce == 2);
+  /** `-forward_only`: the direction of each bytecode (the same for all the threads). */
+  const uint8_t* forward_dir = config.forward_only ? unified_data.forward_dir.data() : nullptr;
+  FStore& fstore = *block_data.store;
+  auto deduce = [&](int i) {
+    return forward_dir != nullptr
+      ? fdeduce_directed(iprop, fstore, i, config.epsilon, use_fdeduce_v2, forward_dir)
+      : fdeduce_selected(iprop, i, config.epsilon, use_fdeduce_v2);
+  };
+  /** The fixpoint of the bytecodes. */
+  auto run_fixpoint = [&]() {
+    int its = 0;
+    switch(config.fixpoint) {
+      case FixpointKind::AC1: {
+        its = fp_engine.fixpoint(
 #ifdef TURBO_NO_ENTAILED_PROP_REMOVAL
           iprop.num_deductions(),
 #endif
-          [&](int i){ return fwarp_fixpoint<CUDA_THREADS_PER_BLOCK>(iprop, i, warp_iterations, config.epsilon); },
+          deduce,
           [&](){ return iprop.is_bot(); });
         if(threadIdx.x == 0) {
-          for(int i = 0; i < CUDA_THREADS_PER_BLOCK/32; ++i) {
-            block_data.stats.num_deductions += warp_iterations[i] * 32;
+          block_data.stats.num_deductions += its * num_active;
+        }
+        break;
+      }
+      case FixpointKind::WAC1: {
+        if(num_active <= config.wac1_threshold) {
+          its = fp_engine.fixpoint(
+#ifdef TURBO_NO_ENTAILED_PROP_REMOVAL
+          iprop.num_deductions(),
+#endif
+            deduce,
+            [&](){ return iprop.is_bot(); });
+          if(threadIdx.x == 0) {
+            block_data.stats.num_deductions += its * num_active;
           }
         }
+        else {
+          its = fp_engine.fixpoint(
+#ifdef TURBO_NO_ENTAILED_PROP_REMOVAL
+            iprop.num_deductions(),
+#endif
+            [&](int i){
+              return forward_dir != nullptr
+                ? fwarp_fixpoint_directed<CUDA_THREADS_PER_BLOCK>(iprop, fstore, i, warp_iterations, config.epsilon, use_fdeduce_v2, forward_dir)
+                : fwarp_fixpoint_selected<CUDA_THREADS_PER_BLOCK>(iprop, i, warp_iterations, config.epsilon, use_fdeduce_v2);
+            },
+            [&](){ return iprop.is_bot(); });
+          if(threadIdx.x == 0) {
+            for(int i = 0; i < CUDA_THREADS_PER_BLOCK/32; ++i) {
+              block_data.stats.num_deductions += warp_iterations[i] * 32;
+            }
+          }
+        }
+        break;
       }
-      break;
     }
-  }
+    return its;
+  };
+  fp_iterations = run_fixpoint();
   TIMEPOINT(FIXPOINT);
 
   const auto current_strat = block_data.current_strategy;
@@ -1405,142 +1643,14 @@ __device__ INLINE void propagate(UnifiedData& unified_data, GridData& grid_data,
     num_active = has_changed ? 1 : 0;
     TIMEPOINT(SELECT_FP_FUNCTIONS);
     if (num_active == 0) {
-      /** All input/strategy variables are singleton and `!iprop.is_bot()`.
-       * This is NECESSARY but NOT SUFFICIENT evidence of a real solution
-       * (see the paper's Example on a spurious fixed point): `iprop` was
-       * told BOTH the network's equations AND the postcondition, so a
-       * sound-but-not-exact forward enclosure of an auxiliary/output
-       * variable can have been met against the goal region and collapsed
-       * to a non-bottom singleton that does not correspond to any real
-       * solution. We certify via the meet-free forward inclusion test
-       * (Definition `def-verify`) before ever declaring `sat`. */
-      __shared__ bool verified;
-      if(threadIdx.x == 0) {
-        verified = false;
-      }
-      __syncthreads();
-      if(threadIdx.x == 0 && blockIdx.x == 0 && !block_data.has_verify_oracle) {
-        printf("[DEBUG] has_verify_oracle=0, candidate cannot be verified at all\n");
-      }
-      if(block_data.has_verify_oracle) {
-        /** `verify_store` starts fully TOP (built fresh from
-         * `unified_data.root.verify_store`, which was never told anything
-         * but the network's own equations -- see `BlockData::allocate`), so
-         * pinning only the input/strategy variables here, then re-deriving
-         * every downstream (hidden/output) domain via a clean forward-only
-         * fixpoint below, makes the starting point for those dimensions
-         * irrelevant to soundness. `verify_store` does NOT share `store`'s
-         * `aty()`/`AVar` numbering (it is a genuinely independent domain), so
-         * `strat.vars[i]` must be translated via
-         * `unified_data.root.verify_input_map` before indexing into it.
-         *
-         * `block_data.verify_store`/`postcondition_store` are per-block, LONG
-         * -LIVED objects reused across every candidate this block checks:
-         * `embed` is a MEET, so without resetting them to a pristine TOP
-         * state first, narrowing from a previous candidate would silently
-         * persist into the next one. Re-seed both, each candidate, from the
-         * corresponding (untouched, always-TOP-for-network/postcondition-
-         * derived-variables) root object -- same `aty()`, so `copy_to` applies
-         * directly. */
-        unified_data.root.verify_store->copy_to(group, *block_data.verify_store);
-        unified_data.root.postcondition_store->copy_to(group, *block_data.postcondition_store);
-        __syncthreads();
-        for(int i = (int)group.thread_rank(); i < strat.vars.size(); i += group.num_threads()) {
-          AVar va = unified_data.root.verify_input_map[strat.vars[i].vid()];
-          if(!va.is_untyped()) {
-            block_data.verify_store->embed(va, store[strat.vars[i].vid()]);
-          }
-        }
-        __syncthreads();
-        FProp& viprop = *block_data.verify_iprop;
-        /** Forward-only fixpoint over ALL of `viprop`'s bytecodes: unlike an
-         * earlier version of this code, no boundary index is needed here --
-         * `verify_iprop` was told ONLY the network's own equations (never the
-         * postcondition, neither as a bytecode nor as a domain restriction),
-         * so every one of its bytecodes is already network-only. This can
-         * never reproduce the meet-based collapse of Example `ex-phantom`.
-         * Plain hand-rolled Gauss-Seidel loop (same idiom as e.g.
-         * `input_order_split` above), not `FixpointSubsetGPU`: this is a
-         * small, purely-forward propagator subset checked once per
-         * candidate. */
-        __shared__ bool verify_has_changed;
-        if(threadIdx.x == 0) {
-          verify_has_changed = true;
-        }
-        __syncthreads();
-        while(verify_has_changed && !viprop.is_bot()) {
-          __syncthreads();
-          if(threadIdx.x == 0) {
-            verify_has_changed = false;
-          }
-          __syncthreads();
-          for(int i = (int)group.thread_rank(); i < viprop.num_deductions(); i += group.num_threads()) {
-            if(viprop.fdeduce(i, config.epsilon)) {
-              verify_has_changed = true;
-            }
-          }
-          __syncthreads();
-        }
-        /** Transfer the network's forward-computed domains for the SHARED
-         * (output) variables into `postcondition_store` (which starts fully
-         * TOP, having been told ONLY the postcondition's own atoms), then
-         * certify via `is_fsolution` over ALL of `postcondition_iprop`'s
-         * bytecodes -- also 100% postcondition-derived, so again no boundary
-         * index is needed. `is_fsolution` checks both that each postcondition
-         * atom is entailed by the whole current enclosure (not merely some
-         * point of it) AND that every variable it touches is within
-         * `epsilon` width, matching the precision of a genuine
-         * floating-point counterexample. Every postcondition bytecode must
-         * hold (conjunction semantics). */
-        if(threadIdx.x == 0 && !viprop.is_bot()) {
-          FProp& piprop = *block_data.postcondition_iprop;
-          const auto& shared_verify = unified_data.root.shared_var_map_verify;
-          const auto& shared_post = unified_data.root.shared_var_map_postcondition;
-          for(int i = 0; i < shared_verify.size(); ++i) {
-            block_data.postcondition_store->embed(shared_post[i], (*block_data.verify_store)[shared_verify[i].vid()]);
-          }
-          verified = !piprop.is_bot();
-          if(blockIdx.x == 0) {
-            printf("[DEBUG] viprop.is_bot()=0 (checked above), piprop.is_bot()=%d, piprop.num_deductions=%d\n",
-              (int)piprop.is_bot(), piprop.num_deductions());
-          }
-          for(int i = 0; i < piprop.num_deductions(); ++i) {
-            bool ok = piprop.is_fsolution(i, config.epsilon);
-            if(blockIdx.x == 0) {
-              auto bc = piprop.load_deduce(i);
-              printf("[DEBUG]   post atom[%d] is_fsolution=%d, op=%d, x.vid=%d, y.vid=%d, z.vid=%d\n",
-                i, (int)ok, (int)bc.op, bc.x.vid(), bc.y.vid(), bc.z.vid());
-            }
-            verified = verified && ok;
-          }
-        }
-        else if(threadIdx.x == 0 && blockIdx.x == 0) {
-          printf("[DEBUG] viprop.is_bot()=1, candidate dropped before postcondition check\n");
-        }
-        __syncthreads();
-      }
       is_leaf_node = true;
-      if(verified) {
-        // Genuine SAT, certified by `verify` (Lemma on SAT-rule soundness).
-        if(threadIdx.x == 0) {
-          block_data.stats.timers.update_timer(Timer::LATEST_BEST_OBJ_FOUND, block_data.start_time);
-        }
-        block_data.store->copy_to(group, *block_data.inner_box);
-        if(threadIdx.x == 0) {
-          block_data.stats.solutions++;
-          unified_data.stop.test_and_set();
-        }
+      if(threadIdx.x == 0) {
+        block_data.stats.timers.update_timer(Timer::LATEST_BEST_OBJ_FOUND, block_data.start_time);
       }
-      else {
-        /** Spurious fixed point (candidate failed `verify`), or no
-         * verification oracle was available at all: drop this candidate
-         * rather than declare a possibly-unsound `sat`. Treated like an
-         * unresolved leaf, matching the bookkeeping of the `is_bot()`
-         * branch below. */
-        if(threadIdx.x == 0) {
-          block_data.stats.timers.update_timer(Timer::LATEST_BEST_OBJ_FOUND, block_data.start_time);
-          block_data.stats.unknowns++;
-        }
+      block_data.store->copy_to(group, *block_data.inner_box);
+      if(threadIdx.x == 0) {
+        block_data.stats.solutions++;
+        unified_data.stop.test_and_set();
       }
     }
     // else if(strat.var_order == VariableOrder::GRA_ANTI_FIRST_FAIL){
@@ -1567,7 +1677,7 @@ __device__ INLINE void propagate(UnifiedData& unified_data, GridData& grid_data,
     // If is_bot() is true /\ all the widths != 0.0, then it is pruned by propagation, not underapproximation.
     is_leaf_node = true;
     if (threadIdx.x == 0) {
-      has_changed = block_data.is_uass;
+      has_changed = uass::is_uass(block_data);
     }
     __syncthreads();
     // for (int i = (int)group.thread_rank(); i < strat.vars.size(); i += group.num_threads()){
