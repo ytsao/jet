@@ -1,4 +1,0 @@
-Marabou version 2.0.0 [master 52f74072]
-compiled with GCC version 13.2.0
-on Oct  7 2026 19:16:21
-52f74072eed01322b1224165b20a1ad275eee0d7

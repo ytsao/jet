@@ -1,3 +1,0 @@
-onnx_path, vnnlib_path, result, time
-../../data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_3_3_batch_2000.onnx,../../data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/vnnlib/prop_9.vnnlib,timeout,116.586001
-
