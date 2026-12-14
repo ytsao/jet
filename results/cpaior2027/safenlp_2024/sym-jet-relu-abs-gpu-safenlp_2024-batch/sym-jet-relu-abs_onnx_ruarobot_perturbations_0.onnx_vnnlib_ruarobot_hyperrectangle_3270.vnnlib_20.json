@@ -1,0 +1,136 @@
+{"type": "sym-jet-relu-abs", "sym-jet-relu-abs": "start"}
+{"type": "statistics", "statistics": {"configuration": "sym-jet-relu-abs_onnx_ruarobot_perturbations_0.onnx_vnnlib_ruarobot_hyperrectangle_3270.vnnlib_20", "vnn_verifier": "sym-jet-relu-abs", "network_filename": "onnx_ruarobot_perturbations_0.onnx", "vnnlib_filename": "vnnlib_ruarobot_hyperrectangle_3270.vnnlib", "timeout": "20", "datetime": "2026-11-15T16:44:44.481195"}}
+srun: Step created for StepId=5460302.270
+cpu_bind=THREADS - mel2100, task  0  0 [15271]: mask 0x1 set
+%%%mzn-stat: command_line="/mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../../../turbo/build/gpu-release-local/turbo -t 20000 -a -n 1 -i -s -v -arch jet -or 0 -sub -1 -subfactor 300 -stack 0 -disable_simplify -fp wac1 -wac1_threshold 0 -seed 0 -epsilon 0.0000010000-var_order default -value_order indomain_split -eps_var_order default -eps_value_order default -cutnodes 0 -jet_affine v2 -jet_interval_prop fixpoint -jet_disjuncts interleaved -jet_leaf_check strict -jet_symbolic -jet_sym_rounds 0 -jet_sym_layout slot -under jet -jet_var_select abs -abs_beta 0.5 -abs_psi std -abs_dive_count on -abs_grad interval -jet_backward spec -jet_bwd_rows 32 -jet_bwd_every 0 -jet_bwd_rounds 4 -jet_bwd_clip -jet_linear auto -jet_linear_n0 256 -split_on relu -relu_order abs -relu_leaf input -relu_score smear /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/onnx/ruarobot/perturbations_0.onnx"
+% WARNING: -arch fbarebones is incompatible with -i and -a (it cannot print intermediate solutions).
+% In total, we have 160 neurons in the network (3 layers: 2 affine, 0 sparse (conv), 0 residual, 0 scale; 30 inputs, 2 outputs, 130 deductions, 0 sparse weights)
+% Layers (A = affine, C = sparse/conv, + = residual add, S = elementwise scale, R = with ReLU, Sg = with sigmoid): AR A
+% -jet_linear auto: the network has 30 inputs, the backward contractor (-jet_backward) is disabled.
+% WARNING: -jet_bwd_clip and -jet_bwd_et need -jet_backward, they have no effect.
+% -split_on relu: the search splits the phase of 128 ReLU neurons (-relu_order abs), then splits (-relu_leaf input) the inputs with anti_first_fail and split.
+% Loaded 61 assertions from `/mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/vnnlib/ruarobot/hyperrectangle_3270.vnnlib`, expanded into 1 disjunct(s).
+% max_blocks_per_sm=1
+%%%mzn-stat: subproblems_power=-1
+%%%mzn-stat: jet_symbolic_bytes_per_block=65000
+%   [65.00KB]
+%%%mzn-stat: heap_memory=48064488
+%   [48.06MB]
+%%%mzn-stat: mem_per_block=444960
+%   [444.96KB]
+%%%mzn-stat: total_global_mem_bytes=42600300544
+%   [42.60GB]
+%%%mzn-stat: num_blocks=108
+% max_shared_memory=167936
+% static_shared_memory=240
+%%%mzn-stat: memory_configuration="tcn_shared"
+%%%mzn-stat: shared_mem=1552
+%   [1.55KB]
+%%%mzn-stat: store_mem=1352
+%   [1.35KB]
+%%%mzn-stat: propagator_mem=72
+%   [0.07KB]
+%%%mzn-stat-end
+% GPU kernel started, starting solving...
+% CPU: Timeout reached.
+%%%mzn-stat: problem_path="/mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/onnx/ruarobot/perturbations_0.onnx"
+%%%mzn-stat: solver="Turbo"
+%%%mzn-stat: version="1.2.9"
+%%%mzn-stat: hardware="unspecified"
+%%%mzn-stat: arch="jet"
+%%%mzn-stat: fixpoint="wac1"
+%%%mzn-stat: subproblems_factor=300
+%%%mzn-stat: wac1_threshold=0
+%%%mzn-stat: seed=0
+%%%nnv-stat: epsilon="0.0000009999"
+%%%nnv-stat: jet_affine="v2"
+%%%nnv-stat: jet_interval_prop="fixpoint"
+%%%nnv-stat: jet_disjuncts="interleaved"
+%%%nnv-stat: jet_leaf_check="strict"
+%%%nnv-stat: jet_symbolic="yes"
+%%%nnv-stat: jet_sym_rounds=0
+%%%nnv-stat: jet_sym_layout="slot"
+%%%nnv-stat: jet_sym_clip_hidden="no"
+%%%nnv-stat: jet_sym_root_only="no"
+%%%nnv-stat: jet_sym_skip_final_interval="no"
+%%%nnv-stat: jet_candidates="no"
+%%%nnv-stat: jet_cand_every=0
+%%%nnv-stat: jet_cand_grad="on"
+%%%nnv-stat: jet_backward="off"
+%%%nnv-stat: jet_linear="auto"
+%%%nnv-stat: jet_linear_n0=256
+%%%nnv-stat: jet_bwd_rows=32
+%%%nnv-stat: jet_bwd_every=0
+%%%nnv-stat: jet_bwd_rounds=4
+%%%nnv-stat: jet_bwd_clip="yes"
+%%%nnv-stat: jet_bwd_et="no"
+%%%nnv-stat: under="jet"
+%%%nnv-stat: jet_var_select="abs"
+%%%nnv-stat: abs_beta=0.5
+%%%nnv-stat: abs_psi="std"
+%%%nnv-stat: abs_dive_count="on"
+%%%nnv-stat: abs_grad="interval"
+%%%nnv-stat: forward_only="no"
+%%%nnv-stat: split_on="relu"
+%%%nnv-stat: relu_order="abs"
+%%%nnv-stat: relu_score="smear"
+%%%nnv-stat: relu_abs_beta=0.5
+%%%nnv-stat: relu_abs_psi="std"
+%%%nnv-stat: relu_abs_grad="interval"
+%%%nnv-stat: relu_leaf="input"
+%%%mzn-stat: var_order="default"
+%%%mzn-stat: value_order="indomain_split"
+%%%mzn-stat: eps_var_order="default"
+%%%mzn-stat: eps_value_order="default"
+%%%mzn-stat: free_search="no"
+%%%mzn-stat: or_nodes=0
+%%%mzn-stat: timeout_ms=20000
+%%%mzn-stat: threads_per_block=256
+%%%mzn-stat: stack_size=0
+%%%mzn-stat: cuda_version=12080
+%%%mzn-stat: cutnodes=0
+%%%mzn-stat: num_blocks=108
+%%%mzn-stat: nodes=1376544
+%   [1.37M]
+%%%mzn-stat: failures=682746
+%%%mzn-stat: variables=160
+%%%mzn-stat: propagators=130
+%%%mzn-stat: peakDepth=110
+%%%mzn-stat: initTime=0.000000
+%%%mzn-stat: solveTime=20.006999
+%%%mzn-stat: num_solutions=0
+%%%mzn-stat: num_unknowns=0
+%%%mzn-stat: eps_num_subproblems=32768
+%%%mzn-stat: eps_solved_subproblems=0
+%%%mzn-stat: eps_skipped_subproblems=0
+%%%mzn-stat: num_blocks_done=0
+%%%mzn-stat: fixpoint_iterations=6123381
+%   [6.12M]
+%%%mzn-stat: num_deductions=2169592448
+%   [2.16G]
+%%%mzn-stat: cumulative_time_block_sec=2121.539999
+%%%mzn-stat: deductions_per_block_second=9468.979137
+%%%mzn-stat: solve_time=0.184999
+%%%mzn-stat: search_time=0.759999
+%%%mzn-stat: fixpoint_time=18.873999
+%%%mzn-stat: transfer_cpu2gpu_time=0.000000
+%%%mzn-stat: transfer_gpu2cpu_time=0.000000
+%%%mzn-stat: select_fp_functions_time=0.008999
+%%%mzn-stat: wait_cpu_time=0.000000
+%%%mzn-stat: dive_time=0.016999
+%%%mzn-stat: best_obj_time=0.000000
+%%%mzn-stat: first_block_idle_time=19.640999
+%%%nnv-stat: rsel_choices=503283
+%%%nnv-stat: rsel_fallbacks=0
+%%%nnv-stat: rsel_relus=503283
+%%%nnv-stat: rsel_inputs=0
+%%%nnv-stat: rsel_relax=0
+%%%nnv-stat: rsel_mean_candidates=6.50536
+%%%nnv-stat: rsel_mean_rcl=1.05114
+%%%nnv-stat: abs_choices=190515
+%%%nnv-stat: abs_fallbacks=0
+%%%nnv-stat: abs_relax=0
+%%%nnv-stat: abs_mean_candidates=30
+%%%nnv-stat: abs_mean_rcl=2.71988
+%%%mzn-stat-end
+timeout

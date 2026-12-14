@@ -1,0 +1,13 @@
+idx=46
+category=sat_relu
+onnx=onnx/unsat_v10_c26.onnx
+vnnlib=vnnlib/unsat_v10_c26.vnnlib
+timeout=100
+host=mel2065
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=94.689
+wall_time=106.481
+run_exit_code=0
+add_result_exit_code=0
+done=1

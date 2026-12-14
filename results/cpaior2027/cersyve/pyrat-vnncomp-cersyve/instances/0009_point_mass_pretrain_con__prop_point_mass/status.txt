@@ -1,0 +1,13 @@
+idx=9
+category=cersyve
+onnx=onnx/point_mass_pretrain_con.onnx
+vnnlib=vnnlib/prop_point_mass.vnnlib
+timeout=100
+host=mel2129
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=79.447
+wall_time=67.482
+run_exit_code=0
+add_result_exit_code=0
+done=1

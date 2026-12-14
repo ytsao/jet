@@ -1,0 +1,12 @@
+idx=1
+category=cersyve
+onnx=onnx/lane_keep_pretrain_con.onnx
+vnnlib=vnnlib/prop_lane_keep.vnnlib
+timeout=100
+host=aion-0092
+cores=1
+hard_limit=160
+wall_time=0.502
+run_exit_code=0
+marabou_result=sat
+done=1

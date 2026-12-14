@@ -1,0 +1,13 @@
+idx=56
+category=sat_relu
+onnx=onnx/unsat_v9_c14.onnx
+vnnlib=vnnlib/unsat_v9_c14.vnnlib
+timeout=100
+host=mel2155
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=98.158
+wall_time=113.387
+run_exit_code=0
+add_result_exit_code=0
+done=1

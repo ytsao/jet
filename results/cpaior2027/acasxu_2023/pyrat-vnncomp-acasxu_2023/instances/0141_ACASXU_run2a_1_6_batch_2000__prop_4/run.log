@@ -1,0 +1,3 @@
+Running analysis with 32 processes, domains = ['con_z'], timemout = 116
+Safe Volume: 0.000% |                                         | Elapsed: 00:00 sSafe Volume: 50.000% |████████████████████                    | Elapsed: 00:00 sSafe Volume: 50.000% |████████████████████                    | Elapsed: 00:00 sSafe Volume: 100.000% |███████████████████████████████████████| Elapsed: 00:00 sSafe Volume: 100.000% |███████████████████████████████████████| Elapsed: 00:00 sSafe Volume: 100.000% |███████████████████████████████████████| Elapsed: 00:00 s
+Result = True, Time = 4.72 s, Safe space = 100.00 %, number of analysis = 5

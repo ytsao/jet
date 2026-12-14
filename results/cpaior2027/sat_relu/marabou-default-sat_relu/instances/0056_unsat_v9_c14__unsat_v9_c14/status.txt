@@ -1,0 +1,12 @@
+idx=56
+category=sat_relu
+onnx=onnx/unsat_v9_c14.onnx
+vnnlib=vnnlib/unsat_v9_c14.vnnlib
+timeout=100
+host=aion-0089
+cores=1
+hard_limit=160
+wall_time=190.008
+run_exit_code=137
+marabou_result=
+done=1

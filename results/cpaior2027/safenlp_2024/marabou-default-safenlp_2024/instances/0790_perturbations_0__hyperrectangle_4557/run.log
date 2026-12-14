@@ -1,0 +1,7 @@
+Network: /mnt/aiongpfs/users/ytsao/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/onnx/ruarobot/perturbations_0.onnx
+Property: /mnt/aiongpfs/users/ytsao/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/vnnlib/ruarobot/hyperrectangle_4557.vnnlib
+
+Engine::processInputQuery: Input query (before preprocessing): 131 equations, 288 variables
+Engine::processInputQuery: Input query (after preprocessing): 257 equations, 378 variables
+
+unsat

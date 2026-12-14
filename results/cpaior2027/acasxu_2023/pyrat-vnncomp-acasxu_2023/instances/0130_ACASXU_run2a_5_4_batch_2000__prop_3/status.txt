@@ -1,0 +1,13 @@
+idx=130
+category=acasxu_2023
+onnx=onnx/ACASXU_run2a_5_4_batch_2000.onnx
+vnnlib=vnnlib/prop_3.vnnlib
+timeout=116
+host=mel2200
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=90.573
+wall_time=77.302
+run_exit_code=0
+add_result_exit_code=0
+done=1

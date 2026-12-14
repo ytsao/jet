@@ -1,0 +1,12 @@
+idx=20
+category=sat_relu
+onnx=onnx/unsat_v25_c45.onnx
+vnnlib=vnnlib/unsat_v25_c45.vnnlib
+timeout=100
+host=aion-0085
+cores=1
+hard_limit=160
+wall_time=190.012
+run_exit_code=137
+marabou_result=
+done=1

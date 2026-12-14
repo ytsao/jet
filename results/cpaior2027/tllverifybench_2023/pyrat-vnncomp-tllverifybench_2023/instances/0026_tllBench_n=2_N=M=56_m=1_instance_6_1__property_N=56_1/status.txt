@@ -1,0 +1,13 @@
+idx=26
+category=tllverifybench_2023
+onnx=onnx/tllBench_n=2_N=M=56_m=1_instance_6_1.onnx
+vnnlib=vnnlib/property_N=56_1.vnnlib
+timeout=600
+host=mel2118
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=153.967
+wall_time=175.269
+run_exit_code=0
+add_result_exit_code=0
+done=1

@@ -1,0 +1,12 @@
+idx=293
+category=safenlp_2024
+onnx=onnx/medical/perturbations_0.onnx
+vnnlib=vnnlib/medical/hyperrectangle_846.vnnlib
+timeout=20
+host=aion-0131
+cores=1
+hard_limit=80
+wall_time=0.047
+run_exit_code=0
+marabou_result=sat
+done=1

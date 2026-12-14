@@ -1,0 +1,12 @@
+idx=4
+category=cersyve
+onnx=onnx/lane_keep_finetune_inv.onnx
+vnnlib=vnnlib/prop_lane_keep.vnnlib
+timeout=100
+host=aion-0092
+cores=1
+hard_limit=160
+wall_time=100.028
+run_exit_code=0
+marabou_result=TIMEOUT
+done=1

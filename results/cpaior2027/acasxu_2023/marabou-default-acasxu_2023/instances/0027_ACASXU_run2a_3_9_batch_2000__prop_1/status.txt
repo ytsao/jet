@@ -1,0 +1,12 @@
+idx=27
+category=acasxu_2023
+onnx=onnx/ACASXU_run2a_3_9_batch_2000.onnx
+vnnlib=vnnlib/prop_1.vnnlib
+timeout=116
+host=aion-0213
+cores=1
+hard_limit=176
+wall_time=116.039
+run_exit_code=0
+marabou_result=TIMEOUT
+done=1

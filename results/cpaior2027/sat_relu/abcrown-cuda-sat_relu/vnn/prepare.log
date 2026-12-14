@@ -1,0 +1,1048 @@
+INFO     06:31:06     [tensor_storage.py:70] Hugepage enabled for branch-and-bound domains.
+Configurations:
+
+general:
+  device: cuda
+  seed: 100
+  conv_mode: patches
+  deterministic: false
+  double_fp: false
+  loss_reduction_func: sum
+  sparse_alpha: true
+  sparse_interm: true
+  save_adv_example: false
+  verify_onnxruntime_output: false
+  eval_adv_example: false
+  onnx_adv_example: false
+  show_adv_example: false
+  precompile_jit: false
+  reset_seed_after_precompile: false
+  prepare_only: true
+  complete_verifier: mip
+  enable_incomplete_verification: true
+  csv_name: /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/campaign/meluxina/abcrown-cuda-sat_relu/vnn/instances.prepare.csv
+  results_file: out.txt
+  root_path: /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu
+  deterministic_opt: false
+  graph_optimizer: 'Customized("custom_graph_optimizer", "default_optimizer")'
+  buffer_has_batchdim: false
+  save_output: false
+  output_file: out.pkl
+  return_optimized_model: false
+  store_all_specs_on_cpu: false
+  adhoc_tuning: null
+model:
+  name: null
+  path: null
+  onnx_path: null
+  onnx_path_prefix: ''
+  cache_onnx_conversion: false
+  debug_onnx: false
+  onnx_quirks: null
+  input_shape: null
+  onnx_loader: default_onnx_and_vnnlib_loader
+  onnx_optimization_flags: []
+  onnx_vnnlib_joint_optimization_flags: none
+  check_optimized: false
+  flatten_final_output: false
+  optimize_graph: null
+  with_jacobian: false
+  bound_opts: null
+data:
+  start: 0
+  end: 10000
+  select_instance: null
+  num_outputs: 10
+  mean: 0.0
+  std: 1.0
+  pkl_path: null
+  dataset: null
+  data_filter_path: null
+  data_idx_file: null
+specification:
+  type: lp
+  robustness_type: verified-acc
+  norm: .inf
+  epsilon: null
+  epsilon_min: 0.0
+  vnnlib_path: null
+  vnnlib_path_prefix: ''
+  shrink_eps: null
+  rhs_offset: null
+solver:
+  batch_size: 64
+  auto_enlarge_batch_size: true
+  batched_crown_auto_enlarge_max_vram_ratio: 0.9
+  min_batch_size_ratio: 0.1
+  use_float64_in_last_iteration: false
+  early_stop_patience: 10
+  start_save_best: 0.5
+  bound_prop_method: alpha-crown
+  init_bound_prop_method: same
+  prune_after_crown: true
+  optimize_disjuncts_separately: false
+  build_batch_size: 1000000
+  skip_with_refined_bound: true
+  forward_before_compute_bounds: false
+  crown:
+    batch_size: 1000000000
+    max_crown_size: 1000000000
+    activation_bound_option: adaptive
+    compare_crown_with_ibp: false
+  alpha-crown:
+    alpha: true
+    lr_alpha: 0.1
+    iteration: 100
+    share_alphas: false
+    lr_decay: 0.98
+    full_conv_alpha: true
+    max_coeff_mul: .inf
+    matmul_share_alphas: false
+    disable_optimization: []
+    max_time: 1.0
+    alpha_dtype: float16
+    input_split_alpha_iteration: 5
+    input_split_lr_alpha: 0.05
+  invprop:
+    apply_output_constraints_to: []
+    tighten_input_bounds: false
+    best_of_oc_and_no_oc: false
+    directly_optimize: []
+    oc_lr: 0.1
+    share_gammas: false
+  beta-crown:
+    lr_alpha: 0.01
+    lr_beta: 0.05
+    lr_decay: 0.98
+    optimizer: adam
+    iteration: 50
+    beta: true
+    beta_warmup: true
+    enable_opt_interm_bounds: false
+    all_node_split_LP: false
+  forward:
+    refine: false
+    max_dim: 10000
+    reset_threshold: 1.0
+  mip:
+    unstable_neuron_threshold: 0
+    parallel_solvers: null
+    solver_threads: 0
+    refine_neuron_timeout: 15
+    refine_neuron_time_percentage: 0.8
+    early_stop: true
+    adv_warmup: true
+    mip_solver: gurobi
+    skip_unsafe: false
+    topk_filter: 1.0
+    sliding_window: -1
+    extra_constraint: false
+    refine_neuron_timeout_increasement: 0
+    timeout_neuron_percentage: 0.3
+    remaining_timeout_threshold: 1
+    remove_unstable_neurons: false
+    formulation: mip
+    output_cut: false
+bab:
+  max_domains: .inf
+  decision_thresh: 0
+  timeout: 360
+  timeout_scale: 1
+  max_iterations: -1
+  override_timeout: null
+  get_upper_bound: false
+  pruning_in_iteration: true
+  pruning_in_iteration_ratio: 0.2
+  sort_targets: false
+  batched_domain_list: true
+  optimized_interm: ''
+  interm_transfer: true
+  recompute_interm: false
+  sort_domain_interval: -1
+  vanilla_crown: false
+  tree_traversal: depth_first
+  hugetensor_allocator: true
+  cut:
+    enabled: false
+    cuts_path: null
+    bab_cut: false
+    lp_cut: false
+    lr: 0.01
+    lr_decay: 1.0
+    iteration: 100
+    bab_iteration: -1
+    early_stop_patience: -1
+    lr_beta: 0.02
+    number_cuts: 50
+    topk_cuts_in_filter: 1000
+    batch_size_primal: 100
+    max_num: 1000000000
+    patches_cut: false
+    cplex_cuts: false
+    cplex_cuts_wait: 0
+    cplex_cuts_revpickup: true
+    cut_reference_bounds: true
+    fix_intermediate_bounds: false
+    manual_cuts: null
+    biccos:
+      enabled: false
+      auto_param: true
+      constraint_strengthening: true
+      drop_ratio: 0.5
+      max_infer_iter: 20
+      max_domain: 10000.0
+      heuristic: neuron_influence_score
+      save_cuts: false
+      multi_tree_branching:
+        enabled: false
+        restore_best_tree: true
+        keep_n_best_domains: 50
+        target_batch_size: 200
+        iterations: 3
+  clip_n_verify:
+    rearrange_constraints: false
+    alpha_crown: false
+    prune: false
+    final_layer: false
+    clip_input_domain:
+      enabled: false
+      clip_type: relaxed
+      clip_neuron_selection_type: ratio
+      clip_neuron_selection_value: -1.0
+      clip_iterations: 1
+      clip_calculate_volume_metrics: false
+    clip_interm_domain:
+      enabled: false
+      with_input: false
+      clip_in_alpha_crown: false
+      topk_objective: 20
+  branching:
+    method: kfsb
+    candidates: 3
+    reduceop: min
+    enable_intermediate_bound_opt: false
+    branching_input_and_activation: false
+    branching_input_and_activation_order: [input, relu]
+    branching_input_iterations: 30
+    branching_relu_iterations: 50
+    nonlinear_split:
+      method: bbps
+      disable: false
+      branching_point_method: uniform
+      num_branches: 2
+      filter: false
+      filter_beta: false
+      filter_clamp: false
+      filter_batch_size: 10000
+      filter_iterations: 25
+      relu_only: false
+      loose_tanh_threshold: null
+      branching_point:
+        db_path: branching_points.pt
+        num_iterations: 1000
+        batch_size: 1000000
+        range_l: -5.0
+        range_u: 5.0
+        log_interval: 100
+        step_size_1d: 0.01
+        step_size: 0.2
+    input_split:
+      split_hint: null
+      enable: false
+      reorder_bab: false
+      input_dim_threshold: 20
+      adv_check: 0
+      split_partitions: 2
+      sb_margin_weight: 1.0
+      sb_sum: false
+      sb_primary_spec: null
+      bf_backup_thresh: -1
+      bf_rhs_offset: 0
+      bf_iters: 1000000000.0
+      bf_batch_size: 100000
+      bf_zero_crossing_score: false
+      touch_zero_score: 0
+      ibp_enhancement: true
+      compare_with_old_bounds: true
+      update_rhs_with_attack: false
+      sb_coeff_thresh: 0.001
+      sort_index: null
+      sort_descending: true
+      show_progress: false
+      presplit_domains: null
+      skip_getting_worst_domain: false
+  attack:
+    enabled: false
+    beam_candidates: 8
+    beam_depth: 7
+    max_dive_fix_ratio: 0.8
+    min_local_free_ratio: 0.2
+    mip_start_iteration: 5
+    mip_timeout: 30.0
+    adv_pool_threshold: null
+    refined_mip_attacker: false
+    refined_batch_size: null
+attack:
+  general_attack: true
+  pgd_order: before
+  pgd_steps: 100
+  pgd_restarts: 1000
+  pgd_batch_size: 100000000
+  pgd_early_stop: true
+  pgd_lr_decay: 0.99
+  pgd_alpha: 10
+  pgd_alpha_scale: false
+  pgd_loss_mode: null
+  pgd_restart_when_stuck: false
+  enable_mip_attack: false
+  adv_saver: default_adv_saver
+  adv_verifier: default_adv_verifier
+  early_stop_condition: default_early_stop_condition
+  adv_example_finalizer: default_adv_example_finalizer
+  pgd_loss: default_pgd_loss
+  cex_path: ./test_cex.txt
+  attack_mode: PGD
+  attack_tolerance: 0.0
+  attack_func: attack_with_general_specs
+  gama_lambda: 10.0
+  gama_decay: 0.9
+  input_split:
+    pgd_steps: 100
+    pgd_restarts: 30
+    pgd_alpha: auto
+  input_split_check_adv:
+    enabled: auto
+    pgd_steps: 5
+    pgd_restarts: 5
+    pgd_alpha: auto
+    max_num_domains: 10
+debug:
+  view_model: false
+  lp_test: null
+  rescale_vnnlib_ptb: null
+  test_optimized_bounds: false
+  test_optimized_bounds_after_n_iterations: 0
+  print_verbose_decisions: false
+  biccos_mip_sanity_check: false
+  sanity_check: 0
+  z_split_enabled: false
+  save_minimal_config: null
+  save_minimal_config_omit_keys: []
+
+Experiments at Sat Oct 10 06:31:07 2026 on mel2106
+no customized start/end sample, testing all samples in /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/campaign/meluxina/abcrown-cuda-sat_relu/vnn/instances.prepare.csv
+Internal results will be saved to out.txt.
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 0, vnnlib ID: 0 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v30_c38.onnx
+Using vnnlib vnnlib/sat_v30_c38.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v30_c38.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v30_c38.onnx with quirks {}
+/tmp/u101784-abcrown-env/lib/python3.11/site-packages/onnx2pytorch/convert/layer.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  layer.weight.data = torch.from_numpy(numpy_helper.to_array(weight))
+/tmp/u101784-abcrown-env/lib/python3.11/site-packages/onnx2pytorch/convert/model.py:151: UserWarning: Using experimental implementation that allows 'batch_size > 1'.Batchnorm layers could potentially produce false outputs.
+  warnings.warn(
+Finished onnx model loading in 0.0197 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 1, vnnlib ID: 1 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v30_c38.onnx
+Using vnnlib vnnlib/unsat_v30_c38.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v30_c38.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v30_c38.onnx with quirks {}
+Finished onnx model loading in 0.0483 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 2, vnnlib ID: 2 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v65_c187.onnx
+Using vnnlib vnnlib/sat_v65_c187.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v65_c187.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v65_c187.onnx with quirks {}
+Finished onnx model loading in 0.0225 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 3, vnnlib ID: 3 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v65_c187.onnx
+Using vnnlib vnnlib/unsat_v65_c187.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v65_c187.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v65_c187.onnx with quirks {}
+Finished onnx model loading in 0.0191 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 4, vnnlib ID: 4 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v91_c217.onnx
+Using vnnlib vnnlib/sat_v91_c217.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v91_c217.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v91_c217.onnx with quirks {}
+Finished onnx model loading in 0.0184 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 5, vnnlib ID: 5 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v91_c217.onnx
+Using vnnlib vnnlib/unsat_v91_c217.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v91_c217.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v91_c217.onnx with quirks {}
+Finished onnx model loading in 0.0169 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 6, vnnlib ID: 6 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v14_c57.onnx
+Using vnnlib vnnlib/sat_v14_c57.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v14_c57.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v14_c57.onnx with quirks {}
+Finished onnx model loading in 0.0067 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 7, vnnlib ID: 7 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v14_c57.onnx
+Using vnnlib vnnlib/unsat_v14_c57.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v14_c57.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v14_c57.onnx with quirks {}
+Finished onnx model loading in 0.0075 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 8, vnnlib ID: 8 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v95_c275.onnx
+Using vnnlib vnnlib/sat_v95_c275.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v95_c275.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v95_c275.onnx with quirks {}
+Finished onnx model loading in 0.0041 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 9, vnnlib ID: 9 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v95_c275.onnx
+Using vnnlib vnnlib/unsat_v95_c275.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v95_c275.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v95_c275.onnx with quirks {}
+Finished onnx model loading in 0.0309 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 10, vnnlib ID: 10 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v6_c27.onnx
+Using vnnlib vnnlib/sat_v6_c27.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v6_c27.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v6_c27.onnx with quirks {}
+Finished onnx model loading in 0.0146 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 11, vnnlib ID: 11 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v6_c30.onnx
+Using vnnlib vnnlib/unsat_v6_c30.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v6_c30.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v6_c30.onnx with quirks {}
+Finished onnx model loading in 0.0147 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 12, vnnlib ID: 12 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v6_c27.onnx
+Using vnnlib vnnlib/sat_v6_c27.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v6_c27.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v6_c27.onnx with quirks {}
+Finished onnx model loading in 0.0020 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 13, vnnlib ID: 13 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v6_c30.onnx
+Using vnnlib vnnlib/unsat_v6_c30.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v6_c30.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v6_c30.onnx with quirks {}
+Finished onnx model loading in 0.0019 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 14, vnnlib ID: 14 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v100_c373.onnx
+Using vnnlib vnnlib/sat_v100_c373.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v100_c373.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v100_c373.onnx with quirks {}
+Finished onnx model loading in 0.0133 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 15, vnnlib ID: 15 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v100_c373.onnx
+Using vnnlib vnnlib/unsat_v100_c373.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v100_c373.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v100_c373.onnx with quirks {}
+Finished onnx model loading in 0.0175 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 16, vnnlib ID: 16 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v51_c255.onnx
+Using vnnlib vnnlib/sat_v51_c255.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v51_c255.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v51_c255.onnx with quirks {}
+Finished onnx model loading in 0.0100 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 17, vnnlib ID: 17 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v51_c255.onnx
+Using vnnlib vnnlib/unsat_v51_c255.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v51_c255.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v51_c255.onnx with quirks {}
+Finished onnx model loading in 0.0049 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 18, vnnlib ID: 18 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v25_c45.onnx
+Using vnnlib vnnlib/sat_v25_c45.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v25_c45.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v25_c45.onnx with quirks {}
+Finished onnx model loading in 0.0230 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 19, vnnlib ID: 19 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v25_c45.onnx
+Using vnnlib vnnlib/unsat_v25_c45.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v25_c45.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v25_c45.onnx with quirks {}
+Finished onnx model loading in 0.0096 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 20, vnnlib ID: 20 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v90_c111.onnx
+Using vnnlib vnnlib/sat_v90_c111.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v90_c111.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v90_c111.onnx with quirks {}
+Finished onnx model loading in 0.0118 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 21, vnnlib ID: 21 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v90_c111.onnx
+Using vnnlib vnnlib/unsat_v90_c111.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v90_c111.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v90_c111.onnx with quirks {}
+Finished onnx model loading in 0.0129 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 22, vnnlib ID: 22 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v63_c267.onnx
+Using vnnlib vnnlib/sat_v63_c267.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v63_c267.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v63_c267.onnx with quirks {}
+Finished onnx model loading in 0.0206 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 23, vnnlib ID: 23 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v63_c267.onnx
+Using vnnlib vnnlib/unsat_v63_c267.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v63_c267.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v63_c267.onnx with quirks {}
+Finished onnx model loading in 0.0137 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 24, vnnlib ID: 24 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v18_c87.onnx
+Using vnnlib vnnlib/sat_v18_c87.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v18_c87.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v18_c87.onnx with quirks {}
+Finished onnx model loading in 0.0161 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 25, vnnlib ID: 25 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v18_c88.onnx
+Using vnnlib vnnlib/unsat_v18_c88.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v18_c88.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v18_c88.onnx with quirks {}
+Finished onnx model loading in 0.0127 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 26, vnnlib ID: 26 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v92_c117.onnx
+Using vnnlib vnnlib/sat_v92_c117.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v92_c117.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v92_c117.onnx with quirks {}
+Finished onnx model loading in 0.0187 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 27, vnnlib ID: 27 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v92_c117.onnx
+Using vnnlib vnnlib/unsat_v92_c117.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v92_c117.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v92_c117.onnx with quirks {}
+Finished onnx model loading in 0.0121 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 28, vnnlib ID: 28 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v94_c313.onnx
+Using vnnlib vnnlib/sat_v94_c313.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v94_c313.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v94_c313.onnx with quirks {}
+Finished onnx model loading in 0.0131 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 29, vnnlib ID: 29 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v94_c313.onnx
+Using vnnlib vnnlib/unsat_v94_c313.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v94_c313.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v94_c313.onnx with quirks {}
+Finished onnx model loading in 0.0161 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 30, vnnlib ID: 30 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v24_c66.onnx
+Using vnnlib vnnlib/sat_v24_c66.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v24_c66.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v24_c66.onnx with quirks {}
+Finished onnx model loading in 0.0156 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 31, vnnlib ID: 31 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v24_c66.onnx
+Using vnnlib vnnlib/unsat_v24_c66.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v24_c66.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v24_c66.onnx with quirks {}
+Finished onnx model loading in 0.0228 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 32, vnnlib ID: 32 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v67_c154.onnx
+Using vnnlib vnnlib/sat_v67_c154.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v67_c154.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v67_c154.onnx with quirks {}
+Finished onnx model loading in 0.0159 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 33, vnnlib ID: 33 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v67_c154.onnx
+Using vnnlib vnnlib/unsat_v67_c154.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v67_c154.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v67_c154.onnx with quirks {}
+Finished onnx model loading in 0.0154 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 34, vnnlib ID: 34 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v58_c75.onnx
+Using vnnlib vnnlib/sat_v58_c75.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v58_c75.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v58_c75.onnx with quirks {}
+Finished onnx model loading in 0.0296 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 35, vnnlib ID: 35 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v58_c75.onnx
+Using vnnlib vnnlib/unsat_v58_c75.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v58_c75.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v58_c75.onnx with quirks {}
+Finished onnx model loading in 0.0115 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 36, vnnlib ID: 36 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v40_c142.onnx
+Using vnnlib vnnlib/sat_v40_c142.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v40_c142.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v40_c142.onnx with quirks {}
+Finished onnx model loading in 0.0040 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 37, vnnlib ID: 37 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v40_c142.onnx
+Using vnnlib vnnlib/unsat_v40_c142.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v40_c142.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v40_c142.onnx with quirks {}
+Finished onnx model loading in 0.0191 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 38, vnnlib ID: 38 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v26_c84.onnx
+Using vnnlib vnnlib/sat_v26_c84.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v26_c84.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v26_c84.onnx with quirks {}
+Finished onnx model loading in 0.0133 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 39, vnnlib ID: 39 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v26_c84.onnx
+Using vnnlib vnnlib/unsat_v26_c84.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v26_c84.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v26_c84.onnx with quirks {}
+Finished onnx model loading in 0.0126 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 40, vnnlib ID: 40 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v46_c142.onnx
+Using vnnlib vnnlib/sat_v46_c142.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v46_c142.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v46_c142.onnx with quirks {}
+Finished onnx model loading in 0.0127 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 41, vnnlib ID: 41 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v46_c142.onnx
+Using vnnlib vnnlib/unsat_v46_c142.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v46_c142.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v46_c142.onnx with quirks {}
+Finished onnx model loading in 0.0090 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 42, vnnlib ID: 42 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v56_c239.onnx
+Using vnnlib vnnlib/sat_v56_c239.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v56_c239.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v56_c239.onnx with quirks {}
+Finished onnx model loading in 0.0145 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 43, vnnlib ID: 43 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v56_c239.onnx
+Using vnnlib vnnlib/unsat_v56_c239.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v56_c239.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v56_c239.onnx with quirks {}
+Finished onnx model loading in 0.0179 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 44, vnnlib ID: 44 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v10_c26.onnx
+Using vnnlib vnnlib/sat_v10_c26.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v10_c26.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v10_c26.onnx with quirks {}
+Finished onnx model loading in 0.0103 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 45, vnnlib ID: 45 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v10_c26.onnx
+Using vnnlib vnnlib/unsat_v10_c26.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v10_c26.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v10_c26.onnx with quirks {}
+Finished onnx model loading in 0.0117 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 46, vnnlib ID: 46 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v73_c156.onnx
+Using vnnlib vnnlib/sat_v73_c156.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v73_c156.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v73_c156.onnx with quirks {}
+Finished onnx model loading in 0.0106 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 47, vnnlib ID: 47 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v73_c156.onnx
+Using vnnlib vnnlib/unsat_v73_c156.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v73_c156.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v73_c156.onnx with quirks {}
+Finished onnx model loading in 0.0226 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 48, vnnlib ID: 48 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v85_c186.onnx
+Using vnnlib vnnlib/sat_v85_c186.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v85_c186.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v85_c186.onnx with quirks {}
+Finished onnx model loading in 0.0171 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 49, vnnlib ID: 49 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v85_c186.onnx
+Using vnnlib vnnlib/unsat_v85_c186.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v85_c186.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v85_c186.onnx with quirks {}
+Finished onnx model loading in 0.0083 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 50, vnnlib ID: 50 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v54_c125.onnx
+Using vnnlib vnnlib/sat_v54_c125.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v54_c125.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v54_c125.onnx with quirks {}
+Finished onnx model loading in 0.0102 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 51, vnnlib ID: 51 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v54_c125.onnx
+Using vnnlib vnnlib/unsat_v54_c125.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v54_c125.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v54_c125.onnx with quirks {}
+Finished onnx model loading in 0.0033 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 52, vnnlib ID: 52 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v9_c9.onnx
+Using vnnlib vnnlib/sat_v9_c9.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v9_c9.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v9_c9.onnx with quirks {}
+Finished onnx model loading in 0.0101 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 53, vnnlib ID: 53 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v9_c9.onnx
+Using vnnlib vnnlib/unsat_v9_c9.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v9_c9.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v9_c9.onnx with quirks {}
+Finished onnx model loading in 0.0320 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 54, vnnlib ID: 54 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v9_c14.onnx
+Using vnnlib vnnlib/sat_v9_c14.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v9_c14.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v9_c14.onnx with quirks {}
+Finished onnx model loading in 0.0096 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 55, vnnlib ID: 55 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v9_c14.onnx
+Using vnnlib vnnlib/unsat_v9_c14.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v9_c14.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v9_c14.onnx with quirks {}
+Finished onnx model loading in 0.0130 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 56, vnnlib ID: 56 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v92_c180.onnx
+Using vnnlib vnnlib/sat_v92_c180.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v92_c180.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v92_c180.onnx with quirks {}
+Finished onnx model loading in 0.0264 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 57, vnnlib ID: 57 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v92_c180.onnx
+Using vnnlib vnnlib/unsat_v92_c180.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v92_c180.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v92_c180.onnx with quirks {}
+Finished onnx model loading in 0.0130 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 58, vnnlib ID: 58 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v83_c328.onnx
+Using vnnlib vnnlib/sat_v83_c328.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v83_c328.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v83_c328.onnx with quirks {}
+Finished onnx model loading in 0.0151 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 59, vnnlib ID: 59 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v83_c328.onnx
+Using vnnlib vnnlib/unsat_v83_c328.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v83_c328.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v83_c328.onnx with quirks {}
+Finished onnx model loading in 0.0157 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 60, vnnlib ID: 60 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v37_c63.onnx
+Using vnnlib vnnlib/sat_v37_c63.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v37_c63.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v37_c63.onnx with quirks {}
+Finished onnx model loading in 0.0194 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 61, vnnlib ID: 61 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v37_c63.onnx
+Using vnnlib vnnlib/unsat_v37_c63.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v37_c63.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v37_c63.onnx with quirks {}
+Finished onnx model loading in 0.0120 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 62, vnnlib ID: 62 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v99_c485.onnx
+Using vnnlib vnnlib/sat_v99_c485.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v99_c485.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v99_c485.onnx with quirks {}
+Finished onnx model loading in 0.0200 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 63, vnnlib ID: 63 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v99_c485.onnx
+Using vnnlib vnnlib/unsat_v99_c485.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v99_c485.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v99_c485.onnx with quirks {}
+Finished onnx model loading in 0.0124 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 64, vnnlib ID: 64 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v94_c377.onnx
+Using vnnlib vnnlib/sat_v94_c377.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v94_c377.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v94_c377.onnx with quirks {}
+Finished onnx model loading in 0.0109 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 65, vnnlib ID: 65 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v94_c377.onnx
+Using vnnlib vnnlib/unsat_v94_c377.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v94_c377.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v94_c377.onnx with quirks {}
+Finished onnx model loading in 0.0177 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 66, vnnlib ID: 66 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v87_c243.onnx
+Using vnnlib vnnlib/sat_v87_c243.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v87_c243.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v87_c243.onnx with quirks {}
+Finished onnx model loading in 0.0042 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 67, vnnlib ID: 67 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v87_c243.onnx
+Using vnnlib vnnlib/unsat_v87_c243.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v87_c243.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v87_c243.onnx with quirks {}
+Finished onnx model loading in 0.0086 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 68, vnnlib ID: 68 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v25_c40.onnx
+Using vnnlib vnnlib/sat_v25_c40.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v25_c40.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v25_c40.onnx with quirks {}
+Finished onnx model loading in 0.0147 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 69, vnnlib ID: 69 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v25_c40.onnx
+Using vnnlib vnnlib/unsat_v25_c40.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v25_c40.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v25_c40.onnx with quirks {}
+Finished onnx model loading in 0.0160 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 70, vnnlib ID: 70 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v34_c98.onnx
+Using vnnlib vnnlib/sat_v34_c98.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v34_c98.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v34_c98.onnx with quirks {}
+Finished onnx model loading in 0.0164 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 71, vnnlib ID: 71 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v34_c98.onnx
+Using vnnlib vnnlib/unsat_v34_c98.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v34_c98.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v34_c98.onnx with quirks {}
+Finished onnx model loading in 0.0198 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 72, vnnlib ID: 72 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v70_c178.onnx
+Using vnnlib vnnlib/sat_v70_c178.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v70_c178.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v70_c178.onnx with quirks {}
+Finished onnx model loading in 0.0188 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 73, vnnlib ID: 73 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v70_c178.onnx
+Using vnnlib vnnlib/unsat_v70_c178.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v70_c178.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v70_c178.onnx with quirks {}
+Finished onnx model loading in 0.0140 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 74, vnnlib ID: 74 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v20_c40.onnx
+Using vnnlib vnnlib/sat_v20_c40.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v20_c40.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v20_c40.onnx with quirks {}
+Finished onnx model loading in 0.0158 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 75, vnnlib ID: 75 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v20_c40.onnx
+Using vnnlib vnnlib/unsat_v20_c40.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v20_c40.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v20_c40.onnx with quirks {}
+Finished onnx model loading in 0.0094 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 76, vnnlib ID: 76 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v30_c44.onnx
+Using vnnlib vnnlib/sat_v30_c44.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v30_c44.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v30_c44.onnx with quirks {}
+Finished onnx model loading in 0.0219 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 77, vnnlib ID: 77 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v30_c44.onnx
+Using vnnlib vnnlib/unsat_v30_c44.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v30_c44.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v30_c44.onnx with quirks {}
+Finished onnx model loading in 0.0094 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 78, vnnlib ID: 78 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v63_c286.onnx
+Using vnnlib vnnlib/sat_v63_c286.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v63_c286.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v63_c286.onnx with quirks {}
+Finished onnx model loading in 0.0138 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 79, vnnlib ID: 79 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v63_c286.onnx
+Using vnnlib vnnlib/unsat_v63_c286.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v63_c286.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v63_c286.onnx with quirks {}
+Finished onnx model loading in 0.0317 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 80, vnnlib ID: 80 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v38_c132.onnx
+Using vnnlib vnnlib/sat_v38_c132.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v38_c132.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v38_c132.onnx with quirks {}
+Finished onnx model loading in 0.0212 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 81, vnnlib ID: 81 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v38_c132.onnx
+Using vnnlib vnnlib/unsat_v38_c132.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v38_c132.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v38_c132.onnx with quirks {}
+Finished onnx model loading in 0.0174 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 82, vnnlib ID: 82 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v33_c140.onnx
+Using vnnlib vnnlib/sat_v33_c140.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v33_c140.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v33_c140.onnx with quirks {}
+Finished onnx model loading in 0.0178 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 83, vnnlib ID: 83 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v33_c140.onnx
+Using vnnlib vnnlib/unsat_v33_c140.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v33_c140.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v33_c140.onnx with quirks {}
+Finished onnx model loading in 0.0089 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 84, vnnlib ID: 84 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v90_c449.onnx
+Using vnnlib vnnlib/sat_v90_c449.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v90_c449.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v90_c449.onnx with quirks {}
+Finished onnx model loading in 0.0144 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 85, vnnlib ID: 85 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v90_c449.onnx
+Using vnnlib vnnlib/unsat_v90_c449.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v90_c449.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v90_c449.onnx with quirks {}
+Finished onnx model loading in 0.0178 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 86, vnnlib ID: 86 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v75_c99.onnx
+Using vnnlib vnnlib/sat_v75_c99.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v75_c99.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v75_c99.onnx with quirks {}
+Finished onnx model loading in 0.0218 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 87, vnnlib ID: 87 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v75_c99.onnx
+Using vnnlib vnnlib/unsat_v75_c99.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v75_c99.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v75_c99.onnx with quirks {}
+Finished onnx model loading in 0.0160 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 88, vnnlib ID: 88 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v82_c130.onnx
+Using vnnlib vnnlib/sat_v82_c130.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v82_c130.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v82_c130.onnx with quirks {}
+Finished onnx model loading in 0.0131 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 89, vnnlib ID: 89 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v82_c130.onnx
+Using vnnlib vnnlib/unsat_v82_c130.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v82_c130.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v82_c130.onnx with quirks {}
+Finished onnx model loading in 0.0101 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 90, vnnlib ID: 90 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v64_c234.onnx
+Using vnnlib vnnlib/sat_v64_c234.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v64_c234.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v64_c234.onnx with quirks {}
+Finished onnx model loading in 0.0159 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 91, vnnlib ID: 91 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v64_c234.onnx
+Using vnnlib vnnlib/unsat_v64_c234.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v64_c234.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v64_c234.onnx with quirks {}
+Finished onnx model loading in 0.0144 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 92, vnnlib ID: 92 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v39_c77.onnx
+Using vnnlib vnnlib/sat_v39_c77.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v39_c77.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v39_c77.onnx with quirks {}
+Finished onnx model loading in 0.0035 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 93, vnnlib ID: 93 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v39_c77.onnx
+Using vnnlib vnnlib/unsat_v39_c77.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v39_c77.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v39_c77.onnx with quirks {}
+Finished onnx model loading in 0.0239 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 94, vnnlib ID: 94 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v16_c39.onnx
+Using vnnlib vnnlib/sat_v16_c39.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v16_c39.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v16_c39.onnx with quirks {}
+Finished onnx model loading in 0.0137 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 95, vnnlib ID: 95 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v16_c39.onnx
+Using vnnlib vnnlib/unsat_v16_c39.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v16_c39.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v16_c39.onnx with quirks {}
+Finished onnx model loading in 0.0188 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 96, vnnlib ID: 96 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v85_c207.onnx
+Using vnnlib vnnlib/sat_v85_c207.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v85_c207.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v85_c207.onnx with quirks {}
+Finished onnx model loading in 0.0196 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 97, vnnlib ID: 97 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v85_c207.onnx
+Using vnnlib vnnlib/unsat_v85_c207.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v85_c207.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v85_c207.onnx with quirks {}
+Finished onnx model loading in 0.0129 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 98, vnnlib ID: 98 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/sat_v44_c52.onnx
+Using vnnlib vnnlib/sat_v44_c52.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/sat_v44_c52.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v44_c52.onnx with quirks {}
+Finished onnx model loading in 0.0170 seconds
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 99, vnnlib ID: 99 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx onnx/unsat_v44_c52.onnx
+Using vnnlib vnnlib/unsat_v44_c52.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v44_c52.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v44_c52.onnx with quirks {}
+Finished onnx model loading in 0.0172 seconds
+############# Summary #############
+Traceback (most recent call last):
+  File "/mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/abcrown.py", line 394, in <module>
+    abcrown.main()
+  File "/mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/abcrown.py", line 386, in main
+    self.logger.finish()
+  File "/mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/utils.py", line 167, in finish
+    acc = count_verified / self.count * 100.
+          ~~~~~~~~~~~~~~~^~~~~~~~~~~~
+ZeroDivisionError: division by zero

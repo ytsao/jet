@@ -1,0 +1,25 @@
+date:          2026-10-07T17:01:09+02:00
+slurm job:     5311369 (2 node(s): mel[2078,2162])
+machine:       meluxina
+category:      cersyve
+benchmark:     /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/cersyve
+abcrown dir:   /mnt/tier2/users/u101784/code/alpha-beta-CROWN
+abcrown git:   6b8bbcf-dirty (6b8bbcfac1c01da1cabd240a87e4dce1a65f5a2b)
+abcrown conf:  /mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/exp_configs/vnncomp25/cersyve.yaml
+try_crown:     never
+vnncomp flags: 
+extra args:    --mip_multi_proc 32 --mip_threads 1
+parallel runs: 8, each with: srun --exclusive --nodes=1 --ntasks=1 --cpus-per-task=32 --gpus-per-task=1 --mem=0 --cpu-bind=cores
+hard limit:    instance timeout + 100s
+GPU of this step (should be a single one): SLURM_STEP_GPUS=0 CUDA_VISIBLE_DEVICES=0
+python:        /project/home/p201230/conda_base_path/miniconda3/envs/alpha-beta-crown/bin/python
+python 3.11.14, torch 2.8.0+cu128, CUDA 12.8, cuDNN 91001
+gurobipy 12.0.0
+onnx 1.19.1
+onnxruntime 1.23.2
+numpy 2.3.3
+index, name, driver_version, memory.total [MiB]
+0, NVIDIA A100-SXM4-40GB, 610.57.04, 40960 MiB
+1, NVIDIA A100-SXM4-40GB, 610.57.04, 40960 MiB
+2, NVIDIA A100-SXM4-40GB, 610.57.04, 40960 MiB
+3, NVIDIA A100-SXM4-40GB, 610.57.04, 40960 MiB

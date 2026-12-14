@@ -1,0 +1,167 @@
+Network: /mnt/aiongpfs/users/ytsao/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../data/vnncomp2025_benchmarks/benchmarks/tllverifybench_2023/onnx/tllBench_n=2_N=M=8_m=1_instance_0_1.onnx
+Property: /mnt/aiongpfs/users/ytsao/code/lattice-land/vnn_bench/benchmarks/benchmarking/vnn/../../data/vnncomp2025_benchmarks/benchmarks/tllverifybench_2023/vnnlib/property_N=8_1.vnnlib
+
+Engine::processInputQuery: Input query (before preprocessing): 387 equations, 641 variables
+Engine::processInputQuery: Input query (after preprocessing): 429 equations, 645 variables
+
+
+Engine::solve: Initial statistics
+
+16:29:57 Statistics update:
+	--- Time Statistics ---
+	Total time elapsed: 48 milli (00:00:00)
+		Main loop: 0 milli (00:00:00)
+		Preprocessing time: 21 milli (00:00:00)
+		Unknown: 27 milli (00:00:00)
+	Breakdown for main loop:
+		[0.00%] Simplex steps: 0 milli
+		[0.00%] Explicit-basis bound tightening: 0 milli
+		[0.00%] Constraint-matrix bound tightening: 0 milli
+		[0.00%] Degradation checking: 0 milli
+		[0.00%] Precision restoration: 0 milli
+		[0.00%] Statistics handling: 0 milli
+		[0.00%] Constraint-fixing steps: 0 milli
+		[0.00%] Valid case splits: 0 milli. Average per split: 0.00 milli
+		[0.00%] Applying stored bound-tightening: 0 milli
+		[0.00%] Search Tree Handler : 0 milli
+		[0.00%] Symbolic Bound Tightening: 4 milli
+		[0.00%] SoI-based local search: 0 milli
+		[0.00%] SoI-based local search: 0 milli
+		[0.00%] Unaccounted for: 0 milli
+	--- Preprocessor Statistics ---
+	Number of preprocessor bound-tightening loop iterations: 8
+	Number of eliminated variables: 248
+	Number of constraints removed due to variable elimination: 38
+	Number of equations removed due to variable elimination: 0
+	--- Engine Statistics ---
+	Number of main loop iterations: 1
+		0 iterations were simplex steps. Total time: 0 milli. Average: 0.00 milli.
+		0 iterations were constraint-fixing steps. Total time: 0 milli. Average: 0.00 milli
+	Number of active piecewise-linear constraints: 214 / 214
+		Constraints disabled by valid splits: 0. By Search-Tree--originated splits: 0
+	Last reported degradation: 0.0000000000. Max degradation so far: 0.0000000000. Restorations so far: 0
+	Number of simplex pivots we attempted to skip because of instability: 0.
+	Unstable pivots performed anyway: 0
+	--- Tableau Statistics ---
+	Total number of pivots performed: 0
+		Real pivots: 0. Degenerate: 0 (0.00%)
+		Degenerate pivots by request (e.g., to fix a PL constraint): 0 (0.00%)
+		Average time per pivot: 0.00 milli
+	Total number of fake pivots performed: 0
+	Total number of rows added: 0. Number of merged columns: 0
+	Current tableau dimensions: M = 429, N = 1074
+	--- Search Tree Handler Statistics ---
+	Total depth is 0. Total visited states: 1. Number of splits: 0. Number of pops: 0
+	Max stack depth: 0
+	--- Bound Tightening Statistics ---
+	Number of tightened bounds: 0.
+		Number of rows examined by row tightener: 0. Consequent tightenings: 0
+		Number of explicit basis matrices examined by row tightener: 0. Consequent tightenings: 0
+		Number of bound tightening rounds on the entire constraint matrix: 0. Consequent tightenings: 0
+		Number of bound notifications sent to PL constraints: 1284. Tightenings proposed: 0
+	--- Basis Factorization statistics ---
+	Number of basis refactorizations: 2
+	--- Projected Steepest Edge Statistics ---
+	Number of iterations: 0.
+	Number of resets to reference space: 1. Avg. iterations per reset: 0
+	--- SBT ---
+	Number of tightened bounds: 265
+	--- SoI-based local search ---
+	Number of proposed phase pattern update: 0. Number of accepted update: 0 [0.00%]
+	Total time (% of local search time) updating SoI phase pattern : 0 milli [0.00%]
+	Total time obtaining current assignment: 0 milli [0.00%]
+	Total time getting SoI phase pattern : 0 milli [0.00%]
+	--- Context dependent statistics ---
+	Number of pushes / pops: 0 / 0
+		[0.00%] Pre-Push hook: 0 milli
+		[0.00%] Push : 0 milli
+		[0.00%] Post-Pop hook: 0 milli
+		[0.00%] Pop : 0 milli
+		[0.00%] Total context-switching time: 0 milli
+	--- Proof Certificate ---
+	Number of certified leaves: 0
+	Number of leaves to delegate: 0
+	Number of lemmas: 0
+	Number of lemmas used in proof minimization: 0
+
+---
+
+Engine::solve: unsat query
+
+16:29:59 Statistics update:
+	--- Time Statistics ---
+	Total time elapsed: 1572 milli (00:00:01)
+		Main loop: 1523 milli (00:00:01)
+		Preprocessing time: 21 milli (00:00:00)
+		Unknown: 28 milli (00:00:00)
+	Breakdown for main loop:
+		[36.29%] Simplex steps: 552 milli
+		[2.99%] Explicit-basis bound tightening: 45 milli
+		[0.00%] Constraint-matrix bound tightening: 0 milli
+		[0.28%] Degradation checking: 4 milli
+		[0.00%] Precision restoration: 0 milli
+		[0.31%] Statistics handling: 4 milli
+		[0.00%] Constraint-fixing steps: 0 milli
+		[0.69%] Valid case splits: 10 milli. Average per split: 0.00 milli
+		[0.02%] Applying stored bound-tightening: 0 milli
+		[1.02%] Search Tree Handler : 15 milli
+		[26.92%] Symbolic Bound Tightening: 410 milli
+		[61.15%] SoI-based local search: 931 milli
+		[0.00%] SoI-based local search: 0 milli
+		[31.47%] Unaccounted for: 479 milli
+	--- Preprocessor Statistics ---
+	Number of preprocessor bound-tightening loop iterations: 8
+	Number of eliminated variables: 248
+	Number of constraints removed due to variable elimination: 38
+	Number of equations removed due to variable elimination: 0
+	--- Engine Statistics ---
+	Number of main loop iterations: 6597
+		6502 iterations were simplex steps. Total time: 552 milli. Average: 0.08 milli.
+		0 iterations were constraint-fixing steps. Total time: 0 milli. Average: 0.00 milli
+	Number of active piecewise-linear constraints: 154 / 214
+		Constraints disabled by valid splits: 60. By Search-Tree--originated splits: 0
+	Last reported degradation: 0.0000000000. Max degradation so far: 0.0000000000. Restorations so far: 0
+	Number of simplex pivots we attempted to skip because of instability: 0.
+	Unstable pivots performed anyway: 0
+	--- Tableau Statistics ---
+	Total number of pivots performed: 3232
+		Real pivots: 913. Degenerate: 2319 (71.75%)
+		Degenerate pivots by request (e.g., to fix a PL constraint): 0 (0.00%)
+		Average time per pivot: 0.02 milli
+	Total number of fake pivots performed: 59
+	Total number of rows added: 0. Number of merged columns: 0
+	Current tableau dimensions: M = 429, N = 1074
+	--- Search Tree Handler Statistics ---
+	Total depth is 3. Total visited states: 64. Number of splits: 31. Number of pops: 32
+	Max stack depth: 8
+	--- Bound Tightening Statistics ---
+	Number of tightened bounds: 20390.
+		Number of rows examined by row tightener: 3232. Consequent tightenings: 7
+		Number of explicit basis matrices examined by row tightener: 9. Consequent tightenings: 43
+		Number of bound tightening rounds on the entire constraint matrix: 0. Consequent tightenings: 0
+		Number of bound notifications sent to PL constraints: 38040. Tightenings proposed: 0
+	--- Basis Factorization statistics ---
+	Number of basis refactorizations: 18
+	--- Projected Steepest Edge Statistics ---
+	Number of iterations: 3291.
+	Number of resets to reference space: 32. Avg. iterations per reset: 102
+	--- SBT ---
+	Number of tightened bounds: 20655
+	--- SoI-based local search ---
+	Number of proposed phase pattern update: 1961. Number of accepted update: 1930 [98.42%]
+	Total time (% of local search time) updating SoI phase pattern : 8728 milli [0.94%]
+	Total time obtaining current assignment: 189011 milli [20.29%]
+	Total time getting SoI phase pattern : 128006 milli [8.40%]
+	--- Context dependent statistics ---
+	Number of pushes / pops: 62 / 62
+		[0.06%] Pre-Push hook: 0 milli
+		[0.00%] Push : 0 milli
+		[0.14%] Post-Pop hook: 2 milli
+		[0.05%] Pop : 0 milli
+		[0.25%] Total context-switching time: 3 milli
+	--- Proof Certificate ---
+	Number of certified leaves: 0
+	Number of leaves to delegate: 0
+	Number of lemmas: 0
+	Number of lemmas used in proof minimization: 0
+unsat

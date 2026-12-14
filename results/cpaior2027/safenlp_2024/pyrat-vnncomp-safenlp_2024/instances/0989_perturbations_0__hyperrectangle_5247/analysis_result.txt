@@ -1,0 +1,8 @@
+Check config.ini for parameters of the analysis
+Commit sha = 4a9a4f065a623be395ac4b3385a47ea81638dc48
+Saved date : 2026-10-11-14:32:20
+--------------------------------------------------------------------------------
+Result = False
+Time = 0.081 s
+Safe space = 0.00 %
+Number of analysis = 0

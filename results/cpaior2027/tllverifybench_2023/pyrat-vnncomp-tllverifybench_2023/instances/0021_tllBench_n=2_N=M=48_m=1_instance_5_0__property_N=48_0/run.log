@@ -1,0 +1,3 @@
+[94mUserWarning: 
+cuda cannot run in sound mode. Sound mode changed to False.[0m
+Result = False, Time = 7.00 s, Safe space = 0.00 %, number of analysis = 0

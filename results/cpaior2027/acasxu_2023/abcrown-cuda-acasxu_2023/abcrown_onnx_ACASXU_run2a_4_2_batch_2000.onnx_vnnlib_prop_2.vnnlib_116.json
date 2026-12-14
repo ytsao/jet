@@ -1,0 +1,838 @@
+{"type": "abcrown", "abcrown": "start"}
+{"type": "statistics", "statistics": {"configuration": "abcrown_onnx_ACASXU_run2a_4_2_batch_2000.onnx_vnnlib_prop_2.vnnlib_116", "vnn_verifier": "abcrown", "network_filename": "onnx_ACASXU_run2a_4_2_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_2.vnnlib", "timeout": "116", "datetime": "2026-10-07T21:03:56.783971"}}
+Running benchmark instance in category 'acasxu_2023' with onnx file '/mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_4_2_batch_2000.onnx', vnnlib file '/mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/vnnlib/prop_2.vnnlib', results file /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/campaign/meluxina/abcrown-cuda-acasxu_2023/results/0074__ACASXU_run2a_4_2_batch_2000__prop_2.txt, and timeout 116
+
+------------------------- COMMAND ------------------------------
+/project/home/p201230/conda_base_path/miniconda3/envs/alpha-beta-crown/bin/python /mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/abcrown.py --config /mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/exp_configs/vnncomp21/acasxu.yaml --precompile_jit --onnx_path /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_4_2_batch_2000.onnx --vnnlib_path /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/vnnlib/prop_2.vnnlib --results_file /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/campaign/meluxina/abcrown-cuda-acasxu_2023/results/0074__ACASXU_run2a_4_2_batch_2000__prop_2.txt --timeout 116.0 --save_adv_example --mip_multi_proc 32 --mip_threads 1
+----------------------------------------------------------------
+
+[2026-10-07 21:03:57] launching abcrown
+INFO     21:05:57     [tensor_storage.py:70] Hugepage enabled for branch-and-bound domains.
+Configurations:
+
+general:
+  device: cuda
+  seed: 100
+  conv_mode: patches
+  deterministic: false
+  double_fp: false
+  loss_reduction_func: sum
+  sparse_alpha: true
+  sparse_interm: true
+  save_adv_example: true
+  verify_onnxruntime_output: false
+  eval_adv_example: false
+  onnx_adv_example: false
+  show_adv_example: false
+  precompile_jit: true
+  reset_seed_after_precompile: false
+  prepare_only: false
+  complete_verifier: bab
+  enable_incomplete_verification: true
+  csv_name: acasxu_instances.csv
+  results_file: /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/campaign/meluxina/abcrown-cuda-acasxu_2023/results/0074__ACASXU_run2a_4_2_batch_2000__prop_2.txt
+  root_path: ../../vnncomp2021/benchmarks/acasxu
+  deterministic_opt: false
+  graph_optimizer: 'Customized("custom_graph_optimizer", "default_optimizer")'
+  buffer_has_batchdim: false
+  save_output: false
+  output_file: out.pkl
+  return_optimized_model: false
+  store_all_specs_on_cpu: false
+  adhoc_tuning: null
+model:
+  name: null
+  path: null
+  onnx_path: /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_4_2_batch_2000.onnx
+  onnx_path_prefix: ''
+  cache_onnx_conversion: false
+  debug_onnx: false
+  onnx_quirks: null
+  input_shape: null
+  onnx_loader: default_onnx_and_vnnlib_loader
+  onnx_optimization_flags: []
+  onnx_vnnlib_joint_optimization_flags: none
+  check_optimized: false
+  flatten_final_output: false
+  optimize_graph: null
+  with_jacobian: false
+  bound_opts: null
+data:
+  start: 0
+  end: 10000
+  select_instance: null
+  num_outputs: 10
+  mean: 0.0
+  std: 1.0
+  pkl_path: null
+  dataset: null
+  data_filter_path: null
+  data_idx_file: null
+specification:
+  type: lp
+  robustness_type: verified-acc
+  norm: .inf
+  epsilon: null
+  epsilon_min: 0.0
+  vnnlib_path: /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/vnnlib/prop_2.vnnlib
+  vnnlib_path_prefix: ''
+  shrink_eps: null
+  rhs_offset: null
+solver:
+  batch_size: 16384
+  auto_enlarge_batch_size: true
+  batched_crown_auto_enlarge_max_vram_ratio: 0.9
+  min_batch_size_ratio: 0.1
+  use_float64_in_last_iteration: false
+  early_stop_patience: 10
+  start_save_best: 0.5
+  bound_prop_method: crown
+  init_bound_prop_method: same
+  prune_after_crown: true
+  optimize_disjuncts_separately: false
+  build_batch_size: 1000000
+  skip_with_refined_bound: true
+  forward_before_compute_bounds: false
+  crown:
+    batch_size: 1000000000
+    max_crown_size: 1000000000
+    activation_bound_option: adaptive
+    compare_crown_with_ibp: false
+  alpha-crown:
+    alpha: true
+    lr_alpha: 0.1
+    iteration: 100
+    share_alphas: false
+    lr_decay: 0.98
+    full_conv_alpha: true
+    max_coeff_mul: .inf
+    matmul_share_alphas: false
+    disable_optimization: []
+    max_time: 1.0
+    alpha_dtype: float16
+    input_split_alpha_iteration: 5
+    input_split_lr_alpha: 0.05
+  invprop:
+    apply_output_constraints_to: []
+    tighten_input_bounds: false
+    best_of_oc_and_no_oc: false
+    directly_optimize: []
+    oc_lr: 0.1
+    share_gammas: false
+  beta-crown:
+    lr_alpha: 0.01
+    lr_beta: 0.05
+    lr_decay: 0.98
+    optimizer: adam
+    iteration: 50
+    beta: true
+    beta_warmup: true
+    enable_opt_interm_bounds: false
+    all_node_split_LP: false
+  forward:
+    refine: false
+    max_dim: 10000
+    reset_threshold: 1.0
+  mip:
+    unstable_neuron_threshold: 0
+    parallel_solvers: 32
+    solver_threads: 1
+    refine_neuron_timeout: 15
+    refine_neuron_time_percentage: 0.8
+    early_stop: true
+    adv_warmup: true
+    mip_solver: gurobi
+    skip_unsafe: false
+    topk_filter: 1.0
+    sliding_window: -1
+    extra_constraint: false
+    refine_neuron_timeout_increasement: 0
+    timeout_neuron_percentage: 0.3
+    remaining_timeout_threshold: 1
+    remove_unstable_neurons: false
+    formulation: mip
+    output_cut: false
+bab:
+  max_domains: .inf
+  decision_thresh: 0
+  timeout: 116.0
+  timeout_scale: 1
+  max_iterations: -1
+  override_timeout: null
+  get_upper_bound: false
+  pruning_in_iteration: true
+  pruning_in_iteration_ratio: 0.2
+  sort_targets: false
+  batched_domain_list: true
+  optimized_interm: ''
+  interm_transfer: true
+  recompute_interm: false
+  sort_domain_interval: -1
+  vanilla_crown: false
+  tree_traversal: depth_first
+  hugetensor_allocator: true
+  cut:
+    enabled: false
+    cuts_path: null
+    bab_cut: false
+    lp_cut: false
+    lr: 0.01
+    lr_decay: 1.0
+    iteration: 100
+    bab_iteration: -1
+    early_stop_patience: -1
+    lr_beta: 0.02
+    number_cuts: 50
+    topk_cuts_in_filter: 1000
+    batch_size_primal: 100
+    max_num: 1000000000
+    patches_cut: false
+    cplex_cuts: false
+    cplex_cuts_wait: 0
+    cplex_cuts_revpickup: true
+    cut_reference_bounds: true
+    fix_intermediate_bounds: false
+    manual_cuts: null
+    biccos:
+      enabled: false
+      auto_param: true
+      constraint_strengthening: true
+      drop_ratio: 0.5
+      max_infer_iter: 20
+      max_domain: 10000.0
+      heuristic: neuron_influence_score
+      save_cuts: false
+      multi_tree_branching:
+        enabled: false
+        restore_best_tree: true
+        keep_n_best_domains: 50
+        target_batch_size: 200
+        iterations: 3
+  clip_n_verify:
+    rearrange_constraints: false
+    alpha_crown: false
+    prune: false
+    final_layer: false
+    clip_input_domain:
+      enabled: true
+      clip_type: relaxed
+      clip_neuron_selection_type: ratio
+      clip_neuron_selection_value: -1.0
+      clip_iterations: 1
+      clip_calculate_volume_metrics: false
+    clip_interm_domain:
+      enabled: false
+      with_input: false
+      clip_in_alpha_crown: false
+      topk_objective: 20
+  branching:
+    method: naive
+    candidates: 3
+    reduceop: min
+    enable_intermediate_bound_opt: false
+    branching_input_and_activation: false
+    branching_input_and_activation_order: [input, relu]
+    branching_input_iterations: 30
+    branching_relu_iterations: 50
+    nonlinear_split:
+      method: bbps
+      disable: false
+      branching_point_method: uniform
+      num_branches: 2
+      filter: false
+      filter_beta: false
+      filter_clamp: false
+      filter_batch_size: 10000
+      filter_iterations: 25
+      relu_only: false
+      loose_tanh_threshold: null
+      branching_point:
+        db_path: branching_points.pt
+        num_iterations: 1000
+        batch_size: 1000000
+        range_l: -5.0
+        range_u: 5.0
+        log_interval: 100
+        step_size_1d: 0.01
+        step_size: 0.2
+    input_split:
+      split_hint: null
+      enable: true
+      reorder_bab: true
+      input_dim_threshold: 20
+      adv_check: 0
+      split_partitions: 2
+      sb_margin_weight: 1.0
+      sb_sum: false
+      sb_primary_spec: null
+      bf_backup_thresh: -1
+      bf_rhs_offset: 0
+      bf_iters: 1000000000.0
+      bf_batch_size: 100000
+      bf_zero_crossing_score: false
+      touch_zero_score: 0
+      ibp_enhancement: true
+      compare_with_old_bounds: true
+      update_rhs_with_attack: false
+      sb_coeff_thresh: 0.001
+      sort_index: null
+      sort_descending: true
+      show_progress: false
+      presplit_domains: null
+      skip_getting_worst_domain: false
+  attack:
+    enabled: false
+    beam_candidates: 8
+    beam_depth: 7
+    max_dive_fix_ratio: 0.8
+    min_local_free_ratio: 0.2
+    mip_start_iteration: 5
+    mip_timeout: 30.0
+    adv_pool_threshold: null
+    refined_mip_attacker: false
+    refined_batch_size: null
+attack:
+  general_attack: true
+  pgd_order: after
+  pgd_steps: 100
+  pgd_restarts: 10000
+  pgd_batch_size: 100000000
+  pgd_early_stop: true
+  pgd_lr_decay: 0.99
+  pgd_alpha: auto
+  pgd_alpha_scale: false
+  pgd_loss_mode: null
+  pgd_restart_when_stuck: true
+  enable_mip_attack: false
+  adv_saver: default_adv_saver
+  adv_verifier: default_adv_verifier
+  early_stop_condition: default_early_stop_condition
+  adv_example_finalizer: default_adv_example_finalizer
+  pgd_loss: default_pgd_loss
+  cex_path: ./test_cex.txt
+  attack_mode: PGD
+  attack_tolerance: 0.0
+  attack_func: attack_with_general_specs
+  gama_lambda: 10.0
+  gama_decay: 0.9
+  input_split:
+    pgd_steps: 100
+    pgd_restarts: 30
+    pgd_alpha: auto
+  input_split_check_adv:
+    enabled: auto
+    pgd_steps: 5
+    pgd_restarts: 5
+    pgd_alpha: auto
+    max_num_domains: 10
+debug:
+  view_model: false
+  lp_test: null
+  rescale_vnnlib_ptb: null
+  test_optimized_bounds: false
+  test_optimized_bounds_after_n_iterations: 0
+  print_verbose_decisions: false
+  biccos_mip_sanity_check: false
+  sanity_check: 0
+  z_split_enabled: false
+  save_minimal_config: null
+  save_minimal_config_omit_keys: []
+
+Experiments at Wed Oct  7 21:05:59 2026 on mel2106
+Pre-compile jit kernels on a toy network...
+JIT kernels compiled in 16.5100s.
+Internal results will be saved to /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/campaign/meluxina/abcrown-cuda-acasxu_2023/results/0074__ACASXU_run2a_4_2_batch_2000__prop_2.txt.
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% idx: 0, vnnlib ID: 0 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Using onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_4_2_batch_2000.onnx
+Using vnnlib /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/vnnlib/prop_2.vnnlib
+Precompiled vnnlib file found at /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/vnnlib/prop_2.vnnlib.compiled
+Loading onnx /mnt/tier2/users/u101784/code/lattice-land/vnn_bench/benchmarks/data/vnncomp2025_benchmarks/benchmarks/acasxu_2023/onnx/ACASXU_run2a_4_2_batch_2000.onnx with quirks {}
+/project/home/p201230/conda_base_path/miniconda3/envs/alpha-beta-crown/lib/python3.11/site-packages/onnx2pytorch/convert/operations.py:154: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  weight = torch.from_numpy(numpy_helper.to_array(params[0]))
+/project/home/p201230/conda_base_path/miniconda3/envs/alpha-beta-crown/lib/python3.11/site-packages/onnx2pytorch/convert/model.py:151: UserWarning: Using experimental implementation that allows 'batch_size > 1'.Batchnorm layers could potentially produce false outputs.
+  warnings.warn(
+Finished onnx model loading in 2.1114 seconds
+Finished vnnlib processing in 1.051334 seconds
+/mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/auto_LiRPA/operators/leaf.py:93: UserWarning: The "has_batchdim" option for BoundBuffers is deprecated. It may be removed from the next release.
+  warnings.warn('The "has_batchdim" option for BoundBuffers is deprecated.'
+Model: BoundedModule(
+  (/0): BoundInput(name=/0, inputs=[], perturbed=True)
+  (/1): BoundBuffers(name=/1, inputs=[], perturbed=False)
+  (/16): BoundParams(name=/16, inputs=[], perturbed=False)
+  (/17): BoundParams(name=/17, inputs=[], perturbed=False)
+  (/18): BoundParams(name=/18, inputs=[], perturbed=False)
+  (/19): BoundParams(name=/19, inputs=[], perturbed=False)
+  (/20): BoundParams(name=/20, inputs=[], perturbed=False)
+  (/21): BoundParams(name=/21, inputs=[], perturbed=False)
+  (/22): BoundParams(name=/22, inputs=[], perturbed=False)
+  (/23): BoundParams(name=/23, inputs=[], perturbed=False)
+  (/24): BoundParams(name=/24, inputs=[], perturbed=False)
+  (/25): BoundParams(name=/25, inputs=[], perturbed=False)
+  (/26): BoundParams(name=/26, inputs=[], perturbed=False)
+  (/27): BoundParams(name=/27, inputs=[], perturbed=False)
+  (/28): BoundParams(name=/28, inputs=[], perturbed=False)
+  (/29): BoundParams(name=/29, inputs=[], perturbed=False)
+  (/30): BoundSub(name=/30, inputs=[/0, /1], perturbed=True)
+  (/31): BoundFlatten(name=/31, inputs=[/30], perturbed=True)
+  (/input): BoundLinear(name=/input, inputs=[/31, /16, /17], perturbed=True)
+  (/33): BoundRelu(name=/33, inputs=[/input], perturbed=True)
+  (/input-3): BoundLinear(name=/input-3, inputs=[/33, /18, /19], perturbed=True)
+  (/35): BoundRelu(name=/35, inputs=[/input-3], perturbed=True)
+  (/input-7): BoundLinear(name=/input-7, inputs=[/35, /20, /21], perturbed=True)
+  (/37): BoundRelu(name=/37, inputs=[/input-7], perturbed=True)
+  (/input-11): BoundLinear(name=/input-11, inputs=[/37, /22, /23], perturbed=True)
+  (/39): BoundRelu(name=/39, inputs=[/input-11], perturbed=True)
+  (/input-15): BoundLinear(name=/input-15, inputs=[/39, /24, /25], perturbed=True)
+  (/41): BoundRelu(name=/41, inputs=[/input-15], perturbed=True)
+  (/input-19): BoundLinear(name=/input-19, inputs=[/41, /26, /27], perturbed=True)
+  (/43): BoundRelu(name=/43, inputs=[/input-19], perturbed=True)
+  (/44): BoundLinear(name=/44, inputs=[/43, /28, /29], perturbed=True)
+)
+Original output in the first batch: tensor([[ 0.02550177, -0.01804905,  0.03202707, -0.01774322,  0.02981911]],
+       device='cuda:0')
+build batch [1/1]
+/mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/auto_LiRPA/operators/base.py:441: UserWarning: Constant operand of node [96mBoundSub(name=/30, inputs=[/0, /1], perturbed=True)[0m has batch dimension. Please check your model implementation. Constant operands [93mSHOULD NOT[0m have batch dimension.
+  warnings.warn(f"Constant operand of node \033[96m{self}\033[0m has batch dimension. "
+initial crown bounds (first 10 items): [-561.9724731445312, -670.8431396484375, -881.0684814453125, -856.0946044921875]
+Global lower bound: -881.0684814453125
+0 / 1 OR specs are verified.
+Verified OR indices (first 10 items): []
+Verified OR lbs (first 10 items): []
+Unverified OR indices (first 10 items): [0]
+Unverified OR lbs (first 10 items): [[-561.9724731445312, -670.8431396484375, -881.0684814453125, -856.0946044921875]]
+Attack parameters: initialization=uniform, steps=100, restarts=10000, alpha=0.125, GAMA=False
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.04527743]], device='cuda:0')
+Total number of violation:  0
+Processing batch 1/1...
+  0%|          | 0/100 [00:00<?, ?it/s]  1%|          | 1/100 [00:00<00:31,  3.16it/s] 27%|██▋       | 27/100 [00:00<00:00, 82.69it/s] 54%|█████▍    | 54/100 [00:00<00:00, 139.13it/s] 81%|████████  | 81/100 [00:00<00:00, 178.07it/s]100%|██████████| 100/100 [00:00<00:00, 144.05it/s]
+Attack batch size: 1, restarts: 10000, iterations: 100 replaced deltas 59199 (5.9199%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00135085]], device='cuda:0')
+Total number of violation:  0
+Attack finished in 0.8572 seconds.
+PGD attack failed
+verified_status unknown
+verified_success False
+###### Verifying property Instance 0 ######
+Batch size: 1
+First 10 spec matrices
+C: tensor([[[-1.,  1.,  0.,  0.,  0.],
+         [-1.,  0.,  1.,  0.,  0.],
+         [-1.,  0.,  0.,  1.,  0.],
+         [-1.,  0.,  0.,  0.,  1.]]], device='cuda:0')
+RHS: tensor([[0., 0., 0., 0.]], device='cuda:0')
+OR spec sizes: tensor([4], device='cuda:0', dtype=torch.int32)
+Remaining timeout: 107.14859008789062
+Model prediction is: tensor([ 0.02550177, -0.01804905,  0.03202707, -0.01774322,  0.02981911],
+       device='cuda:0')
+Domain clipping (1 iterations): shrunken 0/32 (0.00%), Of 32 batches, 0 were verified before clipping, 0 domains were shrunken, and 0 were shrunken and additionally verified.
+/mnt/tier2/users/u101784/code/alpha-beta-CROWN/complete_verifier/input_split/branching_domains.py:422: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1487.)
+  volume = torch.prod(dm_u - dm_l, dim=-1).sum().item()
+  0%|          | 0/100 [00:00<?, ?it/s]  1%|          | 1/100 [00:00<00:12,  8.22it/s] 26%|██▌       | 26/100 [00:00<00:00, 138.05it/s] 53%|█████▎    | 53/100 [00:00<00:00, 192.73it/s] 80%|████████  | 80/100 [00:00<00:00, 218.87it/s]100%|██████████| 100/100 [00:00<00:00, 197.72it/s]
+Attack batch size: 1, restarts: 30, iterations: 100 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00392987, 0.00496785, 0.00146464, 0.00156532, 0.00310774, 0.00426856,
+         0.00152212, 0.00157788, 0.00217326, 0.00244362]], device='cuda:0')
+Total number of violation:  0
+Iteration 1
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 246.62it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00466297, 0.00596603, 0.00171045, 0.00156531, 0.00577239, 0.00652527,
+         0.00193135, 0.00652527, 0.00181508, 0.00291662]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 32
+Worst bound: tensor([-138.02127075, -160.98124695, -211.40164185, -202.28132629],
+       device='cuda:0')
+Domain clipping (1 iterations): shrunken 0/1024 (0.00%), Of 1024 batches, 0 were verified before clipping, 0 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.1084    pickout 0.2052    init 0.0002    concretize 0.0002    bounding 0.3366    filtering 0.0002    decision 0.0007    split 0.0038    clip 0.0013    add_domain 0.0005    summary 0.0154    
+Accumulated time: adv_check 0.1084    pickout 0.2052    bounding 0.3366    init 0.0029    concretize 0.0029    filtering 0.0002    decision 0.0007    split 0.0038    clip 0.0013    add_domain 0.0005    summary 0.0154    
+Length of domains: 1024
+33 domains visited
+Current (lb-rhs): tensor([[-138.02127075, -160.98124695, -211.40164185, -202.28132629]],
+       device='cuda:0')
+Cumulative time: 2.321842670440674
+
+Iteration 2
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 226.68it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.04315802, 0.04333477, 0.00159940, 0.04330751, 0.04167238, 0.00163588,
+         0.04310699, 0.00479617, 0.00564883, 0.04309321]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 1024
+Worst bound: tensor([-36.67556381, -38.38545609, -57.67391586, -47.35802841],
+       device='cuda:0')
+Domain clipping (1 iterations): shrunken 0/2048 (0.00%), Of 2048 batches, 0 were verified before clipping, 0 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0271    pickout 0.0003    init 0.0002    concretize 0.0002    bounding 0.1248    filtering 0.0001    decision 0.0001    split 0.0009    clip 0.0012    add_domain 0.0014    summary 0.0003    
+Accumulated time: adv_check 0.1355    pickout 0.2055    bounding 0.4614    init 0.0059    concretize 0.0059    filtering 0.0003    decision 0.0007    split 0.0047    clip 0.0025    add_domain 0.0019    summary 0.0157    
+Length of domains: 2048
+1057 domains visited
+Current (lb-rhs): tensor([[-36.67556381, -38.38545609, -57.67391586, -47.35802841]],
+       device='cuda:0')
+Cumulative time: 2.4789936542510986
+
+Iteration 3
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 227.24it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.04143302, 0.00487162, 0.00730205, 0.04147451, 0.02065416, 0.04136892,
+         0.04140497, 0.00910344, 0.04136658, 0.00787317]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 2048
+Worst bound: tensor([-15.12178326, -16.02186012, -27.08925629, -19.43342972],
+       device='cuda:0')
+Domain clipping (1 iterations): shrunken 89/3832 (2.32%), Of 3842 batches, 10 were verified before clipping, 89 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0259    pickout 0.0003    init 0.0002    concretize 0.0002    bounding 0.0417    filtering 0.0004    decision 0.0001    split 0.0009    clip 0.0012    add_domain 0.0012    summary 0.0003    
+Accumulated time: adv_check 0.1614    pickout 0.2059    bounding 0.5030    init 0.0087    concretize 0.0087    filtering 0.0006    decision 0.0008    split 0.0057    clip 0.0037    add_domain 0.0031    summary 0.0160    
+Length of domains: 3832
+3105 domains visited
+Current (lb-rhs): tensor([[-15.12178326, -16.02186012, -27.08925629, -19.43342972]],
+       device='cuda:0')
+Cumulative time: 2.55171275138855
+
+Iteration 4
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 231.09it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00258233, 0.00385539, 0.04348473, 0.04439948, 0.04441807, 0.04347604,
+         0.00659536, 0.00436658, 0.04442509, 0.04347604]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 3832
+Worst bound: tensor([-4.81800270, -5.31588602, -7.11539078, -6.74247503], device='cuda:0')
+Domain clipping (1 iterations): shrunken 207/6053 (3.42%), Of 6098 batches, 45 were verified before clipping, 207 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0255    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0557    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0027    add_domain 0.0011    summary 0.0003    
+Accumulated time: adv_check 0.1869    pickout 0.2062    bounding 0.5587    init 0.0114    concretize 0.0114    filtering 0.0009    decision 0.0009    split 0.0066    clip 0.0064    add_domain 0.0042    summary 0.0164    
+Length of domains: 6053
+6937 domains visited
+Current (lb-rhs): tensor([[-4.81800270, -5.31588602, -7.11539078, -6.74247503]], device='cuda:0')
+Cumulative time: 2.639423131942749
+
+Iteration 5
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 231.22it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.03947823, 0.00489065, 0.00576173, 0.03947063, 0.03945919, 0.00719086,
+         0.00955436, 0.03943658, 0.03945443, 0.00416761]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 6053
+Worst bound: tensor([-1.83474517, -1.72047818, -2.72417998, -2.48040032], device='cuda:0')
+Domain clipping (1 iterations): shrunken 433/6782 (6.38%), Of 6892 batches, 110 were verified before clipping, 433 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0255    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0631    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0012    add_domain 0.0008    summary 0.0003    
+Accumulated time: adv_check 0.2124    pickout 0.2066    bounding 0.6218    init 0.0141    concretize 0.0141    filtering 0.0012    decision 0.0010    split 0.0076    clip 0.0075    add_domain 0.0049    summary 0.0167    
+Length of domains: 6782
+12990 domains visited
+Current (lb-rhs): tensor([[-1.83474517, -1.72047818, -2.72417998, -2.48040032]], device='cuda:0')
+Cumulative time: 2.7327544689178467
+
+Iteration 6
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 231.27it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00458951, 0.00430472, 0.00406955, 0.00430472, 0.00464445, 0.00542427,
+         0.00317367, 0.00273849, 0.00701798, 0.00684225]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 6782
+Worst bound: tensor([-0.83115989, -0.80363584, -1.17511857, -1.16203308], device='cuda:0')
+Domain clipping (1 iterations): shrunken 527/5974 (8.82%), Of 6266 batches, 292 were verified before clipping, 527 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0255    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0581    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0012    add_domain 0.0007    summary 0.0003    
+Accumulated time: adv_check 0.2379    pickout 0.2070    bounding 0.6800    init 0.0168    concretize 0.0168    filtering 0.0015    decision 0.0010    split 0.0086    clip 0.0087    add_domain 0.0057    summary 0.0170    
+Length of domains: 5974
+19772 domains visited
+Current (lb-rhs): tensor([[-0.83115989, -0.80363584, -1.17511857, -1.16203308]], device='cuda:0')
+Cumulative time: 2.8210294246673584
+
+Iteration 7
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 234.06it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00355839, 0.03129634, 0.00624860, 0.03548143, 0.02442057, 0.00616635,
+         0.03622957, 0.00470965, 0.02947960, 0.00305364]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 5974
+Worst bound: tensor([-0.37723005, -0.29210329, -0.40752077, -0.35721731], device='cuda:0')
+Domain clipping (1 iterations): shrunken 1229/5174 (23.75%), Of 5224 batches, 50 were verified before clipping, 1229 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0252    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0493    filtering 0.0003    decision 0.0001    split 0.0009    clip 0.0012    add_domain 0.0007    summary 0.0003    
+Accumulated time: adv_check 0.2631    pickout 0.2074    bounding 0.7292    init 0.0195    concretize 0.0196    filtering 0.0018    decision 0.0011    split 0.0095    clip 0.0099    add_domain 0.0064    summary 0.0173    
+Length of domains: 5174
+25746 domains visited
+Current (lb-rhs): tensor([[-0.37723005, -0.29210329, -0.40752077, -0.35721731]], device='cuda:0')
+Cumulative time: 2.9000537395477295
+
+Iteration 8
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 229.41it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00242945, 0.00231878, 0.00265877, 0.00220791, 0.00255692, 0.00306556,
+         0.00166133, 0.00198777, 0.00287635, 0.00234341]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 5174
+Worst bound: tensor([-0.33577514, -0.25267214, -0.36914670, -0.25256121], device='cuda:0')
+Domain clipping (1 iterations): shrunken 2454/8289 (29.61%), Of 8466 batches, 177 were verified before clipping, 2454 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0257    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0411    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0012    add_domain 0.0012    summary 0.0003    
+Accumulated time: adv_check 0.2887    pickout 0.2077    bounding 0.7703    init 0.0223    concretize 0.0223    filtering 0.0020    decision 0.0012    split 0.0105    clip 0.0111    add_domain 0.0075    summary 0.0176    
+Length of domains: 8289
+30920 domains visited
+Current (lb-rhs): tensor([[-0.33577514, -0.25267214, -0.36914670, -0.25256121]], device='cuda:0')
+Cumulative time: 2.9719138145446777
+
+Iteration 9
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 230.93it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 2 (8.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00635560, 0.00280885, 0.00582711, 0.00346340, 0.00577594, 0.00805197,
+         0.00461880, 0.00223253, 0.00800537, 0.00363869]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 8289
+Worst bound: tensor([-0.13167387, -0.10002643, -0.14185381, -0.11879218], device='cuda:0')
+Domain clipping (1 iterations): shrunken 7178/9817 (73.12%), Of 10010 batches, 193 were verified before clipping, 7178 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0255    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0446    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0012    add_domain 0.0008    summary 0.0003    
+Accumulated time: adv_check 0.3142    pickout 0.2081    bounding 0.8149    init 0.0250    concretize 0.0251    filtering 0.0023    decision 0.0013    split 0.0114    clip 0.0123    add_domain 0.0084    summary 0.0179    
+Length of domains: 9817
+39209 domains visited
+Current (lb-rhs): tensor([[-0.13167387, -0.10002643, -0.14185381, -0.11879218]], device='cuda:0')
+Cumulative time: 3.0468997955322266
+
+Iteration 10
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 232.92it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00422093, 0.00402580, 0.00468568, 0.00480068, 0.00413504, 0.00417182,
+         0.00381749, 0.00399962, 0.00434873, 0.00445473]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 9817
+Worst bound: tensor([-0.12546891, -0.09338385, -0.13144183, -0.11042714], device='cuda:0')
+Domain clipping (1 iterations): shrunken 9386/12225 (76.78%), Of 12398 batches, 173 were verified before clipping, 9386 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0253    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0473    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0012    add_domain 0.0009    summary 0.0004    
+Accumulated time: adv_check 0.3395    pickout 0.2086    bounding 0.8622    init 0.0277    concretize 0.0278    filtering 0.0026    decision 0.0013    split 0.0124    clip 0.0135    add_domain 0.0093    summary 0.0183    
+Length of domains: 12225
+49026 domains visited
+Current (lb-rhs): tensor([[-0.12546891, -0.09338385, -0.13144183, -0.11042714]], device='cuda:0')
+Cumulative time: 3.1244235038757324
+
+Iteration 11
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 229.44it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00477863, 0.00479069, 0.00420723, 0.00413546, 0.00389514, 0.00407865,
+         0.00381749, 0.00407865, 0.00461983, 0.00454545]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 12225
+Worst bound: tensor([-0.12313682, -0.09058869, -0.12855113, -0.10735881], device='cuda:0')
+Domain clipping (1 iterations): shrunken 10196/15253 (66.85%), Of 15560 batches, 307 were verified before clipping, 10196 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0257    pickout 0.0005    init 0.0002    concretize 0.0002    bounding 0.0513    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0012    add_domain 0.0010    summary 0.0004    
+Accumulated time: adv_check 0.3652    pickout 0.2090    bounding 0.9135    init 0.0304    concretize 0.0305    filtering 0.0028    decision 0.0014    split 0.0134    clip 0.0147    add_domain 0.0103    summary 0.0187    
+Length of domains: 15253
+61251 domains visited
+Current (lb-rhs): tensor([[-0.12313682, -0.09058869, -0.12855113, -0.10735881]], device='cuda:0')
+Cumulative time: 3.2065951824188232
+
+Iteration 12
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 231.00it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00467275, 0.00531196, 0.00420163, 0.00423215, 0.00387004, 0.00389384,
+         0.00406103, 0.00415835, 0.00402983, 0.00381749]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 15253
+Worst bound: tensor([-0.11641449, -0.08139539, -0.12033242, -0.09704357], device='cuda:0')
+Domain clipping (1 iterations): shrunken 11171/21438 (52.11%), Of 22008 batches, 570 were verified before clipping, 11171 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0256    pickout 0.0005    init 0.0002    concretize 0.0002    bounding 0.0565    filtering 0.0003    decision 0.0001    split 0.0011    clip 0.0012    add_domain 0.0021    summary 0.0004    
+Accumulated time: adv_check 0.3908    pickout 0.2095    bounding 0.9700    init 0.0332    concretize 0.0332    filtering 0.0031    decision 0.0015    split 0.0145    clip 0.0159    add_domain 0.0124    summary 0.0191    
+Length of domains: 21438
+76504 domains visited
+Current (lb-rhs): tensor([[-0.11641449, -0.08139539, -0.12033242, -0.09704357]], device='cuda:0')
+Cumulative time: 3.295130729675293
+
+Iteration 13
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 227.87it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00582025, 0.00491624, 0.00625086, 0.00380262, 0.00659902, 0.00407409,
+         0.00434554, 0.00694716, 0.00489084, 0.00729530]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 21438
+Worst bound: tensor([-0.09749728, -0.04373127, -0.09674281, -0.05293286], device='cuda:0')
+Domain clipping (1 iterations): shrunken 19060/23431 (81.35%), Of 24482 batches, 1051 were verified before clipping, 19060 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0259    pickout 0.0006    init 0.0002    concretize 0.0002    bounding 0.0644    filtering 0.0003    decision 0.0001    split 0.0011    clip 0.0012    add_domain 0.0014    summary 0.0005    
+Accumulated time: adv_check 0.4167    pickout 0.2101    bounding 1.0344    init 0.0359    concretize 0.0359    filtering 0.0034    decision 0.0015    split 0.0156    clip 0.0171    add_domain 0.0138    summary 0.0196    
+Length of domains: 23431
+97942 domains visited
+Current (lb-rhs): tensor([[-0.09749728, -0.04373127, -0.09674281, -0.05293286]], device='cuda:0')
+Cumulative time: 3.391322612762451
+
+Iteration 14
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 230.35it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 1 (4.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00439713, 0.00423110, 0.00377058, 0.00367791, 0.00296865, 0.00324929,
+         0.00309903, 0.00278000, 0.00295108, 0.00336991]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 23431
+Worst bound: tensor([-0.09960365, -0.03830773, -0.09855413, -0.04181123], device='cuda:0')
+Domain clipping (1 iterations): shrunken 18185/23038 (78.93%), Of 24044 batches, 1006 were verified before clipping, 18185 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0257    pickout 0.0006    init 0.0002    concretize 0.0002    bounding 0.0673    filtering 0.0003    decision 0.0001    split 0.0011    clip 0.0012    add_domain 0.0013    summary 0.0005    
+Accumulated time: adv_check 0.4425    pickout 0.2106    bounding 1.1018    init 0.0386    concretize 0.0387    filtering 0.0037    decision 0.0016    split 0.0167    clip 0.0183    add_domain 0.0151    summary 0.0200    
+Length of domains: 23038
+121373 domains visited
+Current (lb-rhs): tensor([[-0.09960365, -0.03830773, -0.09855413, -0.04181123]], device='cuda:0')
+Cumulative time: 3.4901771545410156
+
+Iteration 15
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 228.49it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 4 (16.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00322123, 0.00328515, 0.00296732, 0.00243409, 0.00310743, 0.00315293,
+         0.00326253, 0.00355237, 0.00339485, 0.00336254]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 23038
+Worst bound: tensor([-0.08981335, -0.03176880, -0.08830440, -0.03547573], device='cuda:0')
+Domain clipping (1 iterations): shrunken 18029/21259 (84.81%), Of 21728 batches, 469 were verified before clipping, 18029 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0259    pickout 0.0006    init 0.0002    concretize 0.0002    bounding 0.0654    filtering 0.0003    decision 0.0001    split 0.0011    clip 0.0012    add_domain 0.0012    summary 0.0005    
+Accumulated time: adv_check 0.4683    pickout 0.2112    bounding 1.1672    init 0.0414    concretize 0.0414    filtering 0.0039    decision 0.0017    split 0.0178    clip 0.0195    add_domain 0.0163    summary 0.0205    
+Length of domains: 21259
+144411 domains visited
+Current (lb-rhs): tensor([[-0.08981335, -0.03176880, -0.08830440, -0.03547573]], device='cuda:0')
+Cumulative time: 3.5871827602386475
+
+Iteration 16
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 230.05it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 4 (16.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00309373, 0.00301978, 0.00275351, 0.00269554, 0.00353673, 0.00342560,
+         0.00293719, 0.00286624, 0.00326068, 0.00312913]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 21259
+Worst bound: tensor([-0.08981335, -0.03176880, -0.08830440, -0.03544807], device='cuda:0')
+Domain clipping (1 iterations): shrunken 15073/18622 (80.94%), Of 19312 batches, 690 were verified before clipping, 15073 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0257    pickout 0.0005    init 0.0002    concretize 0.0002    bounding 0.0614    filtering 0.0003    decision 0.0001    split 0.0011    clip 0.0012    add_domain 0.0012    summary 0.0004    
+Accumulated time: adv_check 0.4941    pickout 0.2118    bounding 1.2286    init 0.0441    concretize 0.0442    filtering 0.0042    decision 0.0018    split 0.0189    clip 0.0207    add_domain 0.0174    summary 0.0209    
+Length of domains: 18622
+165670 domains visited
+Current (lb-rhs): tensor([[-0.08981335, -0.03176880, -0.08830440, -0.03544807]], device='cuda:0')
+Cumulative time: 3.6797971725463867
+
+Iteration 17
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 233.13it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 4 (16.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00301978, 0.00301586, 0.00308739, 0.00308739, 0.00281917, 0.00275351,
+         0.00286620, 0.00286624, 0.00315782, 0.00316666]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 18622
+Worst bound: tensor([-0.08999628, -0.03139317, -0.08833057, -0.03446281], device='cuda:0')
+Domain clipping (1 iterations): shrunken 12056/16848 (71.56%), Of 17546 batches, 698 were verified before clipping, 12056 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0254    pickout 0.0005    init 0.0002    concretize 0.0002    bounding 0.0562    filtering 0.0003    decision 0.0001    split 0.0011    clip 0.0012    add_domain 0.0011    summary 0.0004    
+Accumulated time: adv_check 0.5195    pickout 0.2123    bounding 1.2848    init 0.0468    concretize 0.0469    filtering 0.0045    decision 0.0018    split 0.0199    clip 0.0219    add_domain 0.0185    summary 0.0213    
+Length of domains: 16848
+184292 domains visited
+Current (lb-rhs): tensor([[-0.08999628, -0.03139317, -0.08833057, -0.03446281]], device='cuda:0')
+Cumulative time: 3.766772985458374
+
+Iteration 18
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 232.95it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 1 (4.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00937125, 0.00281917, 0.00320493, 0.00316666, 0.00329684, 0.00324083,
+         0.00586028, 0.00289225, 0.00309767, 0.00308739]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 16848
+Worst bound: tensor([-0.08199525, -0.02472258, -0.08051825, -0.02791584], device='cuda:0')
+Domain clipping (1 iterations): shrunken 15298/16129 (94.85%), Of 16938 batches, 809 were verified before clipping, 15298 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0254    pickout 0.0005    init 0.0002    concretize 0.0002    bounding 0.0524    filtering 0.0003    decision 0.0001    split 0.0011    clip 0.0012    add_domain 0.0010    summary 0.0004    
+Accumulated time: adv_check 0.5449    pickout 0.2128    bounding 1.3372    init 0.0495    concretize 0.0496    filtering 0.0047    decision 0.0019    split 0.0210    clip 0.0231    add_domain 0.0195    summary 0.0217    
+Length of domains: 16129
+201140 domains visited
+Current (lb-rhs): tensor([[-0.08199525, -0.02472258, -0.08051825, -0.02791584]], device='cuda:0')
+Cumulative time: 3.849937915802002
+
+Iteration 19
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 233.97it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 4 (16.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00348050, 0.00365593, 0.00370868, 0.00354002, 0.00332458, 0.00350322,
+         0.00356156, 0.00338409, 0.00373366, 0.00365907]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 16129
+Worst bound: tensor([-0.07305515, -0.01742595, -0.07201128, -0.02059441], device='cuda:0')
+Domain clipping (1 iterations): shrunken 8503/9012 (94.35%), Of 9664 batches, 652 were verified before clipping, 8503 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0253    pickout 0.0005    init 0.0002    concretize 0.0002    bounding 0.0495    filtering 0.0003    decision 0.0001    split 0.0010    clip 0.0012    add_domain 0.0008    summary 0.0003    
+Accumulated time: adv_check 0.5702    pickout 0.2133    bounding 1.3867    init 0.0523    concretize 0.0524    filtering 0.0050    decision 0.0020    split 0.0219    clip 0.0243    add_domain 0.0204    summary 0.0221    
+Length of domains: 9012
+217269 domains visited
+Current (lb-rhs): tensor([[-0.07305515, -0.01742595, -0.07201128, -0.02059441]], device='cuda:0')
+Cumulative time: 3.9296507835388184
+
+Iteration 20
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 230.94it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 3 (12.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00279236, 0.00333677, 0.00348298, 0.00298323, 0.00293999, 0.00291624,
+         0.00311384, 0.00262078, 0.00276860, 0.00272316]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 9012
+Worst bound: tensor([-0.06712246, -0.01028252, -0.06652069, -0.01397133], device='cuda:0')
+Domain clipping (1 iterations): shrunken 2113/2131 (99.16%), Of 2294 batches, 163 were verified before clipping, 2113 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0255    pickout 0.0004    init 0.0002    concretize 0.0002    bounding 0.0402    filtering 0.0003    decision 0.0001    split 0.0009    clip 0.0012    add_domain 0.0006    summary 0.0003    
+Accumulated time: adv_check 0.5957    pickout 0.2137    bounding 1.4269    init 0.0550    concretize 0.0551    filtering 0.0053    decision 0.0020    split 0.0229    clip 0.0255    add_domain 0.0210    summary 0.0223    
+Length of domains: 2131
+226281 domains visited
+Current (lb-rhs): tensor([[-0.06712246, -0.01028252, -0.06652069, -0.01397133]], device='cuda:0')
+Cumulative time: 3.9996607303619385
+
+Iteration 21
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 232.48it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 6 (24.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00350767, 0.00345622, 0.00287079, 0.00328497, 0.00343302, 0.00489939,
+         0.00332315, 0.00291624, 0.00368657, 0.00364910]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 2131
+Worst bound: tensor([-0.06522560, -0.00866055, -0.06473494, -0.01207066], device='cuda:0')
+Domain clipping (1 iterations): shrunken 535/794 (67.38%), Of 1376 batches, 582 were verified before clipping, 535 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0252    pickout 0.0003    init 0.0002    concretize 0.0002    bounding 0.0384    filtering 0.0003    decision 0.0001    split 0.0030    clip 0.0012    add_domain 0.0006    summary 0.0002    
+Accumulated time: adv_check 0.6209    pickout 0.2140    bounding 1.4653    init 0.0577    concretize 0.0578    filtering 0.0056    decision 0.0021    split 0.0259    clip 0.0266    add_domain 0.0215    summary 0.0226    
+Length of domains: 794
+228412 domains visited
+Current (lb-rhs): tensor([[-0.06522560, -0.00866055, -0.06473494, -0.01207066]], device='cuda:0')
+Cumulative time: 4.069574356079102
+
+Iteration 22
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 231.04it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 0 (0.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00466225, 0.00453544, 0.00359584, 0.00454059, 0.00347442, 0.00362953,
+         0.00446719, 0.00343302, 0.00465709, 0.00354553]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 794
+Worst bound: tensor([-0.05181265, -0.00216579, -0.05031562, -0.00547168], device='cuda:0')
+Domain clipping (1 iterations): shrunken 164/164 (100.00%), Of 768 batches, 604 were verified before clipping, 164 domains were shrunken, and 0 were shrunken and additionally verified.
+Time: adv_check 0.0253    pickout 0.0003    init 0.0002    concretize 0.0002    bounding 0.0377    filtering 0.0002    decision 0.0001    split 0.0036    clip 0.0012    add_domain 0.0005    summary 0.0002    
+Accumulated time: adv_check 0.6462    pickout 0.2143    bounding 1.5030    init 0.0604    concretize 0.0605    filtering 0.0058    decision 0.0022    split 0.0295    clip 0.0278    add_domain 0.0220    summary 0.0228    
+Length of domains: 164
+229206 domains visited
+Current (lb-rhs): tensor([[-0.05181265, -0.00216579, -0.05031562, -0.00547168]], device='cuda:0')
+Cumulative time: 4.139360666275024
+
+Iteration 23
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 236.23it/s]
+Attack batch size: 1, restarts: 5, iterations: 5 replaced deltas 6 (24.0%)
+PGD attack margin (first 2 examples and 10 specs):
+ tensor([[0.00343835, 0.00342054, 0.00343252, 0.00340370, 0.00342169, 0.00342903,
+         0.00341595, 0.00341108, 0.00343315, 0.00342240]], device='cuda:0')
+Total number of violation:  0
+Current pickout batch: 164
+Worst bound: tensor([-0.04586819,  0.00325358, -0.04454151,  0.00012913], device='cuda:0')
+No domains left, verification finished!
+Time: adv_check 0.0248    pickout 0.0003    init 0.0002    concretize 0.0002    bounding 0.0778    filtering 0.0002    decision 0.0001    split 0.0036    clip 0.0012    add_domain 0.0005    summary 0.0000    
+Accumulated time: adv_check 0.6710    pickout 0.2145    bounding 1.5808    init 0.0628    concretize 0.0629    filtering 0.0060    decision 0.0022    split 0.0295    clip 0.0278    add_domain 0.0220    summary 0.0228    
+Length of domains: 0
+229370 domains visited
+Cumulative time: 4.242701768875122
+
+Result: unsat
+Time: 13.097488164901733
+[2026-10-07 21:06:47] abcrown exited
+exit code: 0

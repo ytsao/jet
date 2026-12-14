@@ -1,0 +1,13 @@
+idx=605
+category=safenlp_2024
+onnx=onnx/medical/perturbations_0.onnx
+vnnlib=vnnlib/medical/hyperrectangle_956.vnnlib
+timeout=20
+host=mel2154
+gpu=2
+prepare_exit_code=0
+prepare_time=3.935
+wall_time=31.458
+run_exit_code=0
+add_result_exit_code=0
+done=1

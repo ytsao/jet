@@ -1,0 +1,8 @@
+Check config.ini for parameters of the analysis
+Commit sha = 4a9a4f065a623be395ac4b3385a47ea81638dc48
+Saved date : 2026-10-11-14:16:57
+--------------------------------------------------------------------------------
+Result = Timeout
+Time = 22.948 s
+Safe space = 100.00 %
+Number of analysis = 242

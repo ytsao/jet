@@ -1,0 +1,13 @@
+id,onnx,vnnlib,timeout,result,wall_time_s,verifier_time_s,startup_s,jit_s,attempt,exit_code,node,gpu,start_time
+0001__lane_keep_pretrain_con__prop_lane_keep,onnx/lane_keep_pretrain_con.onnx,vnnlib/prop_lane_keep.vnnlib,100,sat,148.393,3.836721897125244,105,17.2358,default,0,mel2162,0,2026-10-07T17:04:56+02:00
+0002__lane_keep_pretrain_inv__prop_lane_keep,onnx/lane_keep_pretrain_inv.onnx,vnnlib/prop_lane_keep.vnnlib,100,sat,148.617,3.937711238861084,105,17.2349,default,0,mel2078,0,2026-10-07T17:04:56+02:00
+0003__lane_keep_finetune_con__prop_lane_keep,onnx/lane_keep_finetune_con.onnx,vnnlib/prop_lane_keep.vnnlib,100,unsat,148.470,6.489473581314087,105,17.2358,default,0,mel2162,2,2026-10-07T17:04:56+02:00
+0004__lane_keep_finetune_inv__prop_lane_keep,onnx/lane_keep_finetune_inv.onnx,vnnlib/prop_lane_keep.vnnlib,100,unsat,148.703,7.132575273513794,105,17.2349,default,0,mel2078,3,2026-10-07T17:04:56+02:00
+0005__pendulum_pretrain_con__prop_pendulum,onnx/pendulum_pretrain_con.onnx,vnnlib/prop_pendulum.vnnlib,100,sat,148.534,3.9377262592315674,105,17.2349,default,0,mel2078,2,2026-10-07T17:04:56+02:00
+0006__pendulum_pretrain_inv__prop_pendulum,onnx/pendulum_pretrain_inv.onnx,vnnlib/prop_pendulum.vnnlib,100,sat,148.354,3.8367536067962646,105,17.2358,default,0,mel2162,1,2026-10-07T17:04:56+02:00
+0007__pendulum_finetune_con__prop_pendulum,onnx/pendulum_finetune_con.onnx,vnnlib/prop_pendulum.vnnlib,100,unsat,148.306,6.329842567443848,105,17.2358,default,0,mel2162,3,2026-10-07T17:04:56+02:00
+0008__pendulum_finetune_inv__prop_pendulum,onnx/pendulum_finetune_inv.onnx,vnnlib/prop_pendulum.vnnlib,100,unsat,148.578,7.064899682998657,105,17.2349,default,0,mel2078,1,2026-10-07T17:04:56+02:00
+0009__point_mass_pretrain_con__prop_point_mass,onnx/point_mass_pretrain_con.onnx,vnnlib/prop_point_mass.vnnlib,100,sat,142.569,2.775289535522461,104,14.5803,default,0,mel2078,0,2026-10-07T17:07:26+02:00
+0010__point_mass_pretrain_inv__prop_point_mass,onnx/point_mass_pretrain_inv.onnx,vnnlib/prop_point_mass.vnnlib,100,sat,142.380,2.8741681575775146,104,14.6342,default,0,mel2162,1,2026-10-07T17:07:26+02:00
+0011__point_mass_finetune_con__prop_point_mass,onnx/point_mass_finetune_con.onnx,vnnlib/prop_point_mass.vnnlib,100,unsat,142.302,6.073580026626587,104,14.6342,default,0,mel2162,0,2026-10-07T17:07:26+02:00
+0012__point_mass_finetune_inv__prop_point_mass,onnx/point_mass_finetune_inv.onnx,vnnlib/prop_point_mass.vnnlib,100,unsat,142.611,7.574169397354126,104,14.5804,default,0,mel2078,1,2026-10-07T17:07:26+02:00

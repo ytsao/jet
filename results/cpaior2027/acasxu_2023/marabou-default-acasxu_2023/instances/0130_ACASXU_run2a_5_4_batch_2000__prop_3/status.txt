@@ -1,0 +1,12 @@
+idx=130
+category=acasxu_2023
+onnx=onnx/ACASXU_run2a_5_4_batch_2000.onnx
+vnnlib=vnnlib/prop_3.vnnlib
+timeout=116
+host=aion-0237
+cores=1
+hard_limit=176
+wall_time=0.232
+run_exit_code=0
+marabou_result=unsat
+done=1

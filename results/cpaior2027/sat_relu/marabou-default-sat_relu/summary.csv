@@ -1,0 +1,101 @@
+idx,category,onnx,vnnlib,timeout,result,wall_time_s,marabou_time_s,exit_code,exceeded_timeout,host,instance_dir,note
+1,sat_relu,onnx/sat_v30_c38.onnx,vnnlib/sat_v30_c38.vnnlib,100,sat,0.028,0,0,no,aion-0085,instances/0001_sat_v30_c38__sat_v30_c38,
+2,sat_relu,onnx/unsat_v30_c38.onnx,vnnlib/unsat_v30_c38.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0002_unsat_v30_c38__unsat_v30_c38,killed by the outer timeout (SIGKILL)
+3,sat_relu,onnx/sat_v65_c187.onnx,vnnlib/sat_v65_c187.vnnlib,100,sat,0.158,0,0,no,aion-0085,instances/0003_sat_v65_c187__sat_v65_c187,
+4,sat_relu,onnx/unsat_v65_c187.onnx,vnnlib/unsat_v65_c187.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0004_unsat_v65_c187__unsat_v65_c187,killed by the outer timeout (SIGKILL)
+5,sat_relu,onnx/sat_v91_c217.onnx,vnnlib/sat_v91_c217.vnnlib,100,sat,0.377,0,0,no,aion-0085,instances/0005_sat_v91_c217__sat_v91_c217,
+6,sat_relu,onnx/unsat_v91_c217.onnx,vnnlib/unsat_v91_c217.vnnlib,100,timeout,105.084,105,0,yes,aion-0085,instances/0006_unsat_v91_c217__unsat_v91_c217,
+7,sat_relu,onnx/sat_v14_c57.onnx,vnnlib/sat_v14_c57.vnnlib,100,sat,0.040,0,0,no,aion-0089,instances/0007_sat_v14_c57__sat_v14_c57,
+8,sat_relu,onnx/unsat_v14_c57.onnx,vnnlib/unsat_v14_c57.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0008_unsat_v14_c57__unsat_v14_c57,killed by the outer timeout (SIGKILL)
+9,sat_relu,onnx/sat_v95_c275.onnx,vnnlib/sat_v95_c275.vnnlib,100,sat,0.532,0,0,no,aion-0085,instances/0009_sat_v95_c275__sat_v95_c275,
+10,sat_relu,onnx/unsat_v95_c275.onnx,vnnlib/unsat_v95_c275.vnnlib,100,timeout,190.010,,137,yes,aion-0089,instances/0010_unsat_v95_c275__unsat_v95_c275,killed by the outer timeout (SIGKILL)
+11,sat_relu,onnx/sat_v6_c27.onnx,vnnlib/sat_v6_c27.vnnlib,100,sat,0.015,0,0,no,aion-0085,instances/0013_sat_v6_c27__sat_v6_c27,
+12,sat_relu,onnx/unsat_v6_c30.onnx,vnnlib/unsat_v6_c30.vnnlib,100,timeout,190.007,,137,yes,aion-0089,instances/0014_unsat_v6_c30__unsat_v6_c30,killed by the outer timeout (SIGKILL)
+13,sat_relu,onnx/sat_v6_c27.onnx,vnnlib/sat_v6_c27.vnnlib,100,sat,0.015,0,0,no,aion-0085,instances/0013_sat_v6_c27__sat_v6_c27,
+14,sat_relu,onnx/unsat_v6_c30.onnx,vnnlib/unsat_v6_c30.vnnlib,100,timeout,190.007,,137,yes,aion-0089,instances/0014_unsat_v6_c30__unsat_v6_c30,killed by the outer timeout (SIGKILL)
+15,sat_relu,onnx/sat_v100_c373.onnx,vnnlib/sat_v100_c373.vnnlib,100,sat,0.876,0,0,no,aion-0085,instances/0015_sat_v100_c373__sat_v100_c373,
+16,sat_relu,onnx/unsat_v100_c373.onnx,vnnlib/unsat_v100_c373.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0016_unsat_v100_c373__unsat_v100_c373,killed by the outer timeout (SIGKILL)
+17,sat_relu,onnx/sat_v51_c255.onnx,vnnlib/sat_v51_c255.vnnlib,100,sat,0.141,0,0,no,aion-0085,instances/0017_sat_v51_c255__sat_v51_c255,
+18,sat_relu,onnx/unsat_v51_c255.onnx,vnnlib/unsat_v51_c255.vnnlib,100,timeout,112.791,112,0,yes,aion-0085,instances/0018_unsat_v51_c255__unsat_v51_c255,
+19,sat_relu,onnx/sat_v25_c45.onnx,vnnlib/sat_v25_c45.vnnlib,100,sat,0.025,0,0,no,aion-0089,instances/0019_sat_v25_c45__sat_v25_c45,
+20,sat_relu,onnx/unsat_v25_c45.onnx,vnnlib/unsat_v25_c45.vnnlib,100,timeout,190.012,,137,yes,aion-0085,instances/0020_unsat_v25_c45__unsat_v25_c45,killed by the outer timeout (SIGKILL)
+21,sat_relu,onnx/sat_v90_c111.onnx,vnnlib/sat_v90_c111.vnnlib,100,sat,0.203,0,0,no,aion-0089,instances/0021_sat_v90_c111__sat_v90_c111,
+22,sat_relu,onnx/unsat_v90_c111.onnx,vnnlib/unsat_v90_c111.vnnlib,100,timeout,190.009,,137,yes,aion-0085,instances/0022_unsat_v90_c111__unsat_v90_c111,killed by the outer timeout (SIGKILL)
+23,sat_relu,onnx/sat_v63_c267.onnx,vnnlib/sat_v63_c267.vnnlib,100,sat,0.209,0,0,no,aion-0089,instances/0023_sat_v63_c267__sat_v63_c267,
+24,sat_relu,onnx/unsat_v63_c267.onnx,vnnlib/unsat_v63_c267.vnnlib,100,timeout,190.010,,137,yes,aion-0085,instances/0024_unsat_v63_c267__unsat_v63_c267,killed by the outer timeout (SIGKILL)
+25,sat_relu,onnx/sat_v18_c87.onnx,vnnlib/sat_v18_c87.vnnlib,100,sat,0.028,0,0,no,aion-0089,instances/0025_sat_v18_c87__sat_v18_c87,
+26,sat_relu,onnx/unsat_v18_c88.onnx,vnnlib/unsat_v18_c88.vnnlib,100,timeout,190.008,,137,yes,aion-0085,instances/0026_unsat_v18_c88__unsat_v18_c88,killed by the outer timeout (SIGKILL)
+27,sat_relu,onnx/sat_v92_c117.onnx,vnnlib/sat_v92_c117.vnnlib,100,sat,0.222,0,0,no,aion-0089,instances/0027_sat_v92_c117__sat_v92_c117,
+28,sat_relu,onnx/unsat_v92_c117.onnx,vnnlib/unsat_v92_c117.vnnlib,100,timeout,190.010,,137,yes,aion-0085,instances/0028_unsat_v92_c117__unsat_v92_c117,killed by the outer timeout (SIGKILL)
+29,sat_relu,onnx/sat_v94_c313.onnx,vnnlib/sat_v94_c313.vnnlib,100,sat,0.601,0,0,no,aion-0089,instances/0029_sat_v94_c313__sat_v94_c313,
+30,sat_relu,onnx/unsat_v94_c313.onnx,vnnlib/unsat_v94_c313.vnnlib,100,timeout,190.009,,137,yes,aion-0085,instances/0030_unsat_v94_c313__unsat_v94_c313,killed by the outer timeout (SIGKILL)
+31,sat_relu,onnx/sat_v24_c66.onnx,vnnlib/sat_v24_c66.vnnlib,100,sat,0.028,0,0,no,aion-0089,instances/0031_sat_v24_c66__sat_v24_c66,
+32,sat_relu,onnx/unsat_v24_c66.onnx,vnnlib/unsat_v24_c66.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0032_unsat_v24_c66__unsat_v24_c66,killed by the outer timeout (SIGKILL)
+33,sat_relu,onnx/sat_v67_c154.onnx,vnnlib/sat_v67_c154.vnnlib,100,sat,0.141,0,0,no,aion-0085,instances/0033_sat_v67_c154__sat_v67_c154,
+34,sat_relu,onnx/unsat_v67_c154.onnx,vnnlib/unsat_v67_c154.vnnlib,100,timeout,190.011,,137,yes,aion-0089,instances/0034_unsat_v67_c154__unsat_v67_c154,killed by the outer timeout (SIGKILL)
+35,sat_relu,onnx/sat_v58_c75.onnx,vnnlib/sat_v58_c75.vnnlib,100,sat,0.068,0,0,no,aion-0085,instances/0035_sat_v58_c75__sat_v58_c75,
+36,sat_relu,onnx/unsat_v58_c75.onnx,vnnlib/unsat_v58_c75.vnnlib,100,timeout,190.011,,137,yes,aion-0089,instances/0036_unsat_v58_c75__unsat_v58_c75,killed by the outer timeout (SIGKILL)
+37,sat_relu,onnx/sat_v40_c142.onnx,vnnlib/sat_v40_c142.vnnlib,100,sat,0.065,0,0,no,aion-0089,instances/0037_sat_v40_c142__sat_v40_c142,
+38,sat_relu,onnx/unsat_v40_c142.onnx,vnnlib/unsat_v40_c142.vnnlib,100,timeout,190.011,,137,yes,aion-0085,instances/0038_unsat_v40_c142__unsat_v40_c142,killed by the outer timeout (SIGKILL)
+39,sat_relu,onnx/sat_v26_c84.onnx,vnnlib/sat_v26_c84.vnnlib,100,sat,0.034,0,0,no,aion-0085,instances/0039_sat_v26_c84__sat_v26_c84,
+40,sat_relu,onnx/unsat_v26_c84.onnx,vnnlib/unsat_v26_c84.vnnlib,100,timeout,190.007,,137,yes,aion-0089,instances/0040_unsat_v26_c84__unsat_v26_c84,killed by the outer timeout (SIGKILL)
+41,sat_relu,onnx/sat_v46_c142.onnx,vnnlib/sat_v46_c142.vnnlib,100,sat,0.070,0,0,no,aion-0085,instances/0041_sat_v46_c142__sat_v46_c142,
+42,sat_relu,onnx/unsat_v46_c142.onnx,vnnlib/unsat_v46_c142.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0042_unsat_v46_c142__unsat_v46_c142,killed by the outer timeout (SIGKILL)
+43,sat_relu,onnx/sat_v56_c239.onnx,vnnlib/sat_v56_c239.vnnlib,100,sat,0.153,0,0,no,aion-0085,instances/0043_sat_v56_c239__sat_v56_c239,
+44,sat_relu,onnx/unsat_v56_c239.onnx,vnnlib/unsat_v56_c239.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0044_unsat_v56_c239__unsat_v56_c239,killed by the outer timeout (SIGKILL)
+45,sat_relu,onnx/sat_v10_c26.onnx,vnnlib/sat_v10_c26.vnnlib,100,sat,0.015,0,0,no,aion-0085,instances/0045_sat_v10_c26__sat_v10_c26,
+46,sat_relu,onnx/unsat_v10_c26.onnx,vnnlib/unsat_v10_c26.vnnlib,100,timeout,190.007,,137,yes,aion-0089,instances/0046_unsat_v10_c26__unsat_v10_c26,killed by the outer timeout (SIGKILL)
+47,sat_relu,onnx/sat_v73_c156.onnx,vnnlib/sat_v73_c156.vnnlib,100,sat,0.169,0,0,no,aion-0085,instances/0047_sat_v73_c156__sat_v73_c156,
+48,sat_relu,onnx/unsat_v73_c156.onnx,vnnlib/unsat_v73_c156.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0048_unsat_v73_c156__unsat_v73_c156,killed by the outer timeout (SIGKILL)
+49,sat_relu,onnx/sat_v85_c186.onnx,vnnlib/sat_v85_c186.vnnlib,100,sat,0.262,0,0,no,aion-0085,instances/0049_sat_v85_c186__sat_v85_c186,
+50,sat_relu,onnx/unsat_v85_c186.onnx,vnnlib/unsat_v85_c186.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0050_unsat_v85_c186__unsat_v85_c186,killed by the outer timeout (SIGKILL)
+51,sat_relu,onnx/sat_v54_c125.onnx,vnnlib/sat_v54_c125.vnnlib,100,sat,0.080,0,0,no,aion-0085,instances/0051_sat_v54_c125__sat_v54_c125,
+52,sat_relu,onnx/unsat_v54_c125.onnx,vnnlib/unsat_v54_c125.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0052_unsat_v54_c125__unsat_v54_c125,killed by the outer timeout (SIGKILL)
+53,sat_relu,onnx/sat_v9_c9.onnx,vnnlib/sat_v9_c9.vnnlib,100,sat,0.014,0,0,no,aion-0085,instances/0053_sat_v9_c9__sat_v9_c9,
+54,sat_relu,onnx/unsat_v9_c9.onnx,vnnlib/unsat_v9_c9.vnnlib,100,timeout,190.007,,137,yes,aion-0089,instances/0054_unsat_v9_c9__unsat_v9_c9,killed by the outer timeout (SIGKILL)
+55,sat_relu,onnx/sat_v9_c14.onnx,vnnlib/sat_v9_c14.vnnlib,100,sat,0.014,0,0,no,aion-0085,instances/0055_sat_v9_c14__sat_v9_c14,
+56,sat_relu,onnx/unsat_v9_c14.onnx,vnnlib/unsat_v9_c14.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0056_unsat_v9_c14__unsat_v9_c14,killed by the outer timeout (SIGKILL)
+57,sat_relu,onnx/sat_v92_c180.onnx,vnnlib/sat_v92_c180.vnnlib,100,sat,0.318,0,0,no,aion-0085,instances/0057_sat_v92_c180__sat_v92_c180,
+58,sat_relu,onnx/unsat_v92_c180.onnx,vnnlib/unsat_v92_c180.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0058_unsat_v92_c180__unsat_v92_c180,killed by the outer timeout (SIGKILL)
+59,sat_relu,onnx/sat_v83_c328.onnx,vnnlib/sat_v83_c328.vnnlib,100,sat,0.486,0,0,no,aion-0085,instances/0059_sat_v83_c328__sat_v83_c328,
+60,sat_relu,onnx/unsat_v83_c328.onnx,vnnlib/unsat_v83_c328.vnnlib,100,timeout,190.009,,137,yes,aion-0089,instances/0060_unsat_v83_c328__unsat_v83_c328,killed by the outer timeout (SIGKILL)
+61,sat_relu,onnx/sat_v37_c63.onnx,vnnlib/sat_v37_c63.vnnlib,100,sat,0.036,0,0,no,aion-0085,instances/0061_sat_v37_c63__sat_v37_c63,
+62,sat_relu,onnx/unsat_v37_c63.onnx,vnnlib/unsat_v37_c63.vnnlib,100,timeout,190.007,,137,yes,aion-0089,instances/0062_unsat_v37_c63__unsat_v37_c63,killed by the outer timeout (SIGKILL)
+63,sat_relu,onnx/sat_v99_c485.onnx,vnnlib/sat_v99_c485.vnnlib,100,sat,1.195,1,0,no,aion-0085,instances/0063_sat_v99_c485__sat_v99_c485,
+64,sat_relu,onnx/unsat_v99_c485.onnx,vnnlib/unsat_v99_c485.vnnlib,100,timeout,108.704,108,0,yes,aion-0085,instances/0064_unsat_v99_c485__unsat_v99_c485,
+65,sat_relu,onnx/sat_v94_c377.onnx,vnnlib/sat_v94_c377.vnnlib,100,sat,0.766,0,0,no,aion-0089,instances/0065_sat_v94_c377__sat_v94_c377,
+66,sat_relu,onnx/unsat_v94_c377.onnx,vnnlib/unsat_v94_c377.vnnlib,100,timeout,190.011,,137,yes,aion-0085,instances/0066_unsat_v94_c377__unsat_v94_c377,killed by the outer timeout (SIGKILL)
+67,sat_relu,onnx/sat_v87_c243.onnx,vnnlib/sat_v87_c243.vnnlib,100,sat,0.369,0,0,no,aion-0089,instances/0067_sat_v87_c243__sat_v87_c243,
+68,sat_relu,onnx/unsat_v87_c243.onnx,vnnlib/unsat_v87_c243.vnnlib,100,timeout,190.011,,137,yes,aion-0085,instances/0068_unsat_v87_c243__unsat_v87_c243,killed by the outer timeout (SIGKILL)
+69,sat_relu,onnx/sat_v25_c40.onnx,vnnlib/sat_v25_c40.vnnlib,100,sat,0.024,0,0,no,aion-0089,instances/0069_sat_v25_c40__sat_v25_c40,
+70,sat_relu,onnx/unsat_v25_c40.onnx,vnnlib/unsat_v25_c40.vnnlib,100,timeout,190.008,,137,yes,aion-0085,instances/0070_unsat_v25_c40__unsat_v25_c40,killed by the outer timeout (SIGKILL)
+71,sat_relu,onnx/sat_v34_c98.onnx,vnnlib/sat_v34_c98.vnnlib,100,sat,0.042,0,0,no,aion-0089,instances/0071_sat_v34_c98__sat_v34_c98,
+72,sat_relu,onnx/unsat_v34_c98.onnx,vnnlib/unsat_v34_c98.vnnlib,100,timeout,190.008,,137,yes,aion-0085,instances/0072_unsat_v34_c98__unsat_v34_c98,killed by the outer timeout (SIGKILL)
+73,sat_relu,onnx/sat_v70_c178.onnx,vnnlib/sat_v70_c178.vnnlib,100,sat,0.167,0,0,no,aion-0089,instances/0073_sat_v70_c178__sat_v70_c178,
+74,sat_relu,onnx/unsat_v70_c178.onnx,vnnlib/unsat_v70_c178.vnnlib,100,timeout,190.010,,137,yes,aion-0085,instances/0074_unsat_v70_c178__unsat_v70_c178,killed by the outer timeout (SIGKILL)
+75,sat_relu,onnx/sat_v20_c40.onnx,vnnlib/sat_v20_c40.vnnlib,100,sat,0.021,0,0,no,aion-0089,instances/0075_sat_v20_c40__sat_v20_c40,
+76,sat_relu,onnx/unsat_v20_c40.onnx,vnnlib/unsat_v20_c40.vnnlib,100,timeout,190.007,,137,yes,aion-0085,instances/0076_unsat_v20_c40__unsat_v20_c40,killed by the outer timeout (SIGKILL)
+77,sat_relu,onnx/sat_v30_c44.onnx,vnnlib/sat_v30_c44.vnnlib,100,sat,0.027,0,0,no,aion-0089,instances/0077_sat_v30_c44__sat_v30_c44,
+78,sat_relu,onnx/unsat_v30_c44.onnx,vnnlib/unsat_v30_c44.vnnlib,100,timeout,190.007,,137,yes,aion-0085,instances/0078_unsat_v30_c44__unsat_v30_c44,killed by the outer timeout (SIGKILL)
+79,sat_relu,onnx/sat_v63_c286.onnx,vnnlib/sat_v63_c286.vnnlib,100,sat,0.233,0,0,no,aion-0089,instances/0079_sat_v63_c286__sat_v63_c286,
+80,sat_relu,onnx/unsat_v63_c286.onnx,vnnlib/unsat_v63_c286.vnnlib,100,timeout,190.010,,137,yes,aion-0089,instances/0080_unsat_v63_c286__unsat_v63_c286,killed by the outer timeout (SIGKILL)
+81,sat_relu,onnx/sat_v38_c132.onnx,vnnlib/sat_v38_c132.vnnlib,100,sat,0.055,0,0,no,aion-0085,instances/0081_sat_v38_c132__sat_v38_c132,
+82,sat_relu,onnx/unsat_v38_c132.onnx,vnnlib/unsat_v38_c132.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0082_unsat_v38_c132__unsat_v38_c132,killed by the outer timeout (SIGKILL)
+83,sat_relu,onnx/sat_v33_c140.onnx,vnnlib/sat_v33_c140.vnnlib,100,sat,0.050,0,0,no,aion-0085,instances/0083_sat_v33_c140__sat_v33_c140,
+84,sat_relu,onnx/unsat_v33_c140.onnx,vnnlib/unsat_v33_c140.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0084_unsat_v33_c140__unsat_v33_c140,killed by the outer timeout (SIGKILL)
+85,sat_relu,onnx/sat_v90_c449.onnx,vnnlib/sat_v90_c449.vnnlib,100,sat,0.851,0,0,no,aion-0085,instances/0085_sat_v90_c449__sat_v90_c449,
+86,sat_relu,onnx/unsat_v90_c449.onnx,vnnlib/unsat_v90_c449.vnnlib,100,timeout,190.011,,137,yes,aion-0089,instances/0086_unsat_v90_c449__unsat_v90_c449,killed by the outer timeout (SIGKILL)
+87,sat_relu,onnx/sat_v75_c99.onnx,vnnlib/sat_v75_c99.vnnlib,100,sat,0.120,0,0,no,aion-0085,instances/0087_sat_v75_c99__sat_v75_c99,
+88,sat_relu,onnx/unsat_v75_c99.onnx,vnnlib/unsat_v75_c99.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0088_unsat_v75_c99__unsat_v75_c99,killed by the outer timeout (SIGKILL)
+89,sat_relu,onnx/sat_v82_c130.onnx,vnnlib/sat_v82_c130.vnnlib,100,sat,0.181,0,0,no,aion-0085,instances/0089_sat_v82_c130__sat_v82_c130,
+90,sat_relu,onnx/unsat_v82_c130.onnx,vnnlib/unsat_v82_c130.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0090_unsat_v82_c130__unsat_v82_c130,killed by the outer timeout (SIGKILL)
+91,sat_relu,onnx/sat_v64_c234.onnx,vnnlib/sat_v64_c234.vnnlib,100,sat,0.188,0,0,no,aion-0085,instances/0091_sat_v64_c234__sat_v64_c234,
+92,sat_relu,onnx/unsat_v64_c234.onnx,vnnlib/unsat_v64_c234.vnnlib,100,timeout,190.008,,137,yes,aion-0089,instances/0092_unsat_v64_c234__unsat_v64_c234,killed by the outer timeout (SIGKILL)
+93,sat_relu,onnx/sat_v39_c77.onnx,vnnlib/sat_v39_c77.vnnlib,100,sat,0.040,0,0,no,aion-0085,instances/0093_sat_v39_c77__sat_v39_c77,
+94,sat_relu,onnx/unsat_v39_c77.onnx,vnnlib/unsat_v39_c77.vnnlib,100,timeout,190.008,,137,yes,aion-0085,instances/0094_unsat_v39_c77__unsat_v39_c77,killed by the outer timeout (SIGKILL)
+95,sat_relu,onnx/sat_v16_c39.onnx,vnnlib/sat_v16_c39.vnnlib,100,sat,0.021,0,0,no,aion-0089,instances/0095_sat_v16_c39__sat_v16_c39,
+96,sat_relu,onnx/unsat_v16_c39.onnx,vnnlib/unsat_v16_c39.vnnlib,100,timeout,190.007,,137,yes,aion-0085,instances/0096_unsat_v16_c39__unsat_v16_c39,killed by the outer timeout (SIGKILL)
+97,sat_relu,onnx/sat_v85_c207.onnx,vnnlib/sat_v85_c207.vnnlib,100,sat,0.298,0,0,no,aion-0089,instances/0097_sat_v85_c207__sat_v85_c207,
+98,sat_relu,onnx/unsat_v85_c207.onnx,vnnlib/unsat_v85_c207.vnnlib,100,timeout,190.010,,137,yes,aion-0085,instances/0098_unsat_v85_c207__unsat_v85_c207,killed by the outer timeout (SIGKILL)
+99,sat_relu,onnx/sat_v44_c52.onnx,vnnlib/sat_v44_c52.vnnlib,100,sat,0.039,0,0,no,aion-0089,instances/0099_sat_v44_c52__sat_v44_c52,
+100,sat_relu,onnx/unsat_v44_c52.onnx,vnnlib/unsat_v44_c52.vnnlib,100,timeout,190.008,,137,yes,aion-0085,instances/0100_unsat_v44_c52__unsat_v44_c52,killed by the outer timeout (SIGKILL)

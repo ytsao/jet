@@ -1,0 +1,12 @@
+idx=5
+category=tllverifybench_2023
+onnx=onnx/tllBench_n=2_N=M=16_m=1_instance_1_0.onnx
+vnnlib=vnnlib/property_N=16_0.vnnlib
+timeout=600
+host=aion-0199
+cores=1
+hard_limit=660
+wall_time=9.962
+run_exit_code=0
+marabou_result=unsat
+done=1

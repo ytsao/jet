@@ -1,0 +1,13 @@
+idx=5
+category=cersyve
+onnx=onnx/pendulum_pretrain_con.onnx
+vnnlib=vnnlib/prop_pendulum.vnnlib
+timeout=100
+host=mel2129
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=67.147
+wall_time=83.662
+run_exit_code=0
+add_result_exit_code=0
+done=1

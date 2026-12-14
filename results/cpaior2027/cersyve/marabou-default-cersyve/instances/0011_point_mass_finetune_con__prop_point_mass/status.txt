@@ -1,0 +1,12 @@
+idx=11
+category=cersyve
+onnx=onnx/point_mass_finetune_con.onnx
+vnnlib=vnnlib/prop_point_mass.vnnlib
+timeout=100
+host=aion-0092
+cores=1
+hard_limit=160
+wall_time=12.197
+run_exit_code=0
+marabou_result=unsat
+done=1

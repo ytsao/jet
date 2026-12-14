@@ -1,0 +1,12 @@
+idx=6
+category=cersyve
+onnx=onnx/pendulum_pretrain_inv.onnx
+vnnlib=vnnlib/prop_pendulum.vnnlib
+timeout=100
+host=aion-0096
+cores=1
+hard_limit=160
+wall_time=0.306
+run_exit_code=0
+marabou_result=sat
+done=1

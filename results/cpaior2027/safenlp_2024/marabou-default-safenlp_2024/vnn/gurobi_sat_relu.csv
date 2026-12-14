@@ -1,0 +1,2 @@
+onnx_path, vnnlib_path, result, time
+../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v82_c130.onnx,../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/vnnlib/unsat_v82_c130.vnnlib,unsat,9.996381

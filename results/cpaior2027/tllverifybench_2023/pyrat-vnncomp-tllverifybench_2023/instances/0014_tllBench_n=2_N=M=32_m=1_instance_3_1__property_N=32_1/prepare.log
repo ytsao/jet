@@ -1,0 +1,5 @@
+[94mUserWarning: 
+cuda cannot run in sound mode. Sound mode changed to False.[0m
+[94mUserWarning: This model does not support preprocessing properties to refine output spec
+ The output dim is not one dimensional. Returning a model with no preprocessing[0m
+Parsing done, saved to 'parsed/tllBench_n=2_N=M=32_m=1_instance_3_1-property_N=32_1.pyrat', exiting.

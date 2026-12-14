@@ -1,0 +1,4 @@
+Safe Volume: 0.0000% |                                           | Time: 00:00 sSafe Volume: 6.2500% |██▋                                        | Time: 00:02 sSafe Volume: 34.3750% |██████████████▍                           | Time: 00:03 sSafe Volume: 48.4375% |████████████████████▎                     | Time: 00:05 sSafe Volume: 63.2812% |██████████████████████████▌               | Time: 00:07 sSafe Volume: 74.6094% |███████████████████████████████▎          | Time: 00:10 sSafe Volume: 83.3984% |███████████████████████████████████       | Time: 00:15 sSafe Volume: 88.5742% |█████████████████████████████████████▏    | Time: 00:20 sSafe Volume: 92.3828% |██████████████████████████████████████▊   | Time: 00:21 s
+Result = Timeout, Time = 21.38 s, Safe space = 92.38 %, number of analysis = 202
+Output Bounds = 
+[(-3.580, 13.270)]

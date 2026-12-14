@@ -1,0 +1,2 @@
+Running analysis with 32 processes, domains = ['con_z'], timemout = 116
+Result = True, Time = 2.78 s, Safe space = 100.00 %, number of analysis = 1

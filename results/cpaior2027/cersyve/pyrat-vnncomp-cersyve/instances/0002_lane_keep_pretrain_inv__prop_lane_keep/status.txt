@@ -1,0 +1,13 @@
+idx=2
+category=cersyve
+onnx=onnx/lane_keep_pretrain_inv.onnx
+vnnlib=vnnlib/prop_lane_keep.vnnlib
+timeout=100
+host=mel2129
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=107.639
+wall_time=106.984
+run_exit_code=0
+add_result_exit_code=0
+done=1

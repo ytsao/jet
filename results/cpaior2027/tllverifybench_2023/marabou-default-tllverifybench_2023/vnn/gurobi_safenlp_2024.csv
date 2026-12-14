@@ -1,0 +1,2 @@
+onnx_path, vnnlib_path, result, time
+../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/onnx/medical/perturbations_0.onnx,../../data/vnncomp2025_benchmarks/benchmarks/safenlp_2024/vnnlib/medical/hyperrectangle_795.vnnlib,timeout,20.432462

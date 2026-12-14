@@ -1,0 +1,13 @@
+idx=1025
+category=safenlp_2024
+onnx=onnx/ruarobot/perturbations_0.onnx
+vnnlib=vnnlib/ruarobot/hyperrectangle_2759.vnnlib
+timeout=20
+host=mel2154
+gpu=2
+prepare_exit_code=0
+prepare_time=3.827
+wall_time=3.965
+run_exit_code=0
+add_result_exit_code=0
+done=1

@@ -1,0 +1,12 @@
+idx=932
+category=safenlp_2024
+onnx=onnx/ruarobot/perturbations_0.onnx
+vnnlib=vnnlib/ruarobot/hyperrectangle_2132.vnnlib
+timeout=20
+host=aion-0132
+cores=1
+hard_limit=80
+wall_time=20.015
+run_exit_code=0
+marabou_result=TIMEOUT
+done=1

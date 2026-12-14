@@ -1,0 +1,13 @@
+idx=63
+category=sat_relu
+onnx=onnx/sat_v99_c485.onnx
+vnnlib=vnnlib/sat_v99_c485.vnnlib
+timeout=100
+host=mel2155
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=94.976
+wall_time=101.212
+run_exit_code=0
+add_result_exit_code=0
+done=1

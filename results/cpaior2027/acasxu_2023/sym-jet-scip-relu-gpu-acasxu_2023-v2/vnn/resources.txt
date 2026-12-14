@@ -1,0 +1,3 @@
+category=acasxu_2023 mode=relu
+CORES_PER_NODE=128 CORES=32 SCIP_THREADS=30 MEM_PER_TASK_MB=115933
+JET_OPTIONS=-arch jet -jet_affine v2 -jet_symbolic -jet_backward spec -jet_linear auto -jet_bwd_clip -value_order indomain_split -disable_simplify -split_on relu -relu_order widest -relu_leaf input -jet_candidates -jet_cand_every 1 -jet_cand_grad on -under scip -scip_mode race -scip_cex exact -scip_max_unstable 20 -scip_time_ratio 0.02 -scip_time_min 0.5 -scip_time_max 30 -scip_threads 30

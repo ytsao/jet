@@ -1,0 +1,2 @@
+onnx_path, vnnlib_path, result, time
+../../data/vnncomp2025_benchmarks/benchmarks/cersyve/onnx/point_mass_finetune_inv.onnx,../../data/vnncomp2025_benchmarks/benchmarks/cersyve/vnnlib/prop_point_mass.vnnlib,timeout,100.514613

@@ -1,0 +1,13 @@
+idx=20
+category=sat_relu
+onnx=onnx/unsat_v25_c45.onnx
+vnnlib=vnnlib/unsat_v25_c45.vnnlib
+timeout=100
+host=mel2065
+gpu=0,1,2,3
+prepare_exit_code=0
+prepare_time=89.787
+wall_time=160.620
+run_exit_code=124
+add_result_exit_code=0
+done=1

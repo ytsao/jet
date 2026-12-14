@@ -1,0 +1,12 @@
+idx=47
+category=sat_relu
+onnx=onnx/sat_v73_c156.onnx
+vnnlib=vnnlib/sat_v73_c156.vnnlib
+timeout=100
+host=aion-0085
+cores=1
+hard_limit=160
+wall_time=0.169
+run_exit_code=0
+marabou_result=sat
+done=1
