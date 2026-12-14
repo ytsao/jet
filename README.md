@@ -1,7 +1,3 @@
-<p align="left">
-    <img src="pictures/jet.png" width="250"/>
-</p>
-
 # JET
 
 Attention please, `JET` is landing at [lattice-land](https://github.com/lattice-land).
