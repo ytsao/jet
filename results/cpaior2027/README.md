@@ -27,6 +27,88 @@ JET configuration names (paper, Table 5) and their CSV files:
 | JET-MsUA-ReLU-Largest-{node,leaf} | `sym-jet-scip-relu[-leaf]-gpu-<bench>-v2.csv` |
 | JET-MsUA-ReLU-ABT-{node,leaf} | `sym-jet-scip-abs-relu[-leaf]-gpu-<bench>-v2.csv` |
 
+## Reproducing the experiments
+
+The campaigns are run with the workflow of [vnn_bench](https://github.com/ytsao/vnn_bench) (GNU `parallel` over
+SLURM; see its README for the setup of its Python environment `pybench`). The JET job scripts call the
+`jet_solver` of this repository through a relative path, so put both repositories in the same directory:
+
+```
+<dir>/
+  jet/          # this repository
+  vnn_bench/    # with the VNN-COMP 2025 benchmarks in vnn_bench/benchmarks/data/vnncomp2025_benchmarks/
+```
+
+### 1. Build `jet_solver`
+
+```bash
+cd jet
+cmake --workflow --preset gpu-release     # -> build/gpu-release/solver/jet_solver
+```
+
+The MsUA configurations (`-under scip`) need SCIP 10 built with exact solving (`cmake -DEXACTSOLVE=ON`); give
+it to CMake with `-DSCIP_ROOT=<prefix>` (or the environment variable `SCIP_ROOT`). Without it, `jet_solver` is
+built with `-under scip` disabled. To use another binary, set `JET_SOLVER=<path>` when submitting a job.
+
+### 2. Run the JET campaigns
+
+From `vnn_bench/benchmarks/benchmarking/vnn/` (the scripts locate everything from this directory), with
+`meluxina.sh` (or your own machine file) loading the modules. The options in the scripts are those of the paper.
+
+Midpoint configurations, one script per benchmark (`<bench>`: `sat-relu`, `cersyve`, `acasxu_2023`,
+`safenlp_2024`, `tllverifybench_2023`):
+
+```bash
+sbatch run_symjet_cpaior_<bench>.sh meluxina.sh
+```
+
+| Script | Configuration | Output CSV |
+|---|---|---|
+| `run_symjet_cpaior_<bench>.sh` | JET-Mid-Input-Largest | `sym-jet-gpu-<category>-batch.csv` |
+| `run_symjet_abs_cpaior_<bench>.sh` | JET-Mid-Input-ABT | `sym-jet-abs-gpu-<category>-batch.csv` |
+| `run_symjet_relu_cpaior_<bench>.sh` | JET-Mid-ReLU-Largest | `sym-jet-relu-gpu-<category>-batch.csv` |
+| `run_symjet_relu_abs_cpaior_<bench>.sh` | JET-Mid-ReLU-ABT | `sym-jet-relu-abs-gpu-<category>-batch.csv` |
+
+MsUA configurations, one script for all benchmarks: the benchmark (`<category>`: `sat_relu`, `cersyve`,
+`acasxu_2023`, `safenlp_2024`, `tllverifybench_2023`) and the splitting (`input` or `relu`) are arguments:
+
+```bash
+sbatch run_symjet_scip_cpaior_v3.sh meluxina.sh <category> input
+DRY_RUN=1 bash run_symjet_scip_cpaior_v3.sh meluxina.sh <category> input   # print the commands only
+```
+
+| Script | Configuration (`input` / `relu`) | Output CSV |
+|---|---|---|
+| `run_symjet_scip_cpaior_v3.sh` | JET-MsUA-{Input,ReLU}-Largest-node | `sym-jet-scip-{input,relu}-gpu-<category>-v2.csv` |
+| `run_symjet_scip_cpaior_v2.sh` | JET-MsUA-{Input,ReLU}-ABT-node | `sym-jet-scip-abs-{input,relu}-gpu-<category>-v2.csv` |
+| `run_symjet_scip_cpaior_leaf.sh` | JET-MsUA-{Input,ReLU}-Largest-leaf | `sym-jet-scip-{input,relu}-leaf-gpu-<category>-v2.csv` |
+| `run_symjet_scip_cpaior_leaf_abs.sh` | JET-MsUA-{Input,ReLU}-ABT-leaf | `sym-jet-scip-abs-{input,relu}-leaf-gpu-<category>-v2.csv` |
+
+Without the splitting argument, the scripts use `input` on these five benchmarks, so pass `relu` explicitly for
+the ReLU configurations. A campaign that did not finish is resumed by submitting the same command again; the
+failed instances are retried by adding the `jobs.log` of the campaign as the last argument.
+
+Each campaign writes one log per instance into `vnn_bench/benchmarks/campaign/<machine>/<name>/`. The CSV read
+by `tables.py` is made from them with
+
+```bash
+./postprocess.sh ../../campaign/<machine>/<name>    # -> ../../campaign/<machine>/<name>.csv
+```
+
+then copied, with its folder of logs, into `<category>/` here.
+
+### 3. The other solvers
+
+| Solver | How it was run | Files here |
+|---|---|---|
+| αβ-CROWN | `run_abcrown_gpu_<category>.sh <machine.sh>` (vnn_bench), VNN-COMP 2025 configuration | `abcrown-cuda-<category>/` |
+| PyRAT | `run_pyrat_gpu.sh <machine.sh>` (vnn_bench; the benchmark is set in the script), VNN-COMP 2025 configuration | `pyrat-vnncomp-<category>/` |
+| Marabou | `run_marabou_cpu.sh <machine.sh>` (vnn_bench; the benchmark is set in the script), default configuration | `marabou-default-<category>/` |
+| Ibex, SCIP, Z3 | the `jet` executable of this repository (`build/<preset>/jet <solver> <category> ...`; run it without arguments for the list of solvers), CSVs made with `postprocess_ibex.py`, `postprocess_scip.py`, `postprocess_z3.py` of vnn_bench | `<solver>-cpu-<category>.csv` and its folder of logs |
+
+The baselines write a `summary.csv` into their campaign folder; it is copied here (renamed after the solver and
+its configuration) with the logs of the instances.
+
 ## Tables of the paper: `tables.py`
 
 Requires Python 3.8+ and the standard library only (it imports `analyze_scip.py` from this folder).
