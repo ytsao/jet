@@ -1,0 +1,104 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-09-16T07:46:14.724019"}}
+cpu-bind=MASK - aion-0207, task  0  0 [3509975]: mask 0x10 set
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+input dimensions = 6
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (92 vars, 100 ctrs)
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-09-16T07:46:17.872492"}}
+cpu-bind=MASK - aion-0207, task  0  0 [3510010]: mask 0x20 set
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+input dimensions = 6
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (92 vars, 100 ctrs)
+[31m infeasible problem
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	--
+ cpu time used:			3.10023s
+ number of cells:		55
+
+unsat
+[31m infeasible problem
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	--
+ cpu time used:			3.08153s
+ number of cells:		55
+
+unsat

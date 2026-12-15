@@ -1,0 +1,61 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_sat_v9_c9.onnx_vnnlib_sat_v9_c9.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_sat_v9_c9.onnx", "vnnlib_filename": "vnnlib_sat_v9_c9.vnnlib", "timeout": "100", "datetime": "2026-09-16T15:18:41.780143"}}
+cpu-bind=MASK - aion-0206, task  0  0 [2375076]: mask 0x10 set
+onnx_name : onnx_sat_v9_c9.onnx vnnlib_name : vnnlib_sat_v9_c9.vnnlib
+input dimensions = 9
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 9 variables and SAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+(declare-const X_6 Real)
+(declare-const X_7 Real)
+(declare-const X_8 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+(assert (<= X_6 1.0))
+(assert (>= X_6 0.0))
+(assert (<= X_7 1.0))
+(assert (>= X_7 0.0))
+(assert (<= X_8 1.0))
+(assert (>= X_8 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (65 vars, 76 ctrs)
+[31m done! but some boxes have 'unknown' status.
+[0m
+ number of solution boxes:	8
+ number of boundary boxes:	--
+ number of unknown boxes:	157
+ number of pending boxes:	--
+ cpu time used:			31.7755s
+ number of cells:		399
+
+sat

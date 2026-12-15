@@ -1,0 +1,84 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-10-08T13:40:05.316991"}}
+cpu-bind=MASK - aion-0337, task  0  0 [3696320]: mask 0x4 set
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-10-08T13:40:05.269706"}}
+cpu-bind=MASK - aion-0337, task  0  0 [3696321]: mask 0x1 set
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v6_c30.onnx
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/unsat_v6_c30.onnx
+nparse success
+nparse success
+--------------------------------
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+
+(declare-const X_2 Real)
+; Input Variables
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+(declare-const X_0 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(declare-const X_1 Real)
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(declare-const X_2 Real)
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(declare-const X_3 Real)
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+result: unsatruntiem: 1.461001
+pparse success
+result: unsatruntiem: 1.464001

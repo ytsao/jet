@@ -1,0 +1,84 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-10-08T13:40:05.220784"}}
+cpu-bind=MASK - aion-0149, task  0  0 [1238451]: mask 0x1 set
+onnx_name : onnx_sat_v6_c27.onnx vnnlib_name : vnnlib_sat_v6_c27.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v6_c27.onnx
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-10-08T13:40:05.276818"}}
+cpu-bind=MASK - aion-0149, task  0  0 [1238471]: mask 0x2 set
+onnx_name : onnx_sat_v6_c27.onnx vnnlib_name : vnnlib_sat_v6_c27.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v6_c27.onnx
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+result: satruntiem: 0.587001
+pparse success
+result: satruntiem: 0.596001

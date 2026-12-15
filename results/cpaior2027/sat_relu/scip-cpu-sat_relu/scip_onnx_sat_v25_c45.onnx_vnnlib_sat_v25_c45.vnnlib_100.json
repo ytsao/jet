@@ -1,0 +1,128 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_sat_v25_c45.onnx_vnnlib_sat_v25_c45.vnnlib_100", "vnn_verifier": "scip", "network_filename": "onnx_sat_v25_c45.onnx", "vnnlib_filename": "vnnlib_sat_v25_c45.vnnlib", "timeout": "100", "datetime": "2026-09-06T15:12:08.160823"}}
+cpu-bind=MASK - aion-0253, task  0  0 [2715055]: mask 0x2 set
+onnx_name : onnx_sat_v25_c45.onnx vnnlib_name : vnnlib_sat_v25_c45.vnnlib
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 25 variables and SAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+(declare-const X_6 Real)
+(declare-const X_7 Real)
+(declare-const X_8 Real)
+(declare-const X_9 Real)
+(declare-const X_10 Real)
+(declare-const X_11 Real)
+(declare-const X_12 Real)
+(declare-const X_13 Real)
+(declare-const X_14 Real)
+(declare-const X_15 Real)
+(declare-const X_16 Real)
+(declare-const X_17 Real)
+(declare-const X_18 Real)
+(declare-const X_19 Real)
+(declare-const X_20 Real)
+(declare-const X_21 Real)
+(declare-const X_22 Real)
+(declare-const X_23 Real)
+(declare-const X_24 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+(assert (<= X_6 1.0))
+(assert (>= X_6 0.0))
+(assert (<= X_7 1.0))
+(assert (>= X_7 0.0))
+(assert (<= X_8 1.0))
+(assert (>= X_8 0.0))
+(assert (<= X_9 1.0))
+(assert (>= X_9 0.0))
+(assert (<= X_10 1.0))
+(assert (>= X_10 0.0))
+(assert (<= X_11 1.0))
+(assert (>= X_11 0.0))
+(assert (<= X_12 1.0))
+(assert (>= X_12 0.0))
+(assert (<= X_13 1.0))
+(assert (>= X_13 0.0))
+(assert (<= X_14 1.0))
+(assert (>= X_14 0.0))
+(assert (<= X_15 1.0))
+(assert (>= X_15 0.0))
+(assert (<= X_16 1.0))
+(assert (>= X_16 0.0))
+(assert (<= X_17 1.0))
+(assert (>= X_17 0.0))
+(assert (<= X_18 1.0))
+(assert (>= X_18 0.0))
+(assert (<= X_19 1.0))
+(assert (>= X_19 0.0))
+(assert (<= X_20 1.0))
+(assert (>= X_20 0.0))
+(assert (<= X_21 1.0))
+(assert (>= X_21 0.0))
+(assert (<= X_22 1.0))
+(assert (>= X_22 0.0))
+(assert (<= X_23 1.0))
+(assert (>= X_23 0.0))
+(assert (<= X_24 1.0))
+(assert (>= X_24 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+   (0.1s) MILP presolver (10 rounds): 57 aggregations, 99 fixings, 216 bound changes
+(round 1, medium)     156 del vars, 529 del conss, 180 add conss, 216 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (0.1s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (0.1s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 156 deleted vars, 529 deleted constraints, 180 added constraints, 216 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 156 variables (48 bin, 0 int, 108 cont) and 180 constraints
+    180 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 0.14
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+* 0.2s|     1 |     0 |   107 |     - |    LP  |   0 | 156 | 180 | 180 |   0 |  0 |   0 |   0 | 0.000000e+00 | 0.000000e+00 |   0.00%| unknown
+  0.2s|     1 |     0 |   107 |     - |  5881k |   0 | 156 | 180 | 180 |   0 |  0 |   0 |   0 | 0.000000e+00 | 0.000000e+00 |   0.00%| unknown
+
+SCIP Status        : problem is solved [optimal solution found]
+Solving Time (sec) : 0.16
+Solving Nodes      : 1
+Primal Bound       : +0.00000000000000e+00 (1 solutions)
+Dual Bound         : +0.00000000000000e+00
+Gap                : 0.00 %
+Exact Primal Bound : 0
+Exact Dual Bound   : 0
+SCIP status: 1

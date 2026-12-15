@@ -1,0 +1,99 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_ACASXU_run2a_4_1_batch_2000.onnx_vnnlib_prop_1.vnnlib_116", "vnn_verifier": "scip", "network_filename": "onnx_ACASXU_run2a_4_1_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_1.vnnlib", "timeout": "116", "datetime": "2026-09-06T15:16:29.674034"}}
+cpu-bind=MASK - aion-0259, task  0  0 [1168924]: mask 0x8 set
+onnx_name : onnx_ACASXU_run2a_4_1_batch_2000.onnx vnnlib_name : vnnlib_prop_1.vnnlib
+nparse success
+--------------------------------
+sv = ; ACAS Xu property 1
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+(declare-const Y_2 Real)
+(declare-const Y_3 Real)
+(declare-const Y_4 Real)
+
+; Unscaled Input 0: (55947.691, 60760)
+(assert (<= X_0 0.679857769))
+(assert (>= X_0 0.6))
+
+; Unscaled Input 1: (-3.141592653589793, 3.141592653589793)
+(assert (<= X_1 0.5))
+(assert (>= X_1 -0.5))
+
+; Unscaled Input 2: (-3.141592653589793, 3.141592653589793)
+(assert (<= X_2 0.5))
+(assert (>= X_2 -0.5))
+
+; Unscaled Input 3: (1145, 1200)
+(assert (<= X_3 0.5))
+(assert (>= X_3 0.45))
+
+; Unscaled Input 4: (0, 60)
+(assert (<= X_4 -0.45))
+(assert (>= X_4 -0.5))
+
+; Unsafe if COC >= 1500. Output scaling is 373.94992 with a bias of 7.518884: (1500 - 7.518884) / 373.94992 = 3.991125
+(assert (>= Y_0 3.991125645861615))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.1s) running MILP presolver
+   (10.9s) MILP presolver (31 rounds): 376 aggregations, 71 fixings, 1030 bound changes
+(round 1, medium)     447 del vars, 1831 del conss, 1036 add conss, 1030 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (10.9s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (10.9s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 447 deleted vars, 1831 deleted constraints, 1036 added constraints, 1030 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 778 variables (263 bin, 0 int, 515 cont) and 1036 constraints
+   1036 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 10.88
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 11.6s|     1 |     0 |  1754 |     - |    31M |   0 | 778 |1037 |1036 |   0 |  0 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 12.0s|     1 |     0 |  5072 |     - |    32M |   0 | 778 |1037 |1037 |   1 |  1 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 12.3s|     1 |     0 |  6251 |     - |    32M |   0 | 778 |1037 |1047 |  11 |  2 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 12.9s|     1 |     0 |  7292 |     - |    33M |   0 | 778 |1037 |1052 |  16 |  3 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 13.4s|     1 |     0 |  8274 |     - |    34M |   0 | 778 |1037 |1057 |  21 |  4 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 13.9s|     1 |     0 |  9213 |     - |    35M |   0 | 778 |1037 |1063 |  27 |  5 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 14.7s|     1 |     0 | 10216 |     - |    36M |   0 | 778 |1037 |1072 |  36 |  6 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 15.1s|     1 |     0 | 11393 |     - |    38M |   0 | 778 |1037 |1103 |  67 |  7 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 15.9s|     1 |     0 | 12703 |     - |    38M |   0 | 778 |1037 |1104 |  68 |  8 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 16.4s|     1 |     0 | 13581 |     - |    38M |   0 | 778 |1037 |1109 |  73 |  9 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 17.0s|     1 |     0 | 14628 |     - |    39M |   0 | 778 |1037 |1116 |  80 | 10 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 17.1s|     1 |     0 | 15839 |     - |    39M |   0 | 778 |1037 |1119 |  83 | 11 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 22.1s|     1 |     2 | 20800 |     - |    39M |   0 | 778 |1038 |1119 |  83 | 11 |   2 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 31.3s|   100 |    59 | 88432 | 741.7 |    41M |  51 | 778 |1044 |   0 | 119 |  0 |   8 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 37.4s|   200 |    95 |135578 | 605.9 |    42M |  79 | 778 |1067 |1043 | 135 |  1 |  31 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 43.9s|   300 |   131 |180704 | 554.2 |    43M |  79 | 778 |1071 |1068 | 193 |  1 |  39 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 51.4s|   400 |   157 |228453 | 535.0 |    44M |  79 | 778 |1070 |1070 | 256 |  1 |  47 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 56.2s|   500 |   209 |267304 | 505.6 |    45M | 100 | 778 |1076 |1076 | 268 |  2 |  56 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 62.1s|   600 |   241 |319906 | 509.0 |    45M | 116 | 778 |1073 |1077 | 270 |  1 |  60 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 68.8s|   700 |   291 |381137 | 523.8 |    45M | 121 | 778 |1073 |1076 | 279 |  1 |  67 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 75.6s|   800 |   315 |439798 | 531.7 |    45M | 121 | 778 |1071 |1076 | 282 |  1 |  68 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 81.5s|   900 |   349 |490567 | 529.0 |    45M | 128 | 778 |1069 |1076 | 283 |  1 |  68 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 87.5s|  1000 |   345 |542590 | 528.1 |    46M | 128 | 778 |1069 |1076 | 284 |  1 |  68 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+ 95.3s|  1100 |   337 |614308 | 545.3 |    46M | 128 | 778 |1070 |1076 | 285 |  0 |  71 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+  104s|  1200 |   323 |700989 | 572.1 |    46M | 128 | 778 |1069 |1077 | 285 |  1 |  72 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+  113s|  1300 |   327 |782710 | 591.0 |    46M | 128 | 778 |1072 |1076 | 287 |  1 |  78 |  27 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : solving was interrupted [time limit reached]
+Solving Time (sec) : 116.00
+Solving Nodes      : 1339
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +0.00000000000000e+00
+Gap                : infinite
+SCIP status: 23

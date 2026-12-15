@@ -1,0 +1,158 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "scip", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-09-06T15:10:32.032650"}}
+cpu-bind=MASK - aion-0255, task  0  0 [1964513]: mask 0x2 set
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+   (0.0s) MILP presolver (7 rounds): 12 aggregations, 61 fixings, 98 bound changes
+(round 1, medium)     73 del vars, 226 del conss, 67 add conss, 98 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (0.0s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (0.0s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 73 deleted vars, 226 deleted constraints, 67 added constraints, 98 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 61 variables (12 bin, 0 int, 49 cont) and 67 constraints
+     67 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 0.03
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  0.0s|     1 |     0 |    85 |     - |  3051k |   0 |  61 |  69 |  67 |   0 |  0 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   105 |     - |  3056k |   0 |  61 |  69 |  68 |   1 |  1 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   108 |     - |  3057k |   0 |  61 |  69 |  69 |   2 |  2 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   115 |     - |  3059k |   0 |  61 |  69 |  70 |   3 |  3 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   117 |     - |  3063k |   0 |  61 |  69 |  71 |   4 |  4 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   123 |     - |  3067k |   0 |  61 |  69 |  72 |   5 |  5 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   129 |     - |  3076k |   0 |  61 |  69 |  73 |   6 |  6 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   132 |     - |  3090k |   0 |  61 |  69 |  74 |   7 |  7 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     0 |   137 |     - |  3126k |   0 |  61 |  69 |  75 |   8 |  8 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     0 |   140 |     - |  3127k |   0 |  61 |  69 |  76 |   9 |  9 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     0 |   149 |     - |  3141k |   0 |  61 |  69 |  77 |  10 | 10 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     2 |   179 |     - |  3151k |   0 |  61 |  70 |  77 |  10 | 11 |   3 |   2 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : problem is solved [infeasible]
+Solving Time (sec) : 0.10
+Solving Nodes      : 53
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +1.00000000000000e+20
+Gap                : 0.00 %
+SCIP status: 2
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_unsat_v6_c30.onnx_vnnlib_unsat_v6_c30.vnnlib_100", "vnn_verifier": "scip", "network_filename": "onnx_unsat_v6_c30.onnx", "vnnlib_filename": "vnnlib_unsat_v6_c30.vnnlib", "timeout": "100", "datetime": "2026-09-06T15:10:32.353287"}}
+cpu-bind=MASK - aion-0255, task  0  0 [1964530]: mask 0x2 set
+onnx_name : onnx_unsat_v6_c30.onnx vnnlib_name : vnnlib_unsat_v6_c30.vnnlib
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and UNSAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+   (0.0s) MILP presolver (7 rounds): 12 aggregations, 61 fixings, 98 bound changes
+(round 1, medium)     73 del vars, 226 del conss, 67 add conss, 98 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (0.0s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (0.0s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 73 deleted vars, 226 deleted constraints, 67 added constraints, 98 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 61 variables (12 bin, 0 int, 49 cont) and 67 constraints
+     67 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 0.03
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  0.0s|     1 |     0 |    85 |     - |  3051k |   0 |  61 |  69 |  67 |   0 |  0 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   105 |     - |  3056k |   0 |  61 |  69 |  68 |   1 |  1 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   108 |     - |  3057k |   0 |  61 |  69 |  69 |   2 |  2 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   115 |     - |  3059k |   0 |  61 |  69 |  70 |   3 |  3 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   117 |     - |  3063k |   0 |  61 |  69 |  71 |   4 |  4 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   123 |     - |  3067k |   0 |  61 |  69 |  72 |   5 |  5 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   129 |     - |  3076k |   0 |  61 |  69 |  73 |   6 |  6 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.0s|     1 |     0 |   132 |     - |  3090k |   0 |  61 |  69 |  74 |   7 |  7 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     0 |   137 |     - |  3126k |   0 |  61 |  69 |  75 |   8 |  8 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     0 |   140 |     - |  3127k |   0 |  61 |  69 |  76 |   9 |  9 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     0 |   149 |     - |  3141k |   0 |  61 |  69 |  77 |  10 | 10 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.1s|     1 |     2 |   179 |     - |  3151k |   0 |  61 |  70 |  77 |  10 | 11 |   3 |   2 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : problem is solved [infeasible]
+Solving Time (sec) : 0.10
+Solving Nodes      : 53
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +1.00000000000000e+20
+Gap                : 0.00 %
+SCIP status: 2

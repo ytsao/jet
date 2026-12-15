@@ -1,0 +1,179 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_medical_perturbations_0.onnx_vnnlib_medical_hyperrectangle_2395.vnnlib_20", "vnn_verifier": "scip", "network_filename": "onnx_medical_perturbations_0.onnx", "vnnlib_filename": "vnnlib_medical_hyperrectangle_2395.vnnlib", "timeout": "20", "datetime": "2026-09-06T15:12:05.082087"}}
+cpu-bind=MASK - aion-0262, task  0  0 [2846946]: mask 0x2 set
+onnx_name : onnx_medical_perturbations_0.onnx vnnlib_name : vnnlib_medical_hyperrectangle_2395.vnnlib
+nparse success
+--------------------------------
+sv = ; medical perturbations property.
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+(declare-const X_6 Real)
+(declare-const X_7 Real)
+(declare-const X_8 Real)
+(declare-const X_9 Real)
+(declare-const X_10 Real)
+(declare-const X_11 Real)
+(declare-const X_12 Real)
+(declare-const X_13 Real)
+(declare-const X_14 Real)
+(declare-const X_15 Real)
+(declare-const X_16 Real)
+(declare-const X_17 Real)
+(declare-const X_18 Real)
+(declare-const X_19 Real)
+(declare-const X_20 Real)
+(declare-const X_21 Real)
+(declare-const X_22 Real)
+(declare-const X_23 Real)
+(declare-const X_24 Real)
+(declare-const X_25 Real)
+(declare-const X_26 Real)
+(declare-const X_27 Real)
+(declare-const X_28 Real)
+(declare-const X_29 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input constraints:
+(assert (>= X_0 0.07191474867572722))
+(assert (<= X_0 0.2185162619041038))
+
+(assert (>= X_1 -0.2337744510282286))
+(assert (<= X_1 -0.13252288078568497))
+
+(assert (>= X_2 -0.2070725920536879))
+(assert (<= X_2 -0.10250600407132554))
+
+(assert (>= X_3 -0.32248061017592367))
+(assert (<= X_3 -0.29428692875368445))
+
+(assert (>= X_4 -0.21376381701046193))
+(assert (<= X_4 -0.04122622478029759))
+
+(assert (>= X_5 0.26270822847818637))
+(assert (<= X_5 0.3643187055434006))
+
+(assert (>= X_6 -0.10951456478098386))
+(assert (<= X_6 0.006283197221681387))
+
+(assert (>= X_7 -0.09529043225517472))
+(assert (<= X_7 -0.017818064169439672))
+
+(assert (>= X_8 -0.04960348608217679))
+(assert (<= X_8 0.06994250678462315))
+
+(assert (>= X_9 0.03161434703454363))
+(assert (<= X_9 0.1375807958403264))
+
+(assert (>= X_10 -0.06151362061054813))
+(assert (<= X_10 0.053475150593158854))
+
+(assert (>= X_11 -0.10354430605280542))
+(assert (<= X_11 0.06681285254456698))
+
+(assert (>= X_12 0.07836450973916678))
+(assert (<= X_12 0.11512199741080148))
+
+(assert (>= X_13 -0.03912057793562461))
+(assert (<= X_13 0.06085610218671169))
+
+(assert (>= X_14 0.0066012967139465785))
+(assert (<= X_14 0.07521559290929986))
+
+(assert (>= X_15 -0.17481815321241942))
+(assert (<= X_15 -0.15706501543873336))
+
+(assert (>= X_16 0.000389427526024859))
+(assert (<= X_16 0.06865301596566716))
+
+(assert (>= X_17 0.01911691168786384))
+(assert (<= X_17 0.09457897785100022))
+
+(assert (>= X_18 -0.1581122411438752))
+(assert (<= X_18 -0.10220084556818074))
+
+(assert (>= X_19 0.09891212347932475))
+(assert (<= X_19 0.18439480955707085))
+
+(assert (>= X_20 -0.16830452190061493))
+(assert (<= X_20 -0.09198946526649783))
+
+(assert (>= X_21 -0.10470816894664033))
+(assert (<= X_21 -0.07180630413972332))
+
+(assert (>= X_22 -0.1670083819365294))
+(assert (<= X_22 -0.03548355113328049))
+
+(assert (>= X_23 0.009014080126898591))
+(assert (<= X_23 0.10629961133123123))
+
+(assert (>= X_24 -0.011246465275184992))
+(assert (<= X_24 0.08098762341834337))
+
+(assert (>= X_25 -0.08583309550288636))
+(assert (<= X_25 0.016220698546030428))
+
+(assert (>= X_26 -0.07029499913822179))
+(assert (<= X_26 -0.011856306351322907))
+
+(assert (>= X_27 -0.08990197897763853))
+(assert (<= X_27 0.005739783016861464))
+
+(assert (>= X_28 -0.037402211695967726))
+(assert (<= X_28 0.044824745940935565))
+
+(assert (>= X_29 -0.1385321272797258))
+(assert (<= X_29 -0.03651587537506223))
+
+; Output constraints:
+(assert (<= Y_0 Y_1))
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+   (0.7s) MILP presolver (10 rounds): 164 aggregations, 38 fixings, 496 bound changes
+(round 1, medium)     202 del vars, 0 del conss, 0 add conss, 496 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (0.7s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (0.7s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 202 deleted vars, 0 deleted constraints, 0 added constraints, 496 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 344 variables (96 bin, 0 int, 248 cont) and 833 constraints
+    833 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 0.73
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  0.8s|     1 |     0 |   528 |     - |    13M |   0 | 344 | 471 | 471 |   0 |  0 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  0.8s|     1 |     2 |   528 |     - |    13M |   0 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  2.5s|   100 |    31 |  1586 |  13.3 |    14M |  11 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  4.1s|   200 |    47 |  2268 |  10.0 |    14M |  16 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  5.8s|   300 |    71 |  3281 |  10.1 |    14M |  16 | 344 | 471 | 471 |   0 |  0 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  7.4s|   400 |    85 |  4129 |   9.7 |    14M |  22 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  8.9s|   500 |   103 |  4860 |   9.2 |    14M |  22 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 10.5s|   600 |   129 |  5601 |   8.9 |    15M |  22 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 12.0s|   700 |   131 |  6286 |   8.6 |    15M |  23 | 344 | 471 |   0 |   0 |  0 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 13.6s|   800 |   141 |  7074 |   8.5 |    15M |  23 | 344 | 471 |   0 |   0 |  0 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 15.0s|   900 |   173 |  7907 |   8.5 |    15M |  23 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 16.6s|  1000 |   199 |  8845 |   8.6 |    15M |  23 | 344 | 471 | 471 |   0 |  0 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 18.3s|  1100 |   225 |  9708 |   8.6 |    15M |  23 | 344 | 471 | 471 |   0 |  0 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 19.8s|  1200 |   249 | 10496 |   8.5 |    15M |  23 | 344 | 471 | 471 |   0 |  1 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : solving was interrupted [time limit reached]
+Solving Time (sec) : 20.00
+Solving Nodes      : 1215
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +0.00000000000000e+00
+Gap                : infinite
+SCIP status: 23
+WARNING: LP solver reached time limit, but SCIP time limit is not exceeded yet; you might consider switching the clock type of SCIP

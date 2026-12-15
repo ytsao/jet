@@ -1,0 +1,34 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_tllBench_n=2_N=M=8_m=1_instance_0_0.onnx_vnnlib_property_N=8_0.vnnlib_600", "vnn_verifier": "ibex-default", "network_filename": "onnx_tllBench_n=2_N=M=8_m=1_instance_0_0.onnx", "vnnlib_filename": "vnnlib_property_N=8_0.vnnlib", "timeout": "600", "datetime": "2026-09-15T15:14:55.714638"}}
+cpu-bind=MASK - aion-0171, task  0  0 [2641342]: mask 0x1 set
+onnx_name : onnx_tllBench_n=2_N=M=8_m=1_instance_0_0.onnx vnnlib_name : vnnlib_property_N=8_0.vnnlib
+input dimensions = 2
+nparse success
+--------------------------------
+sv = (declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const Y_0 Real)
+
+; Input Constraints:
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 2))
+(assert (>= X_1 -2))
+
+; Output property:
+; Min output sample: -6.230499267578125. Max output sample: 2.262104034423828
+(assert (>= Y_0 5.353156439600134))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (1028 vars, 1031 ctrs)
+[31m time limit 600s. reached 
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	4
+ cpu time used:			636.576s
+ number of cells:		19
+
+timeout

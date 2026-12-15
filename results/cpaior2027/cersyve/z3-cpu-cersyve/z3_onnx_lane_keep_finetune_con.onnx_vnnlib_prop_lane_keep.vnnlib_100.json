@@ -1,0 +1,32 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_lane_keep_finetune_con.onnx_vnnlib_prop_lane_keep.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_lane_keep_finetune_con.onnx", "vnnlib_filename": "vnnlib_prop_lane_keep.vnnlib", "timeout": "100", "datetime": "2026-09-16T07:37:37.203775"}}
+cpu-bind=MASK - aion-0183, task  0  0 [227160]: mask 0x2 set
+onnx_name : onnx_lane_keep_finetune_con.onnx vnnlib_name : vnnlib_prop_lane_keep.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/cersyve/onnx/lane_keep_finetune_con.onnx
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property lane_keep
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 1.0471975511965976))
+(assert (>= X_1 -1.0471975511965976))
+(assert (<= X_2 1))
+(assert (>= X_2 -1))
+(assert (<= X_3 1))
+(assert (>= X_3 -1))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+timeout

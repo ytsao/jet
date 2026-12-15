@@ -1,0 +1,81 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_lane_keep_finetune_inv.onnx_vnnlib_prop_lane_keep.vnnlib_100", "vnn_verifier": "scip", "network_filename": "onnx_lane_keep_finetune_inv.onnx", "vnnlib_filename": "vnnlib_prop_lane_keep.vnnlib", "timeout": "100", "datetime": "2026-09-06T15:10:34.195524"}}
+cpu-bind=MASK - aion-0257, task  0  0 [1006246]: mask 0x2 set
+onnx_name : onnx_lane_keep_finetune_inv.onnx vnnlib_name : vnnlib_prop_lane_keep.vnnlib
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property lane_keep
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 1.0471975511965976))
+(assert (>= X_1 -1.0471975511965976))
+(assert (<= X_2 1))
+(assert (>= X_2 -1))
+(assert (<= X_3 1))
+(assert (>= X_3 -1))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+   (1.8s) MILP presolver (20 rounds): 99 aggregations, 31 fixings, 396 bound changes
+(round 1, medium)     130 del vars, 0 del conss, 0 add conss, 396 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (1.8s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (1.8s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 130 deleted vars, 0 deleted constraints, 0 added constraints, 396 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 319 variables (121 bin, 0 int, 198 cont) and 731 constraints
+    731 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 1.83
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  1.9s|     1 |     0 |   357 |     - |  9769k |   0 | 319 | 444 | 443 |   0 |  0 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  1.9s|     1 |     2 |   357 |     - |  9791k |   0 | 319 | 444 | 443 |   0 |  1 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  5.5s|   100 |    67 |   629 |   4.7 |    10M |  46 | 319 | 444 | 443 |   0 |  1 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  9.9s|   200 |   121 |   911 |   3.7 |    10M |  50 | 319 | 445 | 443 |   0 |  1 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 13.7s|   300 |   161 |  1202 |   3.5 |    11M |  51 | 319 | 445 | 443 |   0 |  1 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 16.6s|   400 |   141 |  1459 |   3.2 |    11M |  51 | 319 | 448 |   0 |   0 |  0 |   5 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 22.7s|   500 |   145 |  1710 |   3.1 |    11M |  52 | 319 | 449 | 443 |   0 |  1 |   6 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 28.2s|   600 |   103 |  1973 |   3.0 |    11M |  52 | 319 | 451 |   0 |   0 |  0 |   8 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 33.1s|   700 |    87 |  2342 |   3.1 |    11M |  52 | 319 | 455 | 443 |   0 |  0 |  13 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 36.1s|   800 |    69 |  2529 |   3.0 |    11M |  52 | 319 | 455 | 443 |   0 |  1 |  13 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 40.0s|   900 |    51 |  2926 |   3.1 |    11M |  52 | 319 | 460 |   0 |   0 |  0 |  18 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 44.0s|  1000 |    57 |  3138 |   3.0 |    11M |  52 | 319 | 460 | 443 |   0 |  1 |  19 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 47.1s|  1100 |    61 |  3338 |   2.9 |    12M |  52 | 319 | 462 |   0 |   0 |  0 |  22 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 50.1s|  1200 |    67 |  3541 |   2.8 |    12M |  52 | 319 | 461 | 443 |   0 |  1 |  22 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 53.1s|  1300 |    61 |  3832 |   2.8 |    12M |  52 | 319 | 461 |   0 |   0 |  0 |  23 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 57.3s|  1400 |    71 |  4140 |   2.8 |    12M |  52 | 319 | 461 |   0 |   0 |  0 |  23 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 62.0s|  1500 |    67 |  4459 |   2.9 |    12M |  52 | 319 | 461 |   0 |   0 |  0 |  25 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 66.5s|  1600 |    73 |  4774 |   2.9 |    12M |  52 | 319 | 461 |   0 |   0 |  0 |  25 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 71.9s|  1700 |    77 |  5063 |   2.9 |    12M |  52 | 319 | 463 | 443 |   0 |  1 |  27 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 77.2s|  1800 |    79 |  5401 |   2.9 |    12M |  52 | 319 | 465 | 443 |   0 |  1 |  29 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 80.2s|  1900 |    81 |  5683 |   2.9 |    12M |  52 | 319 | 465 |   0 |   0 |  0 |  29 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 85.6s|  2000 |    87 |  5972 |   2.9 |    12M |  52 | 319 | 465 | 443 |   0 |  1 |  30 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 93.0s|  2100 |    83 |  6206 |   2.9 |    12M |  52 | 319 | 464 | 443 |   0 |  1 |  30 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : solving was interrupted [time limit reached]
+Solving Time (sec) : 100.00
+Solving Nodes      : 2186
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +0.00000000000000e+00
+Gap                : infinite
+SCIP status: 23

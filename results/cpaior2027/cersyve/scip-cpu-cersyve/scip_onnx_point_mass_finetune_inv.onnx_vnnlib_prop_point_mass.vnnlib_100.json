@@ -1,0 +1,66 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_point_mass_finetune_inv.onnx_vnnlib_prop_point_mass.vnnlib_100", "vnn_verifier": "scip", "network_filename": "onnx_point_mass_finetune_inv.onnx", "vnnlib_filename": "vnnlib_prop_point_mass.vnnlib", "timeout": "100", "datetime": "2026-09-06T15:12:14.494050"}}
+cpu-bind=MASK - aion-0257, task  0  0 [1006341]: mask 0x20 set
+onnx_name : onnx_point_mass_finetune_inv.onnx vnnlib_name : vnnlib_prop_point_mass.vnnlib
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property point_mass
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 1))
+(assert (>= X_0 -1))
+(assert (<= X_1 1))
+(assert (>= X_1 -1))
+(assert (<= X_2 1))
+(assert (>= X_2 -1))
+(assert (<= X_3 1))
+(assert (>= X_3 -1))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+   (2.6s) MILP presolver (24 rounds): 144 aggregations, 44 fixings, 598 bound changes
+(round 1, medium)     188 del vars, 0 del conss, 0 add conss, 598 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (2.6s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (2.6s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 188 deleted vars, 0 deleted constraints, 0 added constraints, 598 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 474 variables (175 bin, 0 int, 299 cont) and 1068 constraints
+   1068 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 2.59
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  2.7s|     1 |     0 |   601 |     - |    15M |   0 | 474 | 664 | 663 |   0 |  0 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  2.7s|     1 |     2 |   601 |     - |    15M |   0 | 474 | 664 | 663 |   0 |  1 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 11.6s|   100 |    57 |   717 |   3.3 |    16M |  77 | 474 | 664 | 663 |   0 |  1 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 23.9s|   200 |   125 |   942 |   2.8 |    16M | 114 | 474 | 664 | 663 |   0 |  1 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 47.6s|   300 |   191 |  1275 |   2.9 |    17M | 131 | 474 | 665 | 663 |   0 |  1 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 59.6s|   400 |   239 |  1725 |   3.3 |    17M | 168 | 474 | 665 | 663 |   0 |  1 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 73.4s|   500 |   313 |  2519 |   4.3 |    17M | 168 | 474 | 665 | 663 |   0 |  1 |   2 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 98.7s|   600 |   375 |  3061 |   4.5 |    17M | 168 | 474 | 666 | 663 |   0 |  1 |   3 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : solving was interrupted [time limit reached]
+Solving Time (sec) : 100.00
+Solving Nodes      : 612
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +0.00000000000000e+00
+Gap                : infinite
+SCIP status: 23
+WARNING: LP solver reached time limit, but SCIP time limit is not exceeded yet; you might consider switching the clock type of SCIP

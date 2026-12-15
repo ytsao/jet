@@ -1,0 +1,60 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_ACASXU_run2a_1_1_batch_2000.onnx_vnnlib_prop_6.vnnlib_116", "vnn_verifier": "ibex-default", "network_filename": "onnx_ACASXU_run2a_1_1_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_6.vnnlib", "timeout": "116", "datetime": "2026-09-16T19:44:42.709993"}}
+cpu-bind=MASK - aion-0294, task  0  0 [1938383]: mask 0x8 set
+onnx_name : onnx_ACASXU_run2a_1_1_batch_2000.onnx vnnlib_name : vnnlib_prop_6.vnnlib
+input dimensions = 5
+nparse success
+--------------------------------
+sv = ; ACAS Xu property 6
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+(declare-const Y_2 Real)
+(declare-const Y_3 Real)
+(declare-const Y_4 Real)
+
+; Spec 6
+; unsafe if coc is not minimal
+; Unscaled Input 0: (12000, 62000)
+; Unscaled Input 1: (0.7, 3.141592)
+; Unscaled Input 2: (-3.141592, -3.1365920000000003)
+; Unscaled Input 3: (100, 1200)
+; Unscaled Input 4: (0, 1200)
+;;;; or ;;;;
+; Unscaled Input 0: (12000, 62000)
+; Unscaled Input 1: (-3.141592, -0.7)
+; Unscaled Input 2: (-3.141592, -3.1365920000000003)
+; Unscaled Input 3: (100, 1200)
+; Unscaled Input 4: (0, 1200)
+(assert (or
+    (and (<= X_0 0.700434925) (>= X_0 -0.129289109) (<= X_1 0.499999896) (>= X_1 0.11140846) (<= X_2 -0.499204121) (>= X_2 -0.499999896) (<= X_3 0.5) (>= X_3 -0.5) (<= X_4 0.5) (>= X_4 -0.5))
+    (and (<= X_0 0.700434925) (>= X_0 -0.129289109) (<= X_1 -0.11140846) (>= X_1 -0.499999896) (<= X_2 -0.499204121) (>= X_2 -0.499999896) (<= X_3 0.5) (>= X_3 -0.5) (<= X_4 0.5) (>= X_4 -0.5))
+))
+
+; unsafe if coc is not minimal
+(assert (or
+    (and (<= Y_1 Y_0))
+    (and (<= Y_2 Y_0))
+    (and (<= Y_3 Y_0))
+    (and (<= Y_4 Y_0))
+))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (925 vars, 920 ctrs)
+[31m time limit 116s. reached 
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	6
+ cpu time used:			120.241s
+ number of cells:		11
+
+timeout

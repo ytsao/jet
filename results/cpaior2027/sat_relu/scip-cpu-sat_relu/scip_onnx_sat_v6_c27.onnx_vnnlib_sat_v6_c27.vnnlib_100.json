@@ -1,0 +1,92 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "scip", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-09-06T15:10:29.825106"}}
+cpu-bind=MASK - aion-0253, task  0  0 [2714561]: mask 0x1 set
+onnx_name : onnx_sat_v6_c27.onnx vnnlib_name : vnnlib_sat_v6_c27.vnnlib
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_sat_v6_c27.onnx_vnnlib_sat_v6_c27.vnnlib_100", "vnn_verifier": "scip", "network_filename": "onnx_sat_v6_c27.onnx", "vnnlib_filename": "vnnlib_sat_v6_c27.vnnlib", "timeout": "100", "datetime": "2026-09-06T15:10:32.121852"}}
+cpu-bind=MASK - aion-0253, task  0  0 [2714645]: mask 0x8 set
+onnx_name : onnx_sat_v6_c27.onnx vnnlib_name : vnnlib_sat_v6_c27.vnnlib
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 6 variables and SAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.0s) running MILP presolver
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+[2026-09-06T23:10:41.057] error: *** STEP 15631546.10 ON aion-0253 CANCELLED AT 2026-09-06T23:10:41 DUE TO TIME LIMIT ***
+[2026-09-06T23:10:41.069] error: *** STEP 15631546.12 ON aion-0253 CANCELLED AT 2026-09-06T23:10:41 DUE TO TIME LIMIT ***
+srun: error: aion-0253: task 0: Terminated
+srun: got SIGCONT
+srun: got SIGCONT
+srun: error: aion-0253: task 0: Terminated

@@ -1,0 +1,24 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_tllBench_n=2_N=M=24_m=1_instance_2_0.onnx_vnnlib_property_N=24_0.vnnlib_600", "vnn_verifier": "z3", "network_filename": "onnx_tllBench_n=2_N=M=24_m=1_instance_2_0.onnx", "vnnlib_filename": "vnnlib_property_N=24_0.vnnlib", "timeout": "600", "datetime": "2026-10-08T13:41:22.400222"}}
+cpu-bind=MASK - aion-0138, task  0  0 [1586108]: mask 0x4 set
+onnx_name : onnx_tllBench_n=2_N=M=24_m=1_instance_2_0.onnx vnnlib_name : vnnlib_property_N=24_0.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/tllverifybench_2023/onnx/tllBench_n=2_N=M=24_m=1_instance_2_0.onnx
+nparse success
+--------------------------------
+sv = (declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const Y_0 Real)
+
+; Input Constraints:
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 2))
+(assert (>= X_1 -2))
+
+; Output property:
+; Min output sample: -6.508955001831055. Max output sample: -0.5675756931304932
+(assert (>= Y_0 2.4954316860791264))
+
+--------------------------------
+pparse success
+result: timeoutruntiem: 600.447001

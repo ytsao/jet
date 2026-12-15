@@ -1,0 +1,77 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_ACASXU_run2a_4_2_batch_2000.onnx_vnnlib_prop_2.vnnlib_116", "vnn_verifier": "scip", "network_filename": "onnx_ACASXU_run2a_4_2_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_2.vnnlib", "timeout": "116", "datetime": "2026-09-06T15:28:09.747891"}}
+cpu-bind=MASK - aion-0259, task  0  0 [1170334]: mask 0x2 set
+onnx_name : onnx_ACASXU_run2a_4_2_batch_2000.onnx vnnlib_name : vnnlib_prop_2.vnnlib
+nparse success
+--------------------------------
+sv = ; ACAS Xu property 2
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+(declare-const Y_2 Real)
+(declare-const Y_3 Real)
+(declare-const Y_4 Real)
+
+; Unscaled Input 0: (55947.691, 60760)
+(assert (<= X_0 0.679857769))
+(assert (>= X_0 0.6))
+
+; Unscaled Input 1: (-3.141592653589793, 3.141592653589793)
+(assert (<= X_1 0.5))
+(assert (>= X_1 -0.5))
+
+; Unscaled Input 2: (-3.141592653589793, 3.141592653589793)
+(assert (<= X_2 0.5))
+(assert (>= X_2 -0.5))
+
+; Unscaled Input 3: (1145, 1200)
+(assert (<= X_3 0.5))
+(assert (>= X_3 0.45))
+
+; Unscaled Input 4: (0, 60)
+(assert (<= X_4 -0.45))
+(assert (>= X_4 -0.5))
+
+; Unsafe if COC is maximal
+(assert (<= Y_1 Y_0))
+(assert (<= Y_2 Y_0))
+(assert (<= Y_3 Y_0))
+(assert (<= Y_4 Y_0))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.1s) running MILP presolver
+   (11.5s) MILP presolver (33 rounds): 367 aggregations, 52 fixings, 1066 bound changes
+(round 1, medium)     419 del vars, 0 del conss, 0 add conss, 1066 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (11.5s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (11.5s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 419 deleted vars, 0 deleted constraints, 0 added constraints, 1066 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 806 variables (273 bin, 0 int, 533 cont) and 1834 constraints
+   1834 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 11.53
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 11.8s|     1 |     0 |  2005 |     - |    31M |   0 | 806 |1084 |1084 |   0 |  0 |   0 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+ 14.4s|     1 |     2 |  4461 |     - |    31M |   0 | 806 |1084 |1084 |   0 |  1 |   0 |  25 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : solving was interrupted [time limit reached]
+Solving Time (sec) : 116.03
+Solving Nodes      : 82
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +0.00000000000000e+00
+Gap                : infinite
+SCIP status: 23

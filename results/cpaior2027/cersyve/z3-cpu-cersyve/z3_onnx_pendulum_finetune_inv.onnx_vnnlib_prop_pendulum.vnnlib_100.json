@@ -1,0 +1,26 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_pendulum_finetune_inv.onnx_vnnlib_prop_pendulum.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_pendulum_finetune_inv.onnx", "vnnlib_filename": "vnnlib_prop_pendulum.vnnlib", "timeout": "100", "datetime": "2026-09-16T07:37:37.230966"}}
+cpu-bind=MASK - aion-0186, task  0  0 [2550542]: mask 0x8 set
+onnx_name : onnx_pendulum_finetune_inv.onnx vnnlib_name : vnnlib_prop_pendulum.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/cersyve/onnx/pendulum_finetune_inv.onnx
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property pendulum
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 0.7853981633974483))
+(assert (>= X_0 -0.7853981633974483))
+(assert (<= X_1 4))
+(assert (>= X_1 -4))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+timeout

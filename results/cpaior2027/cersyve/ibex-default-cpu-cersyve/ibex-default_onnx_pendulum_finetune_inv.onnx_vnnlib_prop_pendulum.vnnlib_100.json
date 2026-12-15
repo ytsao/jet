@@ -1,0 +1,27 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_pendulum_finetune_inv.onnx_vnnlib_prop_pendulum.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_pendulum_finetune_inv.onnx", "vnnlib_filename": "vnnlib_prop_pendulum.vnnlib", "timeout": "100", "datetime": "2026-08-30T16:42:31.810500"}}
+cpu-bind=MASK - aion-0174, task  0  0 [366456]: mask 0x8 set
+onnx_name : onnx_pendulum_finetune_inv.onnx vnnlib_name : vnnlib_prop_pendulum.vnnlib
+input dimensions = 2
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property pendulum
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 0.7853981633974483))
+(assert (>= X_0 -0.7853981633974483))
+(assert (<= X_1 4))
+(assert (>= X_1 -4))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (433 vars, 437 ctrs)
+srun: error: aion-0174: task 0: Segmentation fault (core dumped)

@@ -1,0 +1,42 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_lane_keep_pretrain_con.onnx_vnnlib_prop_lane_keep.vnnlib_100", "vnn_verifier": "ibex-default", "network_filename": "onnx_lane_keep_pretrain_con.onnx", "vnnlib_filename": "vnnlib_prop_lane_keep.vnnlib", "timeout": "100", "datetime": "2026-08-30T16:42:31.780555"}}
+cpu-bind=MASK - aion-0173, task  0  0 [360624]: mask 0x1 set
+onnx_name : onnx_lane_keep_pretrain_con.onnx vnnlib_name : vnnlib_prop_lane_keep.vnnlib
+input dimensions = 4
+nparse success
+--------------------------------
+sv = ; Cersyve-9 property lane_keep
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 1.0471975511965976))
+(assert (>= X_1 -1.0471975511965976))
+(assert (<= X_2 1))
+(assert (>= X_2 -1))
+(assert (<= X_3 1))
+(assert (>= X_3 -1))
+
+(assert (<= Y_0 0))
+(assert (>= Y_1 0))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (159 vars, 165 ctrs)
+[31m time limit 100s. reached 
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	9
+ cpu time used:			101.066s
+ number of cells:		73
+
+timeout

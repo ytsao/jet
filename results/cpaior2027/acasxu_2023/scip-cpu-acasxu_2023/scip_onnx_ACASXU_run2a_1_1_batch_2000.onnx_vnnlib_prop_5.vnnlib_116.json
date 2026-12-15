@@ -1,0 +1,65 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_ACASXU_run2a_1_1_batch_2000.onnx_vnnlib_prop_5.vnnlib_116", "vnn_verifier": "scip", "network_filename": "onnx_ACASXU_run2a_1_1_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_5.vnnlib", "timeout": "116", "datetime": "2026-09-06T15:53:36.777115"}}
+cpu-bind=MASK - aion-0258, task  0  0 [3307910]: mask 0x1 set
+onnx_name : onnx_ACASXU_run2a_1_1_batch_2000.onnx vnnlib_name : vnnlib_prop_5.vnnlib
+nparse success
+--------------------------------
+sv = ; ACAS Xu property 5
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+(declare-const Y_2 Real)
+(declare-const Y_3 Real)
+(declare-const Y_4 Real)
+
+; Unscaled Input 0: (250, 400)
+(assert (<= X_0 -0.321785085))
+(assert (>= X_0 -0.324274257))
+
+; Unscaled Input 1: (0.2, 0.4)
+(assert (<= X_1 0.063661977))
+(assert (>= X_1 0.031830989))
+
+; Unscaled Input 2: (-3.141592, -3.1365920000000003)
+(assert (<= X_2 -0.499204121))
+(assert (>= X_2 -0.499999896))
+
+; Unscaled Input 3: (100, 400)
+(assert (<= X_3 -0.227272727))
+(assert (>= X_3 -0.5))
+
+; Unscaled Input 4: (0, 400)
+(assert (<= X_4 -0.166666667))
+(assert (>= X_4 -0.5))
+
+; unsafe if strong right is not minimal
+(assert (or
+    (and (<= Y_0 Y_4))
+    (and (<= Y_1 Y_4))
+    (and (<= Y_2 Y_4))
+    (and (<= Y_3 Y_4))
+))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (0.1s) running MILP presolver
+   (116.2s) MILP presolver (180 rounds): 315 aggregations, 48 fixings, 1190 bound changes
+(round 1, medium)     363 del vars, 0 del conss, 0 add conss, 1190 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+presolving (1 rounds: 1 fast, 1 medium, 0 exhaustive):
+ 363 deleted vars, 0 deleted constraints, 0 added constraints, 1190 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolving was interrupted.
+Presolving Time: 116.17
+
+SCIP Status        : solving was interrupted [time limit reached]
+Solving Time (sec) : 116.19
+Solving Nodes      : 0
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+SCIP status: 23

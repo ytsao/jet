@@ -1,0 +1,8 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_tllBench_n=2_N=M=24_m=1_instance_2_2.onnx_vnnlib_property_N=24_2.vnnlib_600", "vnn_verifier": "ibex-default", "network_filename": "onnx_tllBench_n=2_N=M=24_m=1_instance_2_2.onnx", "vnnlib_filename": "vnnlib_property_N=24_2.vnnlib", "timeout": "600", "datetime": "2026-09-15T17:14:16.798626"}}
+cpu-bind=MASK - aion-0171, task  0  0 [2651897]: mask 0x10 set
+onnx_name : onnx_tllBench_n=2_N=M=24_m=1_instance_2_2.onnx vnnlib_name : vnnlib_property_N=24_2.vnnlib
+input dimensions = 2
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+[2026-09-17T02:15:20.048] error: *** STEP 15697673.10 ON aion-0171 CANCELLED AT 2026-09-17T02:15:20 DUE TO TIME LIMIT ***
+srun: error: aion-0171: task 0: Terminated

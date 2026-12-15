@@ -1,0 +1,54 @@
+{"type": "z3", "z3": "start"}
+{"type": "statistics", "statistics": {"configuration": "z3_onnx_sat_v10_c26.onnx_vnnlib_sat_v10_c26.vnnlib_100", "vnn_verifier": "z3", "network_filename": "onnx_sat_v10_c26.onnx", "vnnlib_filename": "vnnlib_sat_v10_c26.vnnlib", "timeout": "100", "datetime": "2026-10-08T13:45:07.420234"}}
+cpu-bind=MASK - aion-0149, task  0  0 [1239992]: mask 0x8 set
+onnx_name : onnx_sat_v10_c26.onnx vnnlib_name : vnnlib_sat_v10_c26.vnnlib
+onnx model directory: ../../data/vnncomp2025_benchmarks/benchmarks/sat_relu/onnx/sat_v10_c26.onnx
+nparse success
+--------------------------------
+sv = ; NeuroCodeBench 2.0: SAT ReLU instance with 10 variables and SAT verdict
+
+; Input Variables
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+(declare-const X_5 Real)
+(declare-const X_6 Real)
+(declare-const X_7 Real)
+(declare-const X_8 Real)
+(declare-const X_9 Real)
+
+; Output Variables
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+
+; Input Constraints
+(assert (<= X_0 1.0))
+(assert (>= X_0 0.0))
+(assert (<= X_1 1.0))
+(assert (>= X_1 0.0))
+(assert (<= X_2 1.0))
+(assert (>= X_2 0.0))
+(assert (<= X_3 1.0))
+(assert (>= X_3 0.0))
+(assert (<= X_4 1.0))
+(assert (>= X_4 0.0))
+(assert (<= X_5 1.0))
+(assert (>= X_5 0.0))
+(assert (<= X_6 1.0))
+(assert (>= X_6 0.0))
+(assert (<= X_7 1.0))
+(assert (>= X_7 0.0))
+(assert (<= X_8 1.0))
+(assert (>= X_8 0.0))
+(assert (<= X_9 1.0))
+(assert (>= X_9 0.0))
+
+; Output Constraints
+(assert (>= Y_0 1.0))
+(assert (<= Y_1 0.0))
+
+--------------------------------
+pparse success
+result: satruntiem: 7.281001

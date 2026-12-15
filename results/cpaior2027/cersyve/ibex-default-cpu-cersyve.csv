@@ -1,0 +1,13 @@
+configuration,vnn_verifier,network_filename,vnnlib_filename,timeout,datetime,status,cpu_time,cells,solution_boxes,boundary_boxes,unknown_boxes,pending_boxes,note
+ibex-default_onnx_lane_keep_finetune_con.onnx_vnnlib_prop_lane_keep.vnnlib_100,ibex-default,onnx_lane_keep_finetune_con.onnx,vnnlib_prop_lane_keep.vnnlib,100,2026-08-30T16:42:31.787772,timeout,100.807,81,--,--,--,9,
+ibex-default_onnx_lane_keep_finetune_inv.onnx_vnnlib_prop_lane_keep.vnnlib_100,ibex-default,onnx_lane_keep_finetune_inv.onnx,vnnlib_prop_lane_keep.vnnlib,100,2026-08-30T16:42:31.792626,timeout,108.36,73,--,--,--,12,
+ibex-default_onnx_lane_keep_pretrain_con.onnx_vnnlib_prop_lane_keep.vnnlib_100,ibex-default,onnx_lane_keep_pretrain_con.onnx,vnnlib_prop_lane_keep.vnnlib,100,2026-08-30T16:42:31.780555,timeout,101.066,73,--,--,--,9,
+ibex-default_onnx_lane_keep_pretrain_inv.onnx_vnnlib_prop_lane_keep.vnnlib_100,ibex-default,onnx_lane_keep_pretrain_inv.onnx,vnnlib_prop_lane_keep.vnnlib,100,2026-08-30T16:42:31.780416,timeout,110.366,41,--,--,--,21,
+ibex-default_onnx_pendulum_finetune_con.onnx_vnnlib_prop_pendulum.vnnlib_100,ibex-default,onnx_pendulum_finetune_con.onnx,vnnlib_prop_pendulum.vnnlib,100,2026-08-30T16:42:31.810164,error,,,,,,,segfault
+ibex-default_onnx_pendulum_finetune_inv.onnx_vnnlib_prop_pendulum.vnnlib_100,ibex-default,onnx_pendulum_finetune_inv.onnx,vnnlib_prop_pendulum.vnnlib,100,2026-08-30T16:42:31.810500,error,,,,,,,segfault
+ibex-default_onnx_pendulum_pretrain_con.onnx_vnnlib_prop_pendulum.vnnlib_100,ibex-default,onnx_pendulum_pretrain_con.onnx,vnnlib_prop_pendulum.vnnlib,100,2026-08-30T16:42:31.800106,error,,,,,,,segfault
+ibex-default_onnx_pendulum_pretrain_inv.onnx_vnnlib_prop_pendulum.vnnlib_100,ibex-default,onnx_pendulum_pretrain_inv.onnx,vnnlib_prop_pendulum.vnnlib,100,2026-08-30T16:42:31.807032,error,,,,,,,segfault
+ibex-default_onnx_point_mass_finetune_con.onnx_vnnlib_prop_point_mass.vnnlib_100,ibex-default,onnx_point_mass_finetune_con.onnx,vnnlib_prop_point_mass.vnnlib,100,2026-08-30T16:44:29.341939,timeout,100.067,103,--,--,--,10,
+ibex-default_onnx_point_mass_finetune_inv.onnx_vnnlib_prop_point_mass.vnnlib_100,ibex-default,onnx_point_mass_finetune_inv.onnx,vnnlib_prop_point_mass.vnnlib,100,2026-08-30T16:44:29.432219,timeout,101.825,23,--,--,--,12,
+ibex-default_onnx_point_mass_pretrain_con.onnx_vnnlib_prop_point_mass.vnnlib_100,ibex-default,onnx_point_mass_pretrain_con.onnx,vnnlib_prop_point_mass.vnnlib,100,2026-08-30T16:42:43.765288,timeout,100.6,91,--,--,--,17,
+ibex-default_onnx_point_mass_pretrain_inv.onnx_vnnlib_prop_point_mass.vnnlib_100,ibex-default,onnx_point_mass_pretrain_inv.onnx,vnnlib_prop_point_mass.vnnlib,100,2026-08-30T16:42:44.708056,timeout,102.186,23,--,--,--,12,

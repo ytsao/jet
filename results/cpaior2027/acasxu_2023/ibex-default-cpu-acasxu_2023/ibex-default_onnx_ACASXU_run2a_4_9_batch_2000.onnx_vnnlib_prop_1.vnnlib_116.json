@@ -1,0 +1,57 @@
+{"type": "ibex-default", "ibex-default": "start"}
+{"type": "statistics", "statistics": {"configuration": "ibex-default_onnx_ACASXU_run2a_4_9_batch_2000.onnx_vnnlib_prop_1.vnnlib_116", "vnn_verifier": "ibex-default", "network_filename": "onnx_ACASXU_run2a_4_9_batch_2000.onnx", "vnnlib_filename": "vnnlib_prop_1.vnnlib", "timeout": "116", "datetime": "2026-09-15T13:28:39.871150"}}
+cpu-bind=MASK - aion-0236, task  0  0 [3409246]: mask 0x10 set
+onnx_name : onnx_ACASXU_run2a_4_9_batch_2000.onnx vnnlib_name : vnnlib_prop_1.vnnlib
+input dimensions = 5
+nparse success
+--------------------------------
+sv = ; ACAS Xu property 1
+
+(declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const X_2 Real)
+(declare-const X_3 Real)
+(declare-const X_4 Real)
+
+(declare-const Y_0 Real)
+(declare-const Y_1 Real)
+(declare-const Y_2 Real)
+(declare-const Y_3 Real)
+(declare-const Y_4 Real)
+
+; Unscaled Input 0: (55947.691, 60760)
+(assert (<= X_0 0.679857769))
+(assert (>= X_0 0.6))
+
+; Unscaled Input 1: (-3.141592653589793, 3.141592653589793)
+(assert (<= X_1 0.5))
+(assert (>= X_1 -0.5))
+
+; Unscaled Input 2: (-3.141592653589793, 3.141592653589793)
+(assert (<= X_2 0.5))
+(assert (>= X_2 -0.5))
+
+; Unscaled Input 3: (1145, 1200)
+(assert (<= X_3 0.5))
+(assert (>= X_3 0.45))
+
+; Unscaled Input 4: (0, 60)
+(assert (<= X_4 -0.45))
+(assert (>= X_4 -0.5))
+
+; Unsafe if COC >= 1500. Output scaling is 373.94992 with a bias of 7.518884: (1500 - 7.518884) / 373.94992 = 3.991125
+(assert (>= Y_0 3.991125645861615))
+
+--------------------------------
+pparse success
+[DEBUG] creating system from factory... done (925 vars, 931 ctrs)
+[31m time limit 116s. reached 
+[0m
+ number of solution boxes:	--
+ number of boundary boxes:	--
+ number of unknown boxes:	--
+ number of pending boxes:	6
+ cpu time used:			140.54s
+ number of cells:		11
+
+timeout

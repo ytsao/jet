@@ -1,0 +1,63 @@
+{"type": "scip", "scip": "start"}
+{"type": "statistics", "statistics": {"configuration": "scip_onnx_tllBench_n=2_N=M=64_m=1_instance_7_2.onnx_vnnlib_property_N=64_2.vnnlib_600", "vnn_verifier": "scip", "network_filename": "onnx_tllBench_n=2_N=M=64_m=1_instance_7_2.onnx", "vnnlib_filename": "vnnlib_property_N=64_2.vnnlib", "timeout": "600", "datetime": "2026-09-06T15:41:10.638288"}}
+cpu-bind=MASK - aion-0263, task  0  0 [3604902]: mask 0x2 set
+onnx_name : onnx_tllBench_n=2_N=M=64_m=1_instance_7_2.onnx vnnlib_name : vnnlib_property_N=64_2.vnnlib
+nparse success
+--------------------------------
+sv = (declare-const X_0 Real)
+(declare-const X_1 Real)
+(declare-const Y_0 Real)
+
+; Input Constraints:
+(assert (<= X_0 2))
+(assert (>= X_0 -2))
+(assert (<= X_1 2))
+(assert (>= X_1 -2))
+
+; Output property:
+; Min output sample: -3.623476028442383. Max output sample: -1.364928960800171
+(assert (<= Y_0 -1.6924211621811516))
+
+--------------------------------
+pparse success
+presolving (in exact solving mode):
+   (1.6s) running MILP presolver
+   (212.0s) MILP presolver (19 rounds): 40690 aggregations, 3960 fixings, 39658 bound changes
+(round 1, medium)     44650 del vars, 114795 del conss, 51504 add conss, 39658 chg bounds, 0 chg sides, 0 chg coeffs, 0 upgd conss, 0 impls, 0 clqs, 0 implints
+   (212.2s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   Symmetry detection interrupted: constraints of type exactlinear do not provide symmetry information.
+   If symmetries shall be detected, implement the CONSGETPERMSYMGRAPH callback.
+   (212.2s) could not compute symmetry
+presolving (2 rounds: 2 fast, 2 medium, 1 exhaustive):
+ 44650 deleted vars, 114795 deleted constraints, 51504 added constraints, 39658 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 37382 variables (15405 bin, 0 int, 21977 cont) and 51504 constraints
+  51504 constraints of type <exactlinear>
+transformed objective value is always integral (scale: 1)
+Presolving Time: 213.16
+
+solving problem in exact solving mode
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  233s|     1 |     0 | 38828 |     - |   879M |   0 |  37k|  51k|  51k|   0 |  0 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  251s|     1 |     0 | 73079 |     - |   882M |   0 |  37k|  51k|  51k|  25 |  1 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  255s|     1 |     0 | 73211 |     - |   883M |   0 |  37k|  51k|  51k|  32 |  2 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  260s|     1 |     0 | 73426 |     - |   885M |   0 |  37k|  51k|  51k|  35 |  3 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  266s|     1 |     0 | 73599 |     - |   885M |   0 |  37k|  51k|  51k|  36 |  4 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  273s|     1 |     0 | 73631 |     - |   885M |   0 |  37k|  51k|  51k|  37 |  5 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  278s|     1 |     0 | 73648 |     - |   886M |   0 |  37k|  51k|  51k|  39 |  6 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  283s|     1 |     0 | 73808 |     - |   887M |   0 |  37k|  51k|  51k|  40 |  7 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  289s|     1 |     0 | 74013 |     - |   887M |   0 |  37k|  51k|  51k|  41 |  8 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  294s|     1 |     0 | 74186 |     - |   887M |   0 |  37k|  51k|  51k|  43 |  9 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  299s|     1 |     0 | 74252 |     - |   887M |   0 |  37k|  51k|  51k|  44 | 10 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  303s|     1 |     0 | 74372 |     - |   887M |   0 |  37k|  51k|  51k|  45 | 11 |   1 |   0 | 0.000000e+00 |      --      |    Inf | unknown
+  565s|     1 |     2 | 77061 |     - |   893M |   0 |  37k|  51k|  51k|  45 | 11 |   1 |  37 | 0.000000e+00 |      --      |    Inf | unknown
+  596s|   100 |    59 | 83054 | 228.0 |   975M |  78 |  37k|  51k|  51k|  65 |  1 |  11 |  37 | 0.000000e+00 |      --      |    Inf | unknown
+
+SCIP Status        : solving was interrupted [time limit reached]
+Solving Time (sec) : 600.03
+Solving Nodes      : 124
+Primal Bound       : +1.00000000000000e+20 (0 solutions)
+Dual Bound         : +0.00000000000000e+00
+Gap                : infinite
+SCIP status: 23
