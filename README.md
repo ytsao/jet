@@ -18,11 +18,11 @@ Indeed, using interval to overapproximate real number is not a new idea. Some ex
 
 # Setup
  
-The GPU solver of `JET` was developed in its ancestor, `Turbo` (branch `nnv`). This repository contains a copy of it:
-* `solver/`: the JET (`-arch jet`) and fbarebones (`-arch fbarebones`) code of Turbo, built as the executable `jet_solver`;
-* `third_party/`: the headers of the [Lattice Land](https://github.com/lattice-land) libraries it includes (cuda-battery, lala-core, lala-interval, lala-pc, lala-power, lala-parsing) and cpp-peglib.
+The GPU solver of `JET` is developed in this repository. It started from its ancestor, `Turbo` (branch `nnv`), and the [Lattice Land](https://github.com/lattice-land) libraries:
+* `solver/`: the GPU solver (`-arch jet`, and `-arch fbarebones`), built as the executable `jet_solver`;
+* `third_party/`: the headers of the Lattice Land libraries it includes (cuda-battery, lala-core, lala-interval, lala-pc, lala-power, lala-parsing) and cpp-peglib.
 
-`VERSIONS.md` lists the commits they come from. Building needs CUDA (`nvcc` >= 12), CMake (>= 3.24), and, for `-under scip`, SCIP 10 built with exact solving (`-DSCIP_DIR=<prefix>/lib/cmake/scip`); protobuf 3.19.2 is downloaded and built when CMake configures.
+Both are maintained here and no longer follow Turbo and the Lattice Land repositories; `VERSIONS.md` lists the commits they started from. Building needs CUDA (`nvcc` >= 12), CMake (>= 3.24), and, for `-under scip`, SCIP 10 built with exact solving (`-DSCIP_DIR=<prefix>/lib/cmake/scip`); protobuf 3.19.2 is downloaded and built when CMake configures.
 ```bash
 cmake --workflow --preset gpu-release      # or: cmake -S . -B build/gpu-release -DGPU=ON -DCMAKE_BUILD_TYPE=Release
 solver/tests/run_host_tests.sh             # the host tests of the solver (no GPU needed)
@@ -41,7 +41,7 @@ Let's start to fly!
 
 # How to use?
 
-The GPU solver of `JET` (`jet_solver` has the command-line options of Turbo, see `solver/src/config.cpp`):
+The GPU solver of `JET` (its command-line options are in `solver/src/config.cpp`):
 ```bash
 ./build/gpu-release/solver/jet_solver -s -v -i -arch jet -vnnlib_path [vnnlib_file_path] -onnx_path [onnx_file_path]
 ```

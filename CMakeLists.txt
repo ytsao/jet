@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.14) # 提升至 3.14 以支援更完善的子專案結構
 project(Jet)
 
-# Options shared with the GPU solver of JET (solver/, copied from Turbo's `nnv` branch): same names and
-# defaults as turbo/CMakeLists.txt.
+# Options shared with the GPU solver of JET (solver/); their names and defaults come from Turbo
+# (branch `nnv`), where it started.
 option(TURBO_VERBOSE "Compile with verbose output" ON)
 option(WITH_ASAN "Compile with the Address Sanitizer to check for memory corruption errors" OFF)
 # The XCSP3 parser of lala-parsing is not part of third_party/ (not needed for NN verification).
@@ -11,8 +11,7 @@ option(NO_CONCURRENT_MANAGED_MEMORY "Add support for platform not supporting con
 option(TURBO_IPC_ABSTRACT_DOMAIN "Use the interval propagator completion (PC) abstract domain instead of PIR." OFF)
 option(TURBO_NO_ENTAILED_PROP_REMOVAL "Do not remove the entailed propagators." ON)
 
-# Same name/default as turbo/CMakeLists.txt's own `option(GPU "GPU" ON)`: whether the GPU solver of JET
-# (solver/, CUDA) is built. The cpu-*/gpu-* presets (CMakePresets.json) set it explicitly.
+# Whether the GPU solver of JET (solver/, CUDA) is built (same name and default as in Turbo). The cpu-*/gpu-* presets (CMakePresets.json) set it explicitly.
 option(GPU "Build with CUDA support (needed for the GPU solver in solver/)" ON)
 
 if(GPU)
@@ -270,9 +269,9 @@ endif()
 # ==============================================================================
 # 5. The GPU solver of JET (-arch jet and -arch fbarebones)
 # ==============================================================================
-# solver/: the JET and fbarebones code of Turbo (branch `nnv`); third_party/: the headers of the
-# Lattice Land libraries that it includes (cuda-battery, lala-core, lala-interval, lala-pc, lala-power,
-# lala-parsing) and cpp-peglib. See VERSIONS.md for the commits they come from. Executable: jet_solver.
+# solver/: the GPU solver (-arch jet and -arch fbarebones); third_party/: the headers of the Lattice Land
+# libraries that it includes (cuda-battery, lala-core, lala-interval, lala-pc, lala-power, lala-parsing) and
+# cpp-peglib. Both are developed here; VERSIONS.md lists the commits they started from. Executable: jet_solver.
 if(GPU)
   add_subdirectory(third_party)
   add_subdirectory(solver)

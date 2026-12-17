@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds and runs the host tests of the GPU solver of JET (no GPU needed), with the compiler and the flags
-# written at the top of each test, and the copies of the Lattice Land libraries in third_party/.
+# written at the top of each test, and the Lattice Land libraries in third_party/.
 #
 # Usage (from anywhere):  solver/tests/run_host_tests.sh [build directory, default: build/host-tests]
 #   SCIP=<install prefix of SCIP 10 with exact solving>  also builds scip_under_test and scip_race_test.

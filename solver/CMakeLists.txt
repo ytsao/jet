@@ -1,7 +1,7 @@
-# The GPU solver of JET: `-arch jet` and `-arch fbarebones`, copied from Turbo (https://github.com/ptal/turbo,
-# branch `nnv`, see VERSIONS.md at the root). The options and compile flags are those of turbo/CMakeLists.txt;
-# the dependencies are the copies of third_party/ (add_subdirectory(third_party) must come first).
-# Executable: jet_solver (same command-line options as turbo, e.g. `jet_solver -s -v -i -arch jet ...`).
+# The GPU solver of JET: `-arch jet` and `-arch fbarebones`. It started from Turbo (https://github.com/ptal/turbo,
+# branch `nnv`, see VERSIONS.md at the root), whose option names and compile flags it keeps; the dependencies
+# are the libraries of third_party/ (add_subdirectory(third_party) must come first).
+# Executable: jet_solver (options in src/config.cpp, e.g. `jet_solver -s -v -i -arch jet ...`).
 cmake_minimum_required(VERSION 3.24)
 
 option(NO_CONCURRENT_MANAGED_MEMORY "Add support for platform not supporting concurrent managed access to memory on GPUs (use pinned memory instead)." OFF)
