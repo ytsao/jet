@@ -86,6 +86,9 @@ void usage_and_exit(const std::string& program_name) {
   std::cout << "\t-scip_cex <exact|float>: With -under scip, how a solution of SCIP becomes a counterexample (default: exact):" << std::endl;
   std::cout << "\t\t exact: the exact rational solution is a counterexample of the real-valued network as it is, when it lies in the region of the property rounded inward (checked in rational arithmetic); it is printed exactly, and its neurons are reported rounded outward." << std::endl;
   std::cout << "\t\t float: the inputs are rounded to the nearest floats, and the point must pass the strict test of JET (double arithmetic rounded outward)." << std::endl;
+  std::cout << "\t-scip_pre <gpu|interval>: With -under scip, the bounds of the pre-activations of the ReLUs in the MIP of a node (its big-M constraints and the ReLUs given a phase) (default: gpu):" << std::endl;
+  std::cout << "\t\t gpu: met with those of the backward contractor (-jet_backward), sent with the node: those of the root of the disjunct, and of the last pass on the node when it ran there; without -jet_backward, as interval." << std::endl;
+  std::cout << "\t\t interval: an interval evaluation on the host from the bounds of the node only." << std::endl;
   std::cout << "\t-scip_mode <observe|race>: With -under scip, what the answers of SCIP do (default: race):" << std::endl;
   std::cout << "\t\t observe: SCIP only looks for counterexamples; its other answers prune nothing." << std::endl;
   std::cout << "\t\t race: SCIP also proves the nodes: the MIP of a node is solved over the region of the property rounded outward, and a node without solution of margin >= 0 is closed (proved); the block searching its subtree then leaves it, and the unknown leaves under a closed node are not counted (also when SCIP closes it after the GPU left the subtree, at the end of the solving). The GPU and SCIP race on the subtree: the first one to decide it wins." << std::endl;
@@ -552,6 +555,15 @@ Configuration<battery::standard_allocator> parse_args(int argc, char** argv) {
     else if(scip_cex == "float") { config.scip_cex_exact = false; }
     else {
       std::cerr << "Unknown -scip_cex " << scip_cex << " (expected exact or float)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+  }
+  std::string scip_pre;
+  if(input.read_string("-scip_pre", scip_pre)) {
+    if(scip_pre == "gpu") { config.scip_pre = true; }
+    else if(scip_pre == "interval") { config.scip_pre = false; }
+    else {
+      std::cerr << "Unknown -scip_pre " << scip_pre << " (expected gpu or interval)" << std::endl;
       exit(EXIT_FAILURE);
     }
   }

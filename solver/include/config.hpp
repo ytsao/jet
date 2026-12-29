@@ -288,6 +288,11 @@ struct Configuration {
    * rational values (`true`, `exact`, the default), or after rounding to floats and the strict test
    * (`false`, `float`). */
   bool scip_cex_exact;
+  /** JET only, with `-under scip` (`-scip_pre`): the bounds of the pre-activations of the ReLUs in the MIP of a
+   * node are met with those of the backward contractor of the GPU, sent with the node (`true`, `gpu`, the
+   * default; needs `-jet_backward`), or rebuilt by intervals on the host only (`false`, `interval`). See
+   * `jet_scip.hpp`. */
+  bool scip_pre;
   double scip_time_ratio;
   double scip_time_min;
   double scip_time_max;
@@ -404,6 +409,7 @@ struct Configuration {
     scip_mode(SCIP_MODE_RACE),
     scip_at(SCIP_AT_NODE),
     scip_cex_exact(true),
+    scip_pre(true),
     scip_time_ratio(0.02),
     scip_time_min(0.5),
     scip_time_max(30.0),
@@ -485,6 +491,7 @@ struct Configuration {
     scip_mode(other.scip_mode),
     scip_at(other.scip_at),
     scip_cex_exact(other.scip_cex_exact),
+    scip_pre(other.scip_pre),
     scip_time_ratio(other.scip_time_ratio),
     scip_time_min(other.scip_time_min),
     scip_time_max(other.scip_time_max),
@@ -563,6 +570,7 @@ struct Configuration {
     scip_mode = other.scip_mode;
     scip_at = other.scip_at;
     scip_cex_exact = other.scip_cex_exact;
+    scip_pre = other.scip_pre;
     scip_time_ratio = other.scip_time_ratio;
     scip_time_min = other.scip_time_min;
     scip_time_max = other.scip_time_max;
@@ -637,7 +645,7 @@ struct Configuration {
     if(arch == Arch::JET) {
       printf("-under %s ", name_of_under(under));
       if(under == UNDER_SCIP) {
-        printf("-scip_cex %s -scip_at %s ", scip_cex_exact ? "exact" : "float", name_of_scip_at(scip_at));
+        printf("-scip_cex %s -scip_pre %s -scip_at %s ", scip_cex_exact ? "exact" : "float", scip_pre ? "gpu" : "interval", name_of_scip_at(scip_at));
         printf("-scip_mode %s -scip_threads %d -scip_max_unstable %d -scip_time %g -scip_time_ratio %g -scip_time_min %g -scip_time_max %g -scip_margin %g -scip_queue %d ",
           name_of_scip_mode(scip_mode), scip_threads, scip_max_unstable, scip_time, scip_time_ratio, scip_time_min, scip_time_max, scip_margin, scip_queue);
       } 
@@ -762,6 +770,7 @@ struct Configuration {
         printf("%%%%%%nnv-stat: scip_mode=\"%s\"\n", name_of_scip_mode(scip_mode));
         printf("%%%%%%nnv-stat: scip_at=\"%s\"\n", name_of_scip_at(scip_at));
         printf("%%%%%%nnv-stat: scip_cex=\"%s\"\n", scip_cex_exact ? "exact" : "float");
+        printf("%%%%%%nnv-stat: scip_pre=\"%s\"\n", scip_pre ? "gpu" : "interval");
         printf("%%%%%%nnv-stat: scip_time_ratio=%g\n", scip_time_ratio);
         printf("%%%%%%nnv-stat: scip_time_min=%g\n", scip_time_min);
         printf("%%%%%%nnv-stat: scip_time_max=%g\n", scip_time_max);

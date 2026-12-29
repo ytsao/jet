@@ -24,7 +24,8 @@
  *   * A neuron without activation: `y_i = e_i`, where `e_i` is the affine expression of its layer
  *     (`W y_src + b`, dense or a convolution (the terms of `conv::row_of`), `y_a + y_b`, `s y_src + t`).
  *   * A ReLU neuron, with `[l, u]` the bounds of its pre-activation (an interval evaluation of `e_i` on
- *     the bounds of the node, met with `e_i <= ub(y_i)` and, when `lb(y_i) > 0`, `e_i >= lb(y_i)`):
+ *     the bounds of the node, met with `e_i <= ub(y_i)` and, when `lb(y_i) > 0`, `e_i >= lb(y_i)`, and with
+ *     the bounds computed by the GPU when the node carries them, `-scip_pre gpu`, see below):
  *     inactive (`u <= 0`): `y_i = 0` and `e_i <= 0`; active (`l >= 0`): `y_i = e_i` and `y_i >= 0`;
  *     unstable: a binary `z_i` and `y_i >= e_i`, `y_i >= 0`, `y_i <= e_i - l (1 - z_i)`, `y_i <= u z_i`.
  *     Whatever `l` and `u` are, a solution has `y_i = max(e_i, 0)` exactly: the bounds only decide which
@@ -41,6 +42,20 @@
  *     as a solution reaches the margin `-scip_margin` (`limits/primal`): a point on the boundary of the
  *     region (`s = 0`) is a counterexample of the real-valued network, but it fails the strict test.
  *   * The sigmoid has no exact linear encoding: a network with a sigmoid is not supported (`supported`).
+ *
+ * The bounds of the pre-activations from the GPU (`-scip_pre gpu`, the default, with `-jet_backward`). The
+ * store of JET keeps `y = max(p, 0)` only, so the host above can only rebuild `[l, u]` by intervals; the
+ * backward contractor of the GPU (CROWN, `jet_backward.hpp`) has tighter bounds of `p`: those of the root of
+ * the disjunct (`bwd_root_p`, valid in its whole tree) and, when it ran on the node, those of its last pass.
+ * `scip_offer` sends their intersection with the node (`Job::plb`, `pub`, one value per ReLU neuron in the
+ * order of `relu_index`), and `[l, u]` is met with them. In practice they tighten `l`: the backward contractor
+ * already writes into the store what its bounds say of `y` (the phases it decides, and `u` through `ub(y)`),
+ * but `y = max(p, 0)` loses a negative lower bound of `p`, the coefficient of the big-M constraint
+ * `y <= e - l (1 - z)` of an unstable ReLU. Soundness: these bounds hold on the node within the region of the property
+ * rounded outward (the region of the backward contractor, `apply_disjunct`), which contains every feasible
+ * point of the MIP (the proof mode is over that region, the search mode over the inner one, a subset), so
+ * no point of the MIP is cut off and a `CLOSED` node is still proved; a node whose bounds cross (`l > u`) is
+ * empty. The values are floats (exact rationals), rounded outward on the GPU when its bounds are doubles.
  *
  * The point. The inputs of the best solution are rounded to the nearest `float` (clamped to their range,
  * whose ends are floats), and the point is a counterexample only if it passes the strict test of JET
@@ -142,7 +157,25 @@ struct Job {
   int dnf = 0;
   unsigned long long seq = 0;
   std::vector<float> lb, ub;
+  /** `-scip_pre gpu`: the bounds of the pre-activations of the ReLU neurons from the GPU, in the order of
+   * `relu_index` (empty: none, the bounds are rebuilt by intervals only). */
+  std::vector<float> plb, pub;
 };
+
+/** The position of every ReLU neuron among the ReLU neurons of the network (the order of `Job::plb`, `pub`
+ * and of the queue of `scip_offer`: the layers in topological order, the neurons of a layer in order), -1 for
+ * the other neurons; returns the number of ReLU neurons. */
+template <class Net>
+int relu_index(const Net& net, std::vector<int>& index) {
+  index.assign(net.num_neurons, -1);
+  int q = 0;
+  for(int l = 1; l < net.num_layers(); ++l) {
+    const auto& L = net.layers[l];
+    if(L.has_relu == 0) { continue; }
+    for(int j = 0; j < L.size; ++j) { index[L.base + j] = q++; }
+  }
+  return q;
+}
 
 enum Status {
   FOUND = 0,        /**< a point that passes the strict test. */
@@ -214,6 +247,13 @@ struct Result {
   /** The margin `s` of the best solution of SCIP, -1 without solution. */
   double margin = -1.0;
   int binaries = 0;
+  /** `-scip_pre gpu`: the ReLUs that would have been unstable (a binary variable) with the interval bounds
+   * of their pre-activation alone, and whose phase the bounds from the GPU decided (rare: the backward
+   * contractor already writes the phases it decides into the bounds of `y` in the store); and, over the
+   * ReLUs with a binary variable, the sums of `-l` (the coefficient of the big-M constraint `y <= e - l (1 -
+   * z)`) with the interval bounds alone and with the bounds from the GPU. */
+  int decided_by_pre = 0;
+  double bigm_interval = 0.0, bigm_pre = 0.0;
   double seconds = 0.0;
   /** With `FOUND` and `Options::exact_cex`: the exact point of SCIP, the rational value of every input as
    * `p/q`, one per line (`lo`, `hi` are then the values of the neurons rounded outward to doubles); empty
@@ -389,7 +429,7 @@ constexpr double kTiny = 1e-9;
 /** Builds and solves the MIP of a node, see the top of the file. `vars` and `result` are filled. */
 template <class Net>
 SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, const float* nlb, const float* nub,
-  const Options& opt, const std::atomic<bool>& cancel, Result& result)
+  const float* plb, const float* pub, const Options& opt, const std::atomic<bool>& cancel, Result& result)
 {
   const int N = net.num_neurons;
   const int n0 = net.num_inputs();
@@ -417,6 +457,11 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
    * the bounds of the pre-activations of the ReLU neurons (`pre_activation`, met with `p <= ub(y)` and,
    * when `lb(y) > 0`, `p >= lb(y)`). */
   std::vector<double> plo(N, 0.0), phi(N, 0.0);
+  /** A pre-activation that needs a binary variable (see the phases below). */
+  auto unstable = [](double l, double u) { return l <= -kTiny && u >= kTiny; };
+  /** The lower bound of the pre-activation by intervals alone, for the statistics of `-scip_pre gpu`. */
+  std::vector<double> plo_interval(N, 0.0);
+  int q = 0;  // the position of the next ReLU neuron in `plb`, `pub` (`relu_index`)
   for(int l = 1; l < net.num_layers(); ++l) {
     const auto& L = net.layers[l];
     for(int j = 0; j < L.size; ++j) {
@@ -426,6 +471,16 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
       if(L.has_relu != 0) {
         b = std::min(b, yhi[i]);
         if(ylo[i] > 0.0) { a = std::max(a, ylo[i]); }
+        /** The bounds from the GPU (`-scip_pre gpu`): valid on the region of the MIP (top of the file). */
+        plo_interval[i] = a;
+        if(plb != nullptr) {
+          const bool before = unstable(a, b);
+          a = std::max(a, static_cast<double>(plb[q]));
+          b = std::min(b, static_cast<double>(pub[q]));
+          if(!(a <= b)) { result.status = EMPTY; return SCIP_OKAY; }
+          if(before && !unstable(a, b)) { ++result.decided_by_pre; }
+        }
+        ++q;
         plo[i] = a;
         phi[i] = b;
         a = std::max(a, 0.0);
@@ -559,6 +614,8 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
       else {
         if(!std::isfinite(pl) || !std::isfinite(pu)) { result.status = UNSUPPORTED; return SCIP_OKAY; }
         ++binaries;
+        result.bigm_interval += -plo_interval[i];
+        result.bigm_pre += -pl;
         SCIP_CALL( make_var(scip, &y[i], name, std::max(ylo[i], 0.0), yhi[i], 0.0, SCIP_VARTYPE_CONTINUOUS) );
         SCIP_VAR* z = nullptr;
         std::snprintf(name, sizeof(name), "z%d", i);
@@ -720,10 +777,12 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
 } // namespace detail
 
 /** Searches the node of bounds `nlb`, `nub` (all the neurons) of the disjunct of region `region` for a
- * counterexample with SCIP in exact mode, see the top of the file. Thread-safe: one SCIP per call. */
+ * counterexample with SCIP in exact mode, see the top of the file. `plb`, `pub`: the bounds of the
+ * pre-activations of the ReLU neurons from the GPU (`relu_index`), valid on the node within the region of
+ * the property rounded outward, or `nullptr`. Thread-safe: one SCIP per call. */
 template <class Net>
 Result solve_node(const Net& net, const Region& region, const float* nlb, const float* nub,
-  const Options& opt, const std::atomic<bool>& cancel)
+  const float* plb, const float* pub, const Options& opt, const std::atomic<bool>& cancel)
 {
   Result result;
   const auto t0 = std::chrono::steady_clock::now();
@@ -731,11 +790,19 @@ Result solve_node(const Net& net, const Region& region, const float* nlb, const 
   if(!supported(net, why)) { result.status = UNSUPPORTED; return result; }
   SCIP* scip = nullptr;
   if(SCIPcreate(&scip) != SCIP_OKAY) { result.status = FAILED; return result; }
-  const SCIP_RETCODE rc = detail::build_and_solve(scip, net, region, nlb, nub, opt, cancel, result);
+  const SCIP_RETCODE rc = detail::build_and_solve(scip, net, region, nlb, nub, plb, pub, opt, cancel, result);
   if(rc != SCIP_OKAY) { result.status = FAILED; }
   SCIPfree(&scip);
   result.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   return result;
+}
+
+/** The node without bounds of the pre-activations from the GPU. */
+template <class Net>
+Result solve_node(const Net& net, const Region& region, const float* nlb, const float* nub,
+  const Options& opt, const std::atomic<bool>& cancel)
+{
+  return solve_node(net, region, nlb, nub, nullptr, nullptr, opt, cancel);
 }
 
 /** The messages between the `Manager` and its worker processes (`worker_main`), on a socket. All the
@@ -787,16 +854,19 @@ inline bool put_region(int fd, int dnf, const Region& r) {
     && put_vec(fd, r.olb) && put_vec(fd, r.oub) && put_vec(fd, r.oleqs);
 }
 inline bool put_job(int fd, const Job& j) {
-  return put(fd, 'J') && put(fd, j.dnf) && put(fd, j.seq) && put_vec(fd, j.lb) && put_vec(fd, j.ub);
+  return put(fd, 'J') && put(fd, j.dnf) && put(fd, j.seq) && put_vec(fd, j.lb) && put_vec(fd, j.ub)
+    && put_vec(fd, j.plb) && put_vec(fd, j.pub);
 }
 inline bool put_result(int fd, const Result& r) {
   const int status = static_cast<int>(r.status);
-  return put(fd, status) && put(fd, r.cex_path) && put(fd, r.margin) && put(fd, r.binaries) && put(fd, r.seconds)
+  return put(fd, status) && put(fd, r.cex_path) && put(fd, r.margin) && put(fd, r.binaries) && put(fd, r.decided_by_pre)
+    && put(fd, r.bigm_interval) && put(fd, r.bigm_pre) && put(fd, r.seconds)
     && put_vec(fd, r.lo) && put_vec(fd, r.hi) && put_vec(fd, std::vector<char>(r.exact.begin(), r.exact.end()));
 }
 inline bool get_result(int fd, Result& r) {
   int status = 0;
-  if(!(get(fd, status) && get(fd, r.cex_path) && get(fd, r.margin) && get(fd, r.binaries) && get(fd, r.seconds)
+  if(!(get(fd, status) && get(fd, r.cex_path) && get(fd, r.margin) && get(fd, r.binaries) && get(fd, r.decided_by_pre)
+    && get(fd, r.bigm_interval) && get(fd, r.bigm_pre) && get(fd, r.seconds)
     && get_vec(fd, r.lo) && get_vec(fd, r.hi))) { return false; }
   std::vector<char> ex;
   if(!get_vec(fd, ex)) { return false; }
@@ -836,11 +906,19 @@ inline int worker_main(int fd = 3) {
     }
     else if(kind == 'J') {
       Job j;
-      if(!(wire::get(fd, j.dnf) && wire::get(fd, j.seq) && wire::get_vec(fd, j.lb) && wire::get_vec(fd, j.ub))) { return 1; }
+      if(!(wire::get(fd, j.dnf) && wire::get(fd, j.seq) && wire::get_vec(fd, j.lb) && wire::get_vec(fd, j.ub)
+        && wire::get_vec(fd, j.plb) && wire::get_vec(fd, j.pub))) { return 1; }
       Result r;
       auto it = regions.find(j.dnf);
-      if(it == regions.end() || static_cast<int>(j.lb.size()) != net.num_neurons) { r.status = FAILED; }
-      else { r = solve_node(net, it->second, j.lb.data(), j.ub.data(), opt, no_cancel); }
+      std::vector<int> index;
+      const size_t relus = static_cast<size_t>(relu_index(net, index));
+      const bool pre = !j.plb.empty();
+      if(it == regions.end() || static_cast<int>(j.lb.size()) != net.num_neurons
+        || (pre && (j.plb.size() != relus || j.pub.size() != relus))) { r.status = FAILED; }
+      else {
+        r = solve_node(net, it->second, j.lb.data(), j.ub.data(), pre ? j.plb.data() : nullptr, pre ? j.pub.data() : nullptr,
+          opt, no_cancel);
+      }
       if(!wire::put_result(fd, r)) { return 1; }
     }
     else { return 1; }
@@ -869,6 +947,9 @@ public:
     std::atomic<unsigned long long> submitted{0}, solved{0};
     std::atomic<unsigned long long> by_status[kNumStatus] = {};
     std::atomic<unsigned long long> binaries{0};
+    /** `Result::decided_by_pre`, `bigm_interval`, `bigm_pre`, summed (the doubles in millionths). */
+    std::atomic<unsigned long long> decided_by_pre{0};
+    std::atomic<long long> bigm_interval_micro{0}, bigm_pre_micro{0};
     /** The solutions of SCIP by `CexPath`, and those of them that were counterexamples (`FOUND`). */
     std::atomic<unsigned long long> cex_paths[kNumCexPaths] = {};
     std::atomic<unsigned long long> cex_found[kNumCexPaths] = {};
@@ -997,6 +1078,10 @@ public:
       printf("%%%%%%nnv-stat: scip_nodes_%s=%llu\n", name_of_status(static_cast<Status>(s)), stats_.by_status[s].load());
     }
     printf("%%%%%%nnv-stat: scip_binaries=%llu\n", stats_.binaries.load());
+    printf("%%%%%%nnv-stat: scip_relus_decided_by_pre=%llu\n", stats_.decided_by_pre.load());
+    /** The big-M coefficients of the unstable ReLUs, `sum -l`, by intervals and with the GPU bounds. */
+    printf("%%%%%%nnv-stat: scip_bigm_l_interval=%g\n", static_cast<double>(stats_.bigm_interval_micro.load()) * 1e-6);
+    printf("%%%%%%nnv-stat: scip_bigm_l_pre=%g\n", static_cast<double>(stats_.bigm_pre_micro.load()) * 1e-6);
     for(int p = CEX_EXACT; p < kNumCexPaths; ++p) {
       printf("%%%%%%nnv-stat: scip_solutions_%s=%llu\n", name_of_cex_path(p), stats_.cex_paths[p].load());
       printf("%%%%%%nnv-stat: scip_counterexamples_%s=%llu\n", name_of_cex_path(p), stats_.cex_found[p].load());
@@ -1081,6 +1166,9 @@ private:
           stats_.solved++;
           stats_.by_status[static_cast<int>(r.status)]++;
           stats_.binaries += static_cast<unsigned long long>(r.binaries);
+          stats_.decided_by_pre += static_cast<unsigned long long>(r.decided_by_pre);
+          stats_.bigm_interval_micro += static_cast<long long>(r.bigm_interval * 1e6);
+          stats_.bigm_pre_micro += static_cast<long long>(r.bigm_pre * 1e6);
           if(r.cex_path > CEX_NONE && r.cex_path < kNumCexPaths) {
             stats_.cex_paths[r.cex_path]++;
             if(r.status == FOUND) { stats_.cex_found[r.cex_path]++; }

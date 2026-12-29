@@ -616,9 +616,11 @@ struct NNRoot {
  * pinned memory mapped in the device, read by the dispatcher thread of the host
  * (`fbarebones_dive_and_solve`). The slot `s` holds `state[s]` (`SCIP_SLOT_FREE`, `SCIP_SLOT_WRITING` by
  * a block, `SCIP_SLOT_READY` for the host), the disjunct of the DNF `dnf[s]`, the sequence number `seq[s]`
- * and, at `bounds + s * 2n`, the lower then the upper bounds of the `n` neurons of the node. `head`: the
- * number of slots taken so far (a slot is `head % capacity`). The pointers are device pointers; all of
- * them are null without `-under scip`. */
+ * and, at `bounds + s * 2n`, the lower then the upper bounds of the `n` neurons of the node; with
+ * `-scip_pre gpu` and `-jet_backward` (`np > 0`), at `pre + s * 2np`, the lower then the upper bounds of the
+ * pre-activations of the `np` ReLU neurons (`scip_under::relu_index`). `head`: the number of slots taken so
+ * far (a slot is `head % capacity`). The pointers are device pointers; all of them are null without
+ * `-under scip`. */
 constexpr int SCIP_SLOT_FREE = 0;
 constexpr int SCIP_SLOT_WRITING = 1;
 constexpr int SCIP_SLOT_READY = 2;
@@ -627,9 +629,11 @@ struct ScipQueueView {
   int* dnf = nullptr;
   unsigned long long* seq = nullptr;
   float* bounds = nullptr;
+  float* pre = nullptr;
   unsigned long long* head = nullptr;
   int capacity = 0;
   int n = 0;
+  int np = 0;
   /** `-scip_mode race`, the answers of SCIP to the blocks and back. The sequence number `t` of a node sent
    * (`seq`, the value of `head` when it was taken) is its ticket. `result[t % rcap]`, written by the host,
    * is `((t + 1) << 8) | status` (`scip_under::Status`); `cancel[t % rcap] == t + 1`, written by a block,
@@ -1725,6 +1729,12 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
       const float* src = scip_host_view.bounds + static_cast<size_t>(s) * size_t{2} * static_cast<size_t>(n);
       job.lb.assign(src, src + n);
       job.ub.assign(src + n, src + 2 * n);
+      const int np = scip_host_view.np;
+      if(np > 0) {
+        const float* psrc = scip_host_view.pre + static_cast<size_t>(s) * size_t{2} * static_cast<size_t>(np);
+        job.plb.assign(psrc, psrc + np);
+        job.pub.assign(psrc + np, psrc + 2 * np);
+      }
       __atomic_store_n(state, SCIP_SLOT_FREE, __ATOMIC_RELEASE);
       scip_manager->submit(std::move(job));
       ++moved;
@@ -1733,7 +1743,12 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
   };
   if(hconfig.under == UNDER_SCIP) {
     const size_t n = static_cast<size_t>(net.num_neurons);
-    const size_t slot_bytes = n * size_t{2} * sizeof(float) + size_t{16};
+    /** `-scip_pre gpu`: the bounds of the pre-activations of the ReLU neurons, which only the backward
+     * contractor improves over the intervals of the host (`jet_scip.hpp`). */
+    std::vector<int> relu_pos;
+    const size_t np = (hconfig.scip_pre && hconfig.jet_backward != JET_BACKWARD_OFF)
+      ? static_cast<size_t>(scip_under::relu_index(net, relu_pos)) : size_t{0};
+    const size_t slot_bytes = (n + np) * size_t{2} * sizeof(float) + size_t{16};
     const size_t budget = size_t{256} << 20;
     const int capacity = static_cast<int>(std::max<size_t>(1, std::min<size_t>(static_cast<size_t>(hconfig.scip_queue), budget / slot_bytes)));
     if(capacity < hconfig.scip_queue) {
@@ -1750,7 +1765,7 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
     const size_t race_words = rcap * size_t{2} + rec_cap * size_t{2} + (race ? size_t{1} : size_t{0});
     const size_t bytes = race_words * sizeof(unsigned long long)
       + cap * sizeof(int) * 2 + cap * sizeof(unsigned long long) + sizeof(unsigned long long)
-      + cap * n * size_t{2} * sizeof(float) + size_t{64};
+      + cap * (n + np) * size_t{2} * sizeof(float) + size_t{64};
     CUDAEX(cudaHostAlloc(&scip_pinned, bytes, cudaHostAllocMapped));
     std::memset(scip_pinned, 0, bytes);
     char* base = static_cast<char*>(scip_pinned);
@@ -1770,8 +1785,14 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
     scip_host_view.state = reinterpret_cast<int*>(base + sizeof(unsigned long long) * (cap + 1));
     scip_host_view.dnf = scip_host_view.state + cap;
     scip_host_view.bounds = reinterpret_cast<float*>(scip_host_view.dnf + cap);
+    scip_host_view.pre = np > 0 ? scip_host_view.bounds + cap * n * size_t{2} : nullptr;
     scip_host_view.capacity = capacity;
     scip_host_view.n = static_cast<int>(n);
+    scip_host_view.np = static_cast<int>(np);
+    if(hconfig.verbose_solving >= 1) {
+      printf("%% -under scip: %s.\n", np > 0 ? "the bounds of the pre-activations of the backward contractor are sent with the nodes (-scip_pre gpu)"
+        : "the bounds of the pre-activations are rebuilt by intervals on the host (-scip_pre interval, or no -jet_backward)");
+    }
     ScipQueueView dev = scip_host_view;
     auto to_device = [&](auto* p) {
       void* d = nullptr;
@@ -1783,6 +1804,7 @@ void fbarebones_dive_and_solve(const Configuration<battery::standard_allocator>&
     dev.state = to_device(scip_host_view.state);
     dev.dnf = to_device(scip_host_view.dnf);
     dev.bounds = to_device(scip_host_view.bounds);
+    if(np > 0) { dev.pre = to_device(scip_host_view.pre); }
     if(race) {
       dev.result = to_device(scip_host_view.result);
       dev.cancel = to_device(scip_host_view.cancel);
@@ -3570,6 +3592,50 @@ __device__ bool scip_offer(UnifiedData& unified_data, BlockData& block_data) {
   for(int i = threadIdx.x; i < n; i += blockDim.x) {
     dst[i] = static_cast<float>(store[i].lb().value());
     dst[n + i] = static_cast<float>(store[i].ub().value());
+  }
+  /** `-scip_pre gpu`: the bounds of the pre-activations of the ReLU neurons (`scip_under::relu_index`), the
+   * intersection of those of the root of the disjunct (`bwd_root_p`, valid in its whole tree) and, when the
+   * backward contractor ran on this node, of its last pass (`p_lb`, `p_ub` of its scratch, valid on the node).
+   * Both hold within the region of the property rounded outward, which contains the region of the MIP. The
+   * host meets them with its own interval bounds; a bound left infinite here changes nothing. */
+  if(q.np > 0) {
+    const int np = q.np;
+    float* pdst = q.pre + static_cast<size_t>(slot) * size_t{2} * static_cast<size_t>(np);
+    const auto& root = unified_data.root;
+    const int N = net.num_neurons;
+    const size_t per_disjunct = size_t{2} * static_cast<size_t>(N);
+    const bound_type* root_p = (root.bwd_root_p.size() >= per_disjunct * static_cast<size_t>(block_data.disjunct + 1))
+      ? root.bwd_root_p.data() + per_disjunct * static_cast<size_t>(block_data.disjunct) : nullptr;
+    const bool bwd_now = block_data.bwd_current && block_data.bwd_values.size() > 0 && config.jet_bwd_rounds > 0;
+    const bound_type* s_lb = nullptr;
+    const bound_type* s_ub = nullptr;
+    if(bwd_now) {
+      const auto scratch = backward::make_scratch<bound_type>(block_data.bwd_values.data(), block_data.bwd_ints.data(),
+        net.num_neurons, net.num_layers(), max_layer_width(net), backward::rows_per_group(config.jet_bwd_rows));
+      s_lb = scratch.p_lb;
+      s_ub = scratch.p_ub;
+    }
+    int off = 0;
+    for(int l = 1; l < net.num_layers(); ++l) {
+      const auto& L = net.layers[l];
+      if(L.has_relu == 0) { continue; }
+      for(int j = threadIdx.x; j < L.size; j += blockDim.x) {
+        const int i = L.base + j;
+        bound_type lo = battery::limits<bound_type>::neg_inf();
+        bound_type hi = battery::limits<bound_type>::inf();
+        if(root_p != nullptr) {
+          if(root_p[i] > lo) { lo = root_p[i]; }
+          if(root_p[N + i] < hi) { hi = root_p[N + i]; }
+        }
+        if(s_lb != nullptr) {
+          if(s_lb[i] > lo) { lo = s_lb[i]; }
+          if(s_ub[i] < hi) { hi = s_ub[i]; }
+        }
+        pdst[off + j] = battery::rd_cast<float>(lo);
+        pdst[np + off + j] = battery::ru_cast<float>(hi);
+      }
+      off += L.size;
+    }
   }
   /** The bounds are visible to the host before the slot is marked ready. */
   __threadfence_system();

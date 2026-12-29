@@ -25,6 +25,14 @@
 //      region and satisfies the property (margin >= 0, exactly), in the search and the proof modes (a node
 //      of the proof mode whose MIP relaxed a ReLU gives a float point checked by the strict test); in the
 //      search mode, a node `found` or `uncertified` with the floats is `found` exactly;
+//   Q. the bounds of the pre-activations from the GPU (`-scip_pre gpu`): the backward contractor (all the rows)
+//      runs on the node within the region rounded outward, as in the kernel, and its bounds `p_lb`, `p_ub` of
+//      the ReLUs are given to SCIP with the bounds of the propagated node: every sampled point of that region
+//      has its pre-activations within them; in the search, proof and exact modes, the answers with and without
+//      them agree (a solution in both or in neither when both are decided), never more binaries with them, a
+//      point found with them is a counterexample (exactly, in the exact mode), and a node closed with them
+//      has no sampled point of margin >= 0, and the big-M coefficients are never looser with them; the
+//      binaries saved and the big-M coefficients (`sum -l` over the unstable ReLUs) are reported;
 //   E. the `Manager` with 1 and 4 worker processes (this executable, `worker_main`), given the nodes of
 //      an instance, finds a counterexample exactly when one of them is `found` alone, and its point passes
 //      the strict test;
@@ -35,7 +43,7 @@
 //   clang++ -std=c++20 -O2 -frounding-math -pthread -DJET_WITH_SCIP -DCUDA_THREADS_PER_BLOCK=256
 //     -Iinclude -Itests -I../cuda-battery/include -I../lala-core/include -I../lala-interval/include
 //     -I../lala-power/include -I$SCIP/include tests/scip_under_test.cpp -o scip_under_test
-//     -L$SCIP/lib -lscip -Wl,-rpath,$SCIP/lib
+//     -L$SCIP/lib -lscip -lgmp -Wl,-rpath,$SCIP/lib
 //   ./scip_under_test [instances=60] [seed=1]
 
 #include <gmpxx.h>
@@ -231,6 +239,10 @@ int main(int argc, char** argv) {
   Options popt = opt;
   popt.prove = true;
   std::atomic<bool> no_cancel{false};
+  /** Q. */
+  long pre_points = 0, pre_bad = 0, pre_nodes = 0, pre_mismatch = 0, pre_decided = 0, pre_empty = 0;
+  long pre_binaries_without = 0, pre_binaries_with = 0;
+  double bigm_interval = 0.0, bigm_pre = 0.0;
   std::vector<Instance> all;
   for(int t = 0; t < instances; ++t) {
     Instance I = make_instance(rng);
@@ -303,6 +315,92 @@ int main(int argc, char** argv) {
         std::vector<double> px(p.lo.begin(), p.lo.begin() + n0);
         const double pm = margin_of(I.region, n0, eval(net, px));
         if(!(pm >= -1e-9)) { printf("instance %d: the proof mode found a point of margin %g\n", t, pm); ++failures; }
+      }
+    }
+    // Q. The bounds of the pre-activations from the GPU (`-scip_pre gpu`).
+    {
+      const int N = net.num_neurons;
+      NStore st(AType{0}, N);
+      for(int i = 0; i < N; ++i) {
+        float l = I.lb[i], u = I.ub[i];
+        if(std::isfinite(R.olb[i])) { l = std::max(l, battery::rd_cast<float>(R.olb[i])); }
+        if(std::isfinite(R.oub[i])) { u = std::min(u, battery::ru_cast<float>(R.oub[i])); }
+        st.embed(i, local_itv(LB2(l), UB2(u)));
+      }
+      Prop qprop;
+      for(const Leq& c : R.oleqs) { qprop.leqs.push_back(NeuronLeq{c.x, c.y, battery::ru_cast<float>(c.k)}); }
+      Propagator P(net, qprop, false, false);
+      P.backward = 2;
+      P.bwd.rows = 4;
+      P(st);
+      std::fesetround(FE_TONEAREST);
+      if(!st.is_bot()) {
+        std::vector<int> index;
+        const int np = relu_index(net, index);
+        const auto sc = P.scratch();
+        std::vector<float> slb(N), sub(N), plb(np), pub(np);
+        for(int i = 0; i < N; ++i) {
+          slb[i] = st[i].lb().value();
+          sub[i] = st[i].ub().value();
+          if(index[i] >= 0) { plb[index[i]] = battery::rd_cast<float>(sc.p_lb[i]); pub[index[i]] = battery::ru_cast<float>(sc.p_ub[i]); }
+        }
+        /** Soundness of the bounds: the sampled points of the node within the outer region. */
+        Region RO = I.region;
+        RO.lb = R.olb; RO.ub = R.oub; RO.leqs = R.oleqs;
+        std::uniform_real_distribution<double> u01(0.0, 1.0);
+        for(int t2 = 0; t2 < 300; ++t2) {
+          std::vector<double> x(n0), pre;
+          for(int k = 0; k < n0; ++k) { x[k] = slb[k] + u01(rng) * (sub[k] - slb[k]); }
+          const std::vector<double> v = eval(net, x, &pre);
+          if(margin_of(RO, n0, v) < 0.0) { continue; }
+          ++pre_points;
+          for(int i = 0; i < N; ++i) {
+            if(index[i] < 0) { continue; }
+            const double tol = 1e-6 * (1.0 + std::fabs(pre[i]));
+            if(pre[i] < plb[index[i]] - tol || pre[i] > pub[index[i]] + tol) {
+              if(pre_bad < 5) { printf("instance %d: pre-activation %d = %.9g outside the GPU bounds [%.9g, %.9g]\n", t, i, pre[i], plb[index[i]], pub[index[i]]); }
+              ++pre_bad;
+              break;
+            }
+          }
+        }
+        /** The answers with and without the bounds, in the search, proof and exact modes. */
+        for(int mode = 0; mode < 3; ++mode) {
+          Options qopt = mode == 1 ? popt : opt;
+          if(mode == 2) { qopt.exact_cex = true; }
+          const Region& QR = mode == 1 ? R : I.region;
+          const Result r0 = solve_node(net, QR, slb.data(), sub.data(), qopt, no_cancel);
+          const Result r1 = solve_node(net, QR, slb.data(), sub.data(), plb.data(), pub.data(), qopt, no_cancel);
+          ++pre_nodes;
+          pre_binaries_without += r0.binaries;
+          pre_binaries_with += r1.binaries;
+          pre_decided += r1.decided_by_pre;
+          bigm_interval += r1.bigm_interval;
+          bigm_pre += r1.bigm_pre;
+          if(r1.bigm_pre > r1.bigm_interval * (1 + 1e-12) + 1e-12) {
+            printf("instance %d (mode %d): the GPU bounds loosen the big-M (%g > %g)\n", t, mode, r1.bigm_pre, r1.bigm_interval); ++failures;
+          }
+          pre_empty += (r1.status == NONE || r1.status == CLOSED) && r1.binaries == 0 && r0.binaries > 0;
+          auto solution = [](Status s) { return s == FOUND || s == UNCERTIFIED; };
+          auto proved = [](Status s) { return s == NONE || s == CLOSED; };
+          if((solution(r0.status) && proved(r1.status)) || (proved(r0.status) && solution(r1.status))) {
+            if(pre_mismatch < 5) { printf("instance %d (mode %d): %s without the GPU bounds, %s with them\n", t, mode, name_of_status(r0.status), name_of_status(r1.status)); }
+            ++pre_mismatch;
+          }
+          if(r1.binaries > r0.binaries) {
+            printf("instance %d (mode %d): %d binaries with the GPU bounds, %d without\n", t, mode, r1.binaries, r0.binaries); ++failures;
+          }
+          if(r1.status == FAILED || r1.status == UNSUPPORTED) { printf("instance %d (mode %d): %s with the GPU bounds\n", t, mode, name_of_status(r1.status)); ++failures; }
+          if(r1.status == FOUND) {
+            const bool good = (mode == 2 && !r1.exact.empty())
+              ? exact_ok(net, I.region, slb.data(), sub.data(), r1)
+              : margin_of(I.region, n0, eval(net, std::vector<double>(r1.lo.begin(), r1.lo.begin() + n0))) >= -1e-9;
+            if(!good) { printf("instance %d (mode %d): a point found with the GPU bounds is not a counterexample\n", t, mode); ++failures; }
+          }
+          if(mode == 1 && r1.status == CLOSED && I.best_sampled >= 0.0) {
+            printf("instance %d: closed with the GPU bounds, but a sampled point has margin %g\n", t, I.best_sampled); ++failures;
+          }
+        }
       }
     }
     if(r.status == FOUND) {
@@ -421,6 +519,10 @@ int main(int argc, char** argv) {
   printf("exact counterexamples: %ld found (%ld with floats), %ld not counterexamples, %ld missed; solutions by path: exact %ld, float %ld, relaxed %ld, outside %ld\n",
     exact_found, float_found, exact_bad, exact_missed, paths[CEX_EXACT], paths[CEX_FLOAT], paths[CEX_RELAXED], paths[CEX_OUTSIDE]);
   failures += exact_bad + exact_missed + (exact_found == 0);
+  printf("GPU bounds of the pre-activations: %ld sampled points checked (%ld outside), %ld nodes, binaries %ld without and %ld with them (%ld ReLUs decided by them), big-M sum(-l) %.4g by intervals and %.4g with them (%.1f%%), %ld nodes shown empty, %ld disagreements\n",
+    pre_points, pre_bad, pre_nodes, pre_binaries_without, pre_binaries_with, pre_decided, bigm_interval, bigm_pre,
+    bigm_interval > 0 ? 100.0 * bigm_pre / bigm_interval : 100.0, pre_empty, pre_mismatch);
+  failures += pre_bad + pre_mismatch + (pre_points == 0);
   if(by[FAILED] > 0 || by[UNSUPPORTED] > 0) { ++failures; }
 
   // E. The Manager: the nodes of one network (sub-boxes of one instance), with 1 and 4 workers.

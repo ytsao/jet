@@ -110,8 +110,10 @@ static Net make_net(std::mt19937& rng, int n0, int width, int depth, bool residu
   return net;
 }
 
-static std::vector<double> eval(const Net& net, const std::vector<double>& x) {
+/** The values of the neurons at the point `x` in `double` (and, with `pre`, the values before the activation). */
+static std::vector<double> eval(const Net& net, const std::vector<double>& x, std::vector<double>* pre = nullptr) {
   std::vector<double> v(net.num_neurons, 0.0);
+  if(pre != nullptr) { pre->assign(net.num_neurons, 0.0); }
   for(int i = 0; i < net.num_inputs(); ++i) { v[i] = x[i]; }
   for(int l = 1; l < net.num_layers(); ++l) {
     const LayerInfo& L = net.layers[l];
@@ -138,6 +140,7 @@ static std::vector<double> eval(const Net& net, const std::vector<double>& x) {
         s = net.biases[L.bias_base + j];
         for(int c = 0; c < S.size; ++c) { s += (double)net.weights[L.weight_base + c * L.size + j] * v[S.base + c]; }
       }
+      if(pre != nullptr) { (*pre)[L.base + j] = s; }
       v[L.base + j] = L.has_relu ? std::max(s, 0.0) : (L.sigmoid ? 1.0 / (1.0 + std::exp(-s)) : s);
     }
   }
