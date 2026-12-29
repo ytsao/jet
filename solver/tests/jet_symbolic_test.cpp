@@ -50,15 +50,13 @@ using LB2 = typename local_itv::LB;
 using UB2 = typename local_itv::UB;
 
 // Mirrors of jet::LayerInfo, FastNNReluNetwork and FastProperty (same field names).
-struct LayerInfo { int kind, base, size, src0, src1, weight_base, bias_base, has_relu; int sigmoid = 0; int csc_base = 0; };
+struct LayerInfo { int kind, base, size, src0, src1, weight_base, bias_base, has_relu; int sigmoid = 0; int conv = 0; };
 struct Net {
   int num_neurons = 0, output_layer = 0;
   std::vector<LayerInfo> layers;
   std::vector<float> weights, biases;
-  /** The sparse layers (`KIND_SPARSE`): rows, and columns built by `finish_sparse`. */
-  std::vector<int> sp_row, sp_col, sp_tcol, sp_trow;
-  std::vector<float> sp_val, sp_tval;
-  void finish_sparse() { jet::symbolic::build_sparse_columns(layers, sp_row, sp_col, sp_val, sp_tcol, sp_trow, sp_tval); }
+  /** The parameters of the convolutions (`KIND_CONV`), none here. */
+  std::vector<jet::conv::Conv2d> convs;
   int num_inputs() const { return layers[0].size; }
   int num_layers() const { return (int)layers.size(); }
 };

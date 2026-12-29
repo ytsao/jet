@@ -21,6 +21,7 @@ TESTS=(
   "abs_select_test g++ -O1 -DCUDA_THREADS_PER_BLOCK=256"
   "cand_grad_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
   "candidates_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
+  "conv_layer_test clang++ -O2 -frounding-math -pthread -DCUDA_THREADS_PER_BLOCK=256"
   "disjunct_schedule_test clang++ -O1 -pthread"
   "forward_only_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
   "jacobian_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
@@ -34,7 +35,6 @@ TESTS=(
   "relu_split_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
   "scale_layer_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
   "sigmoid_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
-  "sparse_layer_test clang++ -O2 -frounding-math -pthread -DCUDA_THREADS_PER_BLOCK=256"
   "uass_search_test clang++ -O1 -frounding-math -DCUDA_THREADS_PER_BLOCK=256"
   "uass_single_child_test g++ -O1"
 )

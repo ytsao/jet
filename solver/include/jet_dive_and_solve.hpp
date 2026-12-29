@@ -244,17 +244,15 @@ public:
   CUDA bool deduce_neuron_v2(const LayerInfo& L, int target, int j, bool fwd_only) {
     using bound_type = typename FItv::LB::value_type;
     const LayerInfo& S = net->layers[L.src0];
-    if(L.kind == LAYER_SPARSE) {
-      /** The stored weights of the row `j`, in increasing order of their sources. */
-      int begin, end;
-      symbolic::sparse_row(*net, L, j, begin, end);
+    if(L.kind == LAYER_CONV) {
+      /** The terms of the row `j` (`conv::row_of`), in increasing order of their sources; a term of
+       * weight 0 (padding) adds 0 and is not projected, as a zero weight of a dense layer. */
+      const auto row = conv::row_of(*net, L, j);
       NeuronsAccess access{*store};
-      const auto& col = net->sp_col;
-      const auto& val = net->sp_val;
       return affine_v2::deduce_indexed<bound_type>(access,
-        [&](int e) { return static_cast<bound_type>(val[begin + e]); },
-        [&](int e) { return S.base + col[begin + e]; },
-        end - begin, target, static_cast<bound_type>(net->biases[L.bias_base + j]),
+        [&](int e) { int c; return static_cast<bound_type>(row.term(e, c)); },
+        [&](int e) { int c; row.term(e, c); return S.base + c; },
+        row.size(), target, static_cast<bound_type>(net->biases[L.bias_base + j]),
         activation_of(L), !fwd_only);
     }
     const int layer_size = L.size;
@@ -319,20 +317,33 @@ public:
     const int prev_base = S.base;
     /** The terms of the neuron: for a dense layer, the `S.size` neurons of the source layer, the
      * weight of the connection `(c, j)` being at `c * layer_size + j` within the block of the layer
-     * (column-major, see the layout conventions above); for a sparse layer, the stored weights of the
-     * row `j`, in increasing order of their sources. The zero weights of a dense layer give zero terms,
-     * so both add the same nonzero terms in the same order. */
+     * (column-major, see the layout conventions above); for a convolution, the terms of the row `j`
+     * (`conv::row_of`), in increasing order of their sources, a term in the padding having the weight 0.
+     * The zero weights give zero terms, so both add the same nonzero terms in the same order. */
     const int wbase = L.weight_base + j;
-    const bool sparse = L.kind == LAYER_SPARSE;
-    int row_begin = 0, row_end = 0;
-    if(sparse) { symbolic::sparse_row(*net, L, j, row_begin, row_end); }
-    const int fan_in = sparse ? row_end - row_begin : S.size;
-    const auto& sp_col = net->sp_col;
-    const auto& sp_val = net->sp_val;
-    auto source = [&](int c) { return sparse ? prev_base + sp_col[row_begin + c] : prev_base + c; };
-    auto weight = [&](int c) {
-      return sparse ? static_cast<bound_type>(sp_val[row_begin + c]) : static_cast<bound_type>(weights[wbase + c * layer_size]);
+    const bool convolution = L.kind == LAYER_CONV;
+    /** The parameters of the convolution; a dense layer has none, it gets a placeholder that is never
+     * read by `source` and `weight`. */
+    conv::Conv2d no_conv;
+    no_conv.ho = 1;
+    no_conv.wo = 1;
+    const conv::Conv2d& cp = convolution ? net->convs[L.conv] : no_conv;
+    const conv::Row<conv::KernelOf<decltype(net->weights)>> row(cp, conv::kernel_of(*net, L), convolution ? j : 0);
+    const int fan_in = convolution ? row.size() : S.size;
+    auto source = [&](int c) {
+      if(!convolution) { return prev_base + c; }
+      int src;
+      row.term(c, src);
+      return prev_base + src;
     };
+    auto weight = [&](int c) {
+      if(!convolution) { return static_cast<bound_type>(weights[wbase + c * layer_size]); }
+      int src;
+      return static_cast<bound_type>(row.term(c, src));
+    };
+    /** A term of weight 0 of a convolution (padding, or a zero of the kernel) is skipped, as in the
+     * other propagators: it adds 0, and its neuron (clamped into the input) is not one of its sources. */
+    auto skip = [&](int c) { return convolution && weight(c) == bound_type{0}; };
 
     RItv sum(bound_type{0});  /**< running pre-activation without the bias. */
     RItv r1,r2,r3;
@@ -343,6 +354,7 @@ public:
      * reset to top, so we use the forward projections instead of the relational propagators: the
      * backward passes would only narrow operands that are already exact. */
     for(int c = 0; c < fan_in; ++c) {
+      if(skip(c)) { continue; }
       // Temporarily necessary to convert between the two kinds of interval (in lala-core and lala-interval).
       r1 = RItv(neurons[source(c)].lb().value(), neurons[source(c)].ub().value());
       r2 = RItv(weight(c));
@@ -415,6 +427,7 @@ public:
     if(!nsum.is_bot()) {
       RItv partial;  /**< the sum of all the *other* terms. */
       for(int c = 0; c < fan_in; ++c) {
+        if(skip(c)) { continue; }
         r1 = RItv(neurons[source(c)].lb().value(), neurons[source(c)].ub().value());
         r2 = RItv(weight(c));
         /**< r3 is the term \f$ w_{jc} * x_c \f$ that STEP 1 accumulated. */

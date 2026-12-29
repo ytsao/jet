@@ -42,7 +42,7 @@
  *
  * The functions are generic, for the kernel (`check_candidates` of `jet_dive_and_solve.hpp`) and the
  * host tests: `Net` is a `FastNNReluNetwork` (or its mirror: `layers`, `weights`, `biases`,
- * `output_layer`, and `sp_row`, `sp_col`, `sp_val` for the sparse layers), `Prop` a `FastProperty` (`size()`, `leqs`), `Inner` gives `lb(i)` and `ub(i)`, `Group`
+ * `output_layer`, and `convs` for the convolutions), `Prop` a `FastProperty` (`size()`, `leqs`), `Inner` gives `lb(i)` and `ub(i)`, `Group`
  * `rank()`, `size()` and `sync()` (as `symbolic::pass`), and `Coef(row,
  * upper, k)` the middle of the coefficient of the input `k` of the lower (or upper) form of a row.
  */
@@ -133,17 +133,17 @@ CUDA void evaluate(Group& group, const Net& net, double* lo, double* hi) {
         a = battery::add_down<double>(pa, t);
         b = battery::add_up<double>(pb, t);
       }
-      else if(L.kind == symbolic::KIND_SPARSE) {
-        /** The stored weights of the row `j`, in increasing order of their sources (the zero weights of
-         * a dense layer are skipped below too). */
+      else if(L.kind == symbolic::KIND_CONV) {
+        /** The terms of the row `j` (`conv::row_of`), in increasing order of their sources (the zero
+         * weights of a dense layer are skipped below too). */
         a = b = static_cast<double>(net.biases[L.bias_base + j]);
         const auto& S = net.layers[L.src0];
-        int begin, end;
-        symbolic::sparse_row(net, L, j, begin, end);
-        for(int e = begin; e < end; ++e) {
-          const double w = static_cast<double>(net.sp_val[e]);
+        const auto row = conv::row_of(net, L, j);
+        for(int e = 0; e < row.size(); ++e) {
+          int c;
+          const double w = static_cast<double>(row.term(e, c));
           if(w == 0.0) { continue; }
-          const int src = S.base + net.sp_col[e];
+          const int src = S.base + c;
           double pa, pb;
           product(w, lo[src], hi[src], pa, pb);
           a = battery::add_down<double>(a, pa);

@@ -12,6 +12,7 @@
 #include "battery/vector.hpp"
 #include "common_solving.hpp"
 #include "lala/vstore.hpp"
+#include "jet_conv.hpp"
 #include "jet_symbolic.hpp"
 #include "jet_sigmoid.hpp"
 
@@ -38,13 +39,13 @@ enum LayerKind {
   LAYER_SCALE  = 3,  /**< \f$ s_j \cdot src0_j + t_j \f$ elementwise, optionally followed by a ReLU: the
                       * `Mul`/`Add`/`Sub` by a constant, e.g. the normalization of the inputs of
                       * `cora_2024`. `s` is at `weight_base`, `t` at `bias_base`, one value per neuron. */
-  LAYER_SPARSE = 4   /**< \f$ W \cdot src0 + b \f$ with only the nonzero weights stored (`symbolic::KIND_SPARSE`):
-                      * a `Conv` lowered by the parsing. The rows are at `weight_base` in `sp_row`, the
-                      * columns at `csc_base` in `sp_tcol`, the biases at `bias_base`. */
+  LAYER_CONV = 4     /**< a 2D convolution \f$ W * src0 + b \f$ (`symbolic::KIND_CONV`, `jet_conv.hpp`): a `Conv`
+                      * of the graph. Its kernel is at `weight_base` in `weights`, its parameters at `conv` in
+                      * `convs`, its biases (one per output neuron) at `bias_base`. */
 };
 static_assert(LAYER_INPUT == symbolic::KIND_INPUT && LAYER_AFFINE == symbolic::KIND_AFFINE
   && LAYER_ADD == symbolic::KIND_ADD && LAYER_SCALE == symbolic::KIND_SCALE
-  && LAYER_SPARSE == symbolic::KIND_SPARSE,
+  && LAYER_CONV == symbolic::KIND_CONV,
   "jet_symbolic.hpp must use the values of LayerKind.");
 
 /** One layer of the network. Layers are numbered in topological order, the layer `0` being the
@@ -61,13 +62,14 @@ struct LayerInfo {
   int size;         /**< number of neurons of the layer. */
   int src0;         /**< operand layer; the first one for `LAYER_ADD`. -1 for the input layer. */
   int src1;         /**< second operand for `LAYER_ADD`, -1 otherwise. */
-  int weight_base;  /**< offset of the layer's block in `weights`, for `LAYER_AFFINE` and `LAYER_SCALE`. */
-  int bias_base;    /**< offset of the layer's block in `biases`, for `LAYER_AFFINE` and `LAYER_SCALE`. */
+  int weight_base;  /**< offset of the layer's block in `weights`, for `LAYER_AFFINE`, `LAYER_SCALE` and
+                     * `LAYER_CONV` (its kernel). */
+  int bias_base;    /**< offset of the layer's block in `biases`, for `LAYER_AFFINE`, `LAYER_SCALE` and
+                     * `LAYER_CONV`. */
   int has_relu;     /**< whether a ReLU is applied to the result of the layer. */
   int sigmoid = 0;  /**< whether a sigmoid is applied to the result of the layer (`jet_sigmoid.hpp`);
                      * never together with `has_relu`. */
-  int csc_base = 0; /**< `LAYER_SPARSE`: offset of the columns of the layer in `sp_tcol` (set by
-                     * `symbolic::build_sparse_columns`). */
+  int conv = 0;     /**< `LAYER_CONV`: index of the parameters of the convolution in `convs`. */
 };
 
 
@@ -88,11 +90,10 @@ struct LayerInfo {
  *    of the connection `(c, j)` of the layer `l` sits at `layers[l].weight_base + c * size + j`.
  *  * `biases` likewise stores one block of `size` entries per affine layer, at `bias_base`; the
  *    layers without a bias in the graph get a block of zeros.
- *  * A sparse layer (`LAYER_SPARSE`, a lowered `Conv`) has no block in `weights`: its nonzero weights
- *    are in `sp_row`, `sp_col`, `sp_val` by rows (the row `j` is `[sp_row[weight_base + j],
- *    sp_row[weight_base + j + 1])`, sources in increasing order), and in `sp_tcol`, `sp_trow`, `sp_tval`
- *    by columns (built by the constructor, `symbolic::build_sparse_columns`), for the backward
- *    contractor. Its biases are a block at `bias_base`, as an affine layer.
+ *  * A convolution (`LAYER_CONV`) stores its kernel in `weights` at `weight_base`, in the layout of ONNX
+ *    `[cout][cin / group][kh][kw]` (`cout * cin / group * kh * kw` values, not one per connection), and
+ *    its parameters in `convs[conv]`; the propagators enumerate its terms from them (`conv::row_of`,
+ *    `conv::column_of`). Its biases are a block of one value per output neuron at `bias_base`.
  */
 template <class Alloc>
 struct FastNNReluNetwork {
@@ -107,13 +108,8 @@ struct FastNNReluNetwork {
   bt::vector<int, Alloc> neuron_layer;
   bt::vector<float, Alloc> weights;
   bt::vector<float, Alloc> biases;
-  /** The sparse layers, by rows (CSR) and by columns (CSC), see the layout conventions above. */
-  bt::vector<int, Alloc> sp_row;
-  bt::vector<int, Alloc> sp_col;
-  bt::vector<float, Alloc> sp_val;
-  bt::vector<int, Alloc> sp_tcol;
-  bt::vector<int, Alloc> sp_trow;
-  bt::vector<float, Alloc> sp_tval;
+  /** The parameters of the convolutions (`LAYER_CONV`), see the layout conventions above. */
+  bt::vector<conv::Conv2d, Alloc> convs;
   /** The rows of the symbolic forms of `-jet_symbolic`, by layer, and their number
    * (`symbolic::plan_form_rows`): the layers that are no longer read share their rows, and a scale of
    * the inputs is not stored. Computed by the constructor from the layers. */
@@ -123,7 +119,7 @@ struct FastNNReluNetwork {
   FastNNReluNetwork(const Alloc& alloc = Alloc{})
    : num_neurons(0), output_layer(0), layers(alloc), neuron_layer(alloc)
    , weights(alloc), biases(alloc)
-   , sp_row(alloc), sp_col(alloc), sp_val(alloc), sp_tcol(alloc), sp_trow(alloc), sp_tval(alloc)
+   , convs(alloc)
    , form_row(alloc), num_form_rows(0)
   {}
 
@@ -133,9 +129,7 @@ struct FastNNReluNetwork {
     const bt::vector<int, Alloc2>& neuron_layer,
     const bt::vector<float, Alloc2>& weights,
     const bt::vector<float, Alloc2>& biases,
-    const bt::vector<int, Alloc2>& sp_row,
-    const bt::vector<int, Alloc2>& sp_col,
-    const bt::vector<float, Alloc2>& sp_val,
+    const bt::vector<conv::Conv2d, Alloc2>& convs,
     const Alloc& alloc = Alloc{})
    : num_neurons(num_neurons)
    , output_layer(output_layer)
@@ -143,17 +137,10 @@ struct FastNNReluNetwork {
    , neuron_layer(neuron_layer, alloc)
    , weights(weights, alloc)
    , biases(biases, alloc)
-   , sp_row(sp_row, alloc)
-   , sp_col(sp_col, alloc)
-   , sp_val(sp_val, alloc)
-   , sp_tcol(alloc)
-   , sp_trow(alloc)
-   , sp_tval(alloc)
+   , convs(convs, alloc)
    , form_row(alloc)
    , num_form_rows(0)
   {
-    symbolic::build_sparse_columns(this->layers, this->sp_row, this->sp_col, this->sp_val,
-      this->sp_tcol, this->sp_trow, this->sp_tval);
     std::vector<int> rows;
     num_form_rows = symbolic::plan_form_rows(this->layers, static_cast<int>(this->layers.size()), output_layer, rows);
     for(int r : rows) { form_row.push_back(r); }
@@ -162,7 +149,7 @@ struct FastNNReluNetwork {
   template <class Alloc2>
   FastNNReluNetwork(const FastNNReluNetwork<Alloc2>& other, const Alloc& alloc = Alloc{})
    : FastNNReluNetwork(other.num_neurons, other.output_layer, other.layers, other.neuron_layer,
-       other.weights, other.biases, other.sp_row, other.sp_col, other.sp_val, alloc)
+       other.weights, other.biases, other.convs, alloc)
   {}
 
   FastNNReluNetwork(const FastNNReluNetwork&) = default;
@@ -206,18 +193,22 @@ struct FastNNReluNetwork {
     int affine = 0;
     int residual = 0;
     int scale = 0;
-    int sparse = 0;
+    int convolution = 0;
+    long long conv_terms = 0;
     for(int l = 1; l < num_layers(); ++l) {
       affine += (layers[l].kind == LAYER_AFFINE) ? 1 : 0;
       residual += (layers[l].kind == LAYER_ADD) ? 1 : 0;
       scale += (layers[l].kind == LAYER_SCALE) ? 1 : 0;
-      sparse += (layers[l].kind == LAYER_SPARSE) ? 1 : 0;
+      if(layers[l].kind == LAYER_CONV) {
+        ++convolution;
+        conv_terms += static_cast<long long>(conv::num_terms(convs[layers[l].conv]));
+      }
     }
-    printf("%% In total, we have %d neurons in the network (%d layers: %d affine, %d sparse (conv), %d residual, %d scale; %d inputs, %d outputs, %d deductions, %d sparse weights)\n",
-      num_neurons, num_layers(), affine, sparse, residual, scale, num_inputs(), num_outputs(), num_deductions(), static_cast<int>(sp_val.size()));
-    printf("%% Layers (A = affine, C = sparse/conv, + = residual add, S = elementwise scale, R = with ReLU, Sg = with sigmoid): ");
+    printf("%% In total, we have %d neurons in the network (%d layers: %d affine, %d convolution, %d residual, %d scale; %d inputs, %d outputs, %d deductions, %lld convolution terms)\n",
+      num_neurons, num_layers(), affine, convolution, residual, scale, num_inputs(), num_outputs(), num_deductions(), conv_terms);
+    printf("%% Layers (A = affine, C = convolution, + = residual add, S = elementwise scale, R = with ReLU, Sg = with sigmoid): ");
     for(int l = 1; l < num_layers(); ++l) {
-      printf("%c%s", layers[l].kind == LAYER_ADD ? '+' : (layers[l].kind == LAYER_SCALE ? 'S' : (layers[l].kind == LAYER_SPARSE ? 'C' : 'A')),
+      printf("%c%s", layers[l].kind == LAYER_ADD ? '+' : (layers[l].kind == LAYER_SCALE ? 'S' : (layers[l].kind == LAYER_CONV ? 'C' : 'A')),
         relu_at(l) ? "R" : (layers[l].sigmoid != 0 ? "Sg" : ""));
       if(l + 1 < num_layers()) { printf(" "); }
     }
@@ -226,7 +217,7 @@ struct FastNNReluNetwork {
      * showing, since it is where the residual connections are. */
     bool is_chain = true;
     for(int l = 1; l < num_layers(); ++l) {
-      if((layers[l].kind != LAYER_AFFINE && layers[l].kind != LAYER_SPARSE) || layers[l].src0 != l - 1) { is_chain = false; }
+      if((layers[l].kind != LAYER_AFFINE && layers[l].kind != LAYER_CONV) || layers[l].src0 != l - 1) { is_chain = false; }
     }
     if(!is_chain) {
       printf("%% Topology: ");

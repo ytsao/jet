@@ -53,7 +53,7 @@ CUDA INLINE void scalar_term(T w, T l, T u, T& tl, T& tu) {
 
 /** Deduction of the affine neuron `target` = (activation of) \f$ \sum_{c < fan\_in} W(c) \cdot x_{source(c)} + bias \f$:
  * the `fan_in` terms of a dense layer (`source(c) = prev_base + c`, `deduce` below), or the stored
- * weights of a row of a sparse layer (`FastNNRelu::deduce_neuron_dir`).
+ * terms of a row of a convolution (`FastNNRelu::deduce_neuron_v2`).
  *
  * `Neurons` gives access to the store of neurons:
  *   * `T lb(int i) const`, `T ub(int i) const`: the current bounds of the neuron `i`;

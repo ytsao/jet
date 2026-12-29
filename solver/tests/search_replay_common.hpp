@@ -25,6 +25,7 @@
 #include "lala/light_branch.hpp"
 #include "config.hpp"
 #include "jet_affine_v2.hpp"
+#include "jet_conv.hpp"
 #include "jet_symbolic.hpp"
 #include "uass.hpp"
 #include "relu_split.hpp"
@@ -40,18 +41,32 @@ using LB2 = typename local_itv::LB;
 using UB2 = typename local_itv::UB;
 
 // Mirrors of jet::LayerInfo, FastNNReluNetwork and FastProperty (same field names).
-struct LayerInfo { int kind, base, size, src0, src1, weight_base, bias_base, has_relu; int sigmoid = 0; int csc_base = 0; };
+struct LayerInfo { int kind, base, size, src0, src1, weight_base, bias_base, has_relu; int sigmoid = 0; int conv = 0; };
 struct Net {
   int num_neurons = 0, output_layer = 0;
   std::vector<LayerInfo> layers;
   std::vector<float> weights, biases;
-  /** The sparse layers (`KIND_SPARSE`): rows, and columns built by `finish_sparse`. */
-  std::vector<int> sp_row, sp_col, sp_tcol, sp_trow;
-  std::vector<float> sp_val, sp_tval;
-  void finish_sparse() { jet::symbolic::build_sparse_columns(layers, sp_row, sp_col, sp_val, sp_tcol, sp_trow, sp_tval); }
+  /** The parameters of the convolutions (`KIND_CONV`), their kernels being in `weights` (`add_conv`). */
+  std::vector<jet::conv::Conv2d> convs;
   int num_inputs() const { return layers[0].size; }
   int num_layers() const { return (int)layers.size(); }
 };
+/** Appends to `net` the convolution `c` (its `ho`, `wo` set by `conv::finish`) of the layer `src`, with the
+ * kernel `kernel` (ONNX layout `[cout][cin / group][kh][kw]`) and one bias per output neuron; returns
+ * the index of the layer. */
+static int add_conv(Net& net, int src, const jet::conv::Conv2d& c, const std::vector<float>& kernel,
+  const std::vector<float>& bias, bool relu)
+{
+  LayerInfo L{jet::symbolic::KIND_CONV, net.num_neurons, (int)jet::conv::num_outputs(c), src, -1,
+    (int)net.weights.size(), (int)net.biases.size(), relu ? 1 : 0};
+  L.conv = (int)net.convs.size();
+  net.convs.push_back(c);
+  net.weights.insert(net.weights.end(), kernel.begin(), kernel.end());
+  net.biases.insert(net.biases.end(), bias.begin(), bias.end());
+  net.layers.push_back(L);
+  net.num_neurons += L.size;
+  return (int)net.layers.size() - 1;
+}
 struct NeuronLeq { int x, y; float k; };
 struct Prop {
   std::vector<NeuronLeq> leqs;
@@ -108,11 +123,14 @@ static std::vector<double> eval(const Net& net, const std::vector<double>& x) {
       else if(L.kind == jet::symbolic::KIND_SCALE) {
         s = (double)net.weights[L.weight_base + j] * v[net.layers[L.src0].base + j] + (double)net.biases[L.bias_base + j];
       }
-      else if(L.kind == jet::symbolic::KIND_SPARSE) {
+      else if(L.kind == jet::symbolic::KIND_CONV) {
         const LayerInfo& S = net.layers[L.src0];
         s = net.biases[L.bias_base + j];
-        for(int e = net.sp_row[L.weight_base + j]; e < net.sp_row[L.weight_base + j + 1]; ++e) {
-          s += (double)net.sp_val[e] * v[S.base + net.sp_col[e]];
+        const auto row = jet::conv::row_of(net, L, j);
+        for(int e = 0; e < row.size(); ++e) {
+          int c;
+          const double w = row.term(e, c);
+          if(w != 0.0) { s += w * v[S.base + c]; }
         }
       }
       else {
@@ -210,14 +228,13 @@ static bool deduce_layer_neuron(const Net& net, NStore& st, int l, int j, bool f
     return deduce_scale(net, st, L, t, j, forward_only);
   }
   NeuronsAccess access{st};
-  if(L.kind == jet::symbolic::KIND_SPARSE) {
-    const int begin = net.sp_row[L.weight_base + j];
-    const int end = net.sp_row[L.weight_base + j + 1];
+  if(L.kind == jet::symbolic::KIND_CONV) {  // as `FastNNRelu::deduce_neuron_v2`
+    const auto row = jet::conv::row_of(net, L, j);
     const int sbase = net.layers[L.src0].base;
     return jet::affine_v2::deduce_indexed<bound_type>(access,
-      [&](int e) { return static_cast<bound_type>(net.sp_val[begin + e]); },
-      [&](int e) { return sbase + net.sp_col[begin + e]; },
-      end - begin, t, static_cast<bound_type>(net.biases[L.bias_base + j]), jet::activation_of(L), !forward_only);
+      [&](int e) { int c; return static_cast<bound_type>(row.term(e, c)); },
+      [&](int e) { int c; row.term(e, c); return sbase + c; },
+      row.size(), t, static_cast<bound_type>(net.biases[L.bias_base + j]), jet::activation_of(L), !forward_only);
   }
   return jet::affine_v2::deduce<bound_type>(access,
     [&](int c) { return static_cast<bound_type>(net.weights[L.weight_base + c * L.size + j]); },

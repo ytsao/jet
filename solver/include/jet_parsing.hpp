@@ -5,7 +5,7 @@
 
 /** The input files of `-arch jet`, read on the host before the search:
  *   * `parse_network`: the ONNX file (`-onnx_path`) into the layers of `FastNNReluNetwork`: `Gemm` and
- *     `MatMul` (dense affine layers), `Conv` (2D, lowered into sparse affine layers, `jet_conv.hpp`),
+ *     `MatMul` (dense affine layers), `Conv` (2D convolutions, kept as such, `jet_conv.hpp`),
  *     `Add`/`Sub`/`Mul` (by a constant: scale layers; `Add` of two tensors: residual layers), `Relu`,
  *     `Sigmoid`, and the operations that do not change the values (`Flatten`, `Reshape`, `Identity`,
  *     `Dropout`, `Constant`); anything else is refused (e.g. `BatchNormalization`, `MaxPool`);
@@ -119,10 +119,9 @@ inline Network parse_network(const Configuration<battery::standard_allocator>& c
   battery::vector<LayerInfo> layers;
   battery::vector<float> weights;
   battery::vector<float> biases;
-  /** The rows of the sparse layers (`LAYER_SPARSE`, the lowered `Conv`), see `jet_conv.hpp`. */
-  battery::vector<int> sp_row;
-  battery::vector<int> sp_col;
-  battery::vector<float> sp_val;
+  /** The parameters of the convolutions (`LAYER_CONV`), their kernels being in `weights`, see
+   * `jet_conv.hpp`. */
+  battery::vector<conv::Conv2d> convs;
   int total_neurons = 0;
   /** The shape of a computed tensor without its batch dimension (e.g. `[C, H, W]` for an image), when it
    * is known: the graph input, the output of a `Conv`, a `Reshape` to a constant shape, and what keeps
@@ -357,7 +356,7 @@ inline Network parse_network(const Configuration<battery::standard_allocator>& c
     }
 
     if(op == "Conv") {
-      /** A 2D convolution, lowered into a sparse affine layer (`LAYER_SPARSE`, `jet_conv.hpp`): its
+      /** A 2D convolution (`LAYER_CONV`, `jet_conv.hpp`), its kernel stored as is in `weights`: its
        * operand must be a computed tensor of known shape `[C, H, W]`, its kernel a float constant of 4
        * dimensions, its bias (optional) a float constant of one value per output channel. */
       if(node.input().size() < 2) { return unsupported(node, "it has less than two inputs"); }
@@ -405,19 +404,24 @@ inline Network parse_network(const Configuration<battery::standard_allocator>& c
       if(kernel.dims(1) * c.group != c.cin) {
         return unsupported(node, "its kernel does not match the channels of its operand");
       }
-      int ho = 0, wo = 0;
-      if(!conv::output_shape(c, ho, wo)) { return unsupported(node, "its parameters are invalid"); }
+      if(!conv::finish(c)) { return unsupported(node, "its parameters are invalid"); }
+      const int ho = c.ho, wo = c.wo;
       battery::vector<float> kw;
       if(!read_float_tensor(kernel, kw) || static_cast<int64_t>(kw.size()) != kernel.dims(0) * kernel.dims(1) * kernel.dims(2) * kernel.dims(3)) {
         return unsupported(node, "its kernel is not a float tensor");
       }
-      const int64_t size = static_cast<int64_t>(c.cout) * ho * wo;
-      const int64_t max_nnz = size * (c.cin / c.group) * c.kh * c.kw;
-      if(size > INT_MAX / 2 || static_cast<int64_t>(sp_col.size()) + max_nnz > static_cast<int64_t>(INT_MAX)) {
-        return unsupported(node, "the lowered layer has too many weights (more than 2^31 in total)");
+      const int64_t size = conv::num_outputs(c);
+      if(size > INT_MAX / 2 || static_cast<int64_t>(total_neurons) + size > static_cast<int64_t>(INT_MAX / 2)
+        || static_cast<int64_t>(weights.size()) + static_cast<int64_t>(kw.size()) > static_cast<int64_t>(INT_MAX))
+      {
+        return unsupported(node, "the network has too many neurons or weights (more than 2^30 neurons or 2^31 weights)");
       }
-      const int weight_base = static_cast<int>(sp_row.size());
-      conv::lower(c, kw, sp_row, sp_col, sp_val);
+      /** The kernel, in the layout of ONNX `[cout][cin / group][kh][kw]`, read by `conv::Row` and
+       * `conv::Column`. */
+      const int weight_base = static_cast<int>(weights.size());
+      for(size_t k = 0; k < kw.size(); ++k) { weights.push_back(kw[k]); }
+      const int conv_index = static_cast<int>(convs.size());
+      convs.push_back(c);
       const int bias_base = static_cast<int>(biases.size());
       battery::vector<float> b;
       const bool has_bias = node.input().size() >= 3 && !node.input()[2].empty();
@@ -429,14 +433,16 @@ inline Network parse_network(const Configuration<battery::standard_allocator>& c
       for(int o = 0; o < c.cout; ++o) {
         for(int k = 0; k < ho * wo; ++k) { biases.push_back(has_bias ? b[o] : 0.0f); }
       }
-      const int l = add_layer(LayerInfo{LAYER_SPARSE, total_neurons, static_cast<int>(size), src, -1, weight_base, bias_base, 0});
+      LayerInfo info{LAYER_CONV, total_neurons, static_cast<int>(size), src, -1, weight_base, bias_base, 0};
+      info.conv = conv_index;
+      const int l = add_layer(info);
       bias_set[l] = has_bias;
       set_output(node, l, false);
       set_shape(node, std::vector<int64_t>{c.cout, ho, wo});
       if(config.verbose_solving >= 1) {
-        printf("%% INFO: the Conv `%s` [%d, %d, %d] -> [%d, %d, %d] is a sparse layer of %lld weights.\n",
+        printf("%% INFO: the Conv `%s` [%d, %d, %d] -> [%d, %d, %d] has a kernel of %lld weights (%lld terms).\n",
           node.output()[0].c_str(), c.cin, c.h, c.w, c.cout, ho, wo,
-          static_cast<long long>(sp_row[weight_base + static_cast<int>(size)] - sp_row[weight_base]));
+          static_cast<long long>(kw.size()), static_cast<long long>(conv::num_terms(c)));
       }
       continue;
     }
@@ -501,7 +507,7 @@ inline Network parse_network(const Configuration<battery::standard_allocator>& c
       else if(all_equal(t, 0.0f)) { set_output(node, src, post_relu[var_name]); continue; }  // x + 0, x - 0 (the `Sub` of `acasxu`).
       /** The bias of an affine layer (`MatMul` then `Add`), or the shift of a scale (`Mul` then
        * `Add`), is folded into its layer when nothing else reads the layer before it. */
-      if(s[0] == 1.0f && (layers[src].kind == LAYER_AFFINE || layers[src].kind == LAYER_SCALE || layers[src].kind == LAYER_SPARSE)
+      if(s[0] == 1.0f && (layers[src].kind == LAYER_AFFINE || layers[src].kind == LAYER_SCALE || layers[src].kind == LAYER_CONV)
         && activation_of(layers[src]) == ACT_NONE && !bias_set[src] && num_readers[var_name] == 1)
       {
         for(int k = 0; k < n; ++k) { biases[layers[src].bias_base + k] = t[k]; }
@@ -626,7 +632,7 @@ inline Network parse_network(const Configuration<battery::standard_allocator>& c
     }
   }
 
-  return Network(total_neurons, output_layer, layers, neuron_layer, weights, biases, sp_row, sp_col, sp_val);
+  return Network(total_neurons, output_layer, layers, neuron_layer, weights, biases, convs);
 }
 
 /** A minimal s-expression: an atom when `children` is empty, a list otherwise.
