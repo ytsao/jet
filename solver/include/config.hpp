@@ -640,7 +640,7 @@ struct Configuration {
         printf("-scip_cex %s -scip_at %s ", scip_cex_exact ? "exact" : "float", name_of_scip_at(scip_at));
         printf("-scip_mode %s -scip_threads %d -scip_max_unstable %d -scip_time %g -scip_time_ratio %g -scip_time_min %g -scip_time_max %g -scip_margin %g -scip_queue %d ",
           name_of_scip_mode(scip_mode), scip_threads, scip_max_unstable, scip_time, scip_time_ratio, scip_time_min, scip_time_max, scip_margin, scip_queue);
-      }
+      } 
       if(jet_var_select != JET_VAR_DEFAULT) {
         printf("-jet_var_select %s ", name_of_jet_var_select(jet_var_select));
         if(jet_var_select == JET_VAR_ABS) {
