@@ -40,7 +40,7 @@ TESTS=(
 )
 if [ -n "${SCIP:-}" ]; then
   # As in the header of each test (the GMP headers, gmpxx.h, must be installed).
-  SCIP_FLAGS="-I$SCIP/include -L$SCIP/lib -lscip -Wl,-rpath,$SCIP/lib"
+  SCIP_FLAGS="-I$SCIP/include -L$SCIP/lib -lscip -lgmp -Wl,-rpath,$SCIP/lib"
   TESTS+=("scip_under_test clang++ -O2 -frounding-math -pthread -DJET_WITH_SCIP -DCUDA_THREADS_PER_BLOCK=256 $SCIP_FLAGS")
   TESTS+=("scip_race_test clang++ -O2 -frounding-math -pthread -DJET_WITH_SCIP -DCUDA_THREADS_PER_BLOCK=256 $SCIP_FLAGS")
 fi
