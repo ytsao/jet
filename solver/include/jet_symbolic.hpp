@@ -5,6 +5,7 @@
 
 #include "battery/utility.hpp"
 #include "jet_sigmoid.hpp"
+#include "jet_conv.hpp"
 #include <algorithm>
 #include <vector>
 
@@ -111,73 +112,17 @@ constexpr int KIND_INPUT = 0;
 constexpr int KIND_AFFINE = 1;
 constexpr int KIND_ADD = 2;
 constexpr int KIND_SCALE = 3;
-/** A sparse affine layer \f$ W \cdot src0 + b \f$ (a `Conv` of the ONNX graph, lowered by the parsing):
- * only the nonzero weights are stored, by rows (CSR, `sp_row`, `sp_col`, `sp_val` of the network, the
- * rows of the layer at `weight_base`) and by columns (CSC, `sp_tcol`, `sp_trow`, `sp_tval`, at
- * `csc_base`, built by the network from the rows). A row lists its sources in increasing order, so that
- * a sum over a row adds the same terms in the same order as the dense layer with the same weights
- * (`tests/sparse_layer_test.cpp`). */
-constexpr int KIND_SPARSE = 4;
+/** A 2D convolution \f$ W * src0 + b \f$ (a `Conv` of the ONNX graph, `jet_conv.hpp`): its kernel is at
+ * `weight_base` in `weights`, its parameters at `conv` in `convs`, its biases (one per output neuron) at
+ * `bias_base`. The terms of a row are enumerated by `conv::row_of`, in increasing order of their sources,
+ * so that a sum over a row adds the same terms in the same order as the dense layer with the same weights;
+ * those of a column by `conv::column_of`, in increasing order of their targets
+ * (`tests/conv_layer_test.cpp`). The terms of weight 0 (padding, or a zero of the kernel) are skipped. */
+constexpr int KIND_CONV = 4;
 
-/** Whether the layer `L` is affine, dense or sparse (`W src0 + b`). */
+/** Whether the layer `L` is affine, dense or convolution (`W src0 + b`). */
 template <class Layer>
-CUDA INLINE bool is_affine_kind(const Layer& L) { return L.kind == KIND_AFFINE || L.kind == KIND_SPARSE; }
-
-/** The entries `[begin, end)` of the row `j` of the sparse layer `L` in `sp_col` and `sp_val`. */
-template <class Net, class Layer>
-CUDA INLINE void sparse_row(const Net& net, const Layer& L, int j, int& begin, int& end) {
-  begin = net.sp_row[L.weight_base + j];
-  end = net.sp_row[L.weight_base + j + 1];
-}
-
-/** The entries `[begin, end)` of the column `c` (the source `c` of `L.src0`) of the sparse layer `L` in
- * `sp_trow` and `sp_tval`. */
-template <class Net, class Layer>
-CUDA INLINE void sparse_column(const Net& net, const Layer& L, int c, int& begin, int& end) {
-  begin = net.sp_tcol[L.csc_base + c];
-  end = net.sp_tcol[L.csc_base + c + 1];
-}
-
-/** The number of stored weights of the sparse layer `L`. */
-template <class Net, class Layer>
-CUDA INLINE int sparse_nnz(const Net& net, const Layer& L) {
-  return net.sp_row[L.weight_base + L.size] - net.sp_row[L.weight_base];
-}
-
-/** Builds the columns (CSC) of the sparse layers of a network from their rows: for each sparse layer,
- * `csc_base` is set and its columns are appended to `tcol`, `trow` and `tval`, each column listing its
- * targets in increasing order. Host only. `Layers`, `Ints`, `Floats` are vectors (`push_back`, `[]`). */
-template <class Layers, class Ints, class Floats>
-void build_sparse_columns(Layers& layers, const Ints& row, const Ints& col, const Floats& val,
-  Ints& tcol, Ints& trow, Floats& tval)
-{
-  tcol.clear(); trow.clear(); tval.clear();
-  for(int l = 0; l < static_cast<int>(layers.size()); ++l) {
-    auto& L = layers[l];
-    if(L.kind != KIND_SPARSE) { continue; }
-    const int fan = layers[L.src0].size;
-    L.csc_base = static_cast<int>(tcol.size());
-    /** Counting sort of the entries by column; the rows are visited in order, so each column lists its
-     * targets in increasing order. */
-    std::vector<int> count(static_cast<size_t>(fan) + 1, 0);
-    for(int j = 0; j < L.size; ++j) {
-      for(int e = row[L.weight_base + j]; e < row[L.weight_base + j + 1]; ++e) { ++count[col[e] + 1]; }
-    }
-    for(int c = 0; c < fan; ++c) { count[c + 1] += count[c]; }
-    const int base = static_cast<int>(trow.size());
-    for(int c = 0; c <= fan; ++c) { tcol.push_back(base + count[c]); }
-    const int nnz = count[fan];
-    for(int e = 0; e < nnz; ++e) { trow.push_back(0); tval.push_back(0.0f); }
-    std::vector<int> next(count.begin(), count.end() - 1);
-    for(int j = 0; j < L.size; ++j) {
-      for(int e = row[L.weight_base + j]; e < row[L.weight_base + j + 1]; ++e) {
-        const int pos = base + next[col[e]]++;
-        trow[pos] = j;
-        tval[pos] = val[e];
-      }
-    }
-  }
-}
+CUDA INLINE bool is_affine_kind(const Layer& L) { return L.kind == KIND_AFFINE || L.kind == KIND_CONV; }
 
 /** Values of `-jet_sym_layout`. */
 constexpr int LAYOUT_NEURON = 0;
@@ -780,24 +725,26 @@ CUDA bool pass(Group& group, const Net& net, const Prop& prop, Access& neurons, 
           const T s = static_cast<T>(net.weights[L.weight_base + j]);
           if(s != T{0}) { fa.add_source(acc, k_begin, num_k, L.src0, j, s); }
         }
-        else if(L.kind == KIND_SPARSE) {
-          /** The stored weights of the row `j`, in increasing order of their sources: each slot pair
-           * receives the same terms in the same order as in the dense case below. */
-          int begin, end;
-          sparse_row(net, L, j, begin, end);
+        else if(L.kind == KIND_CONV) {
+          /** The terms of the row `j` (`conv::row_of`), in increasing order of their sources: each slot
+           * pair receives the same terms in the same order as in the dense case below. */
+          const auto row = conv::row_of(net, L, j);
+          const int fan = row.size();
           if(L.src0 == 0) {
-            for(int e = begin; e < end; ++e) {
-              const int q = net.sp_col[e] - k_begin;
+            for(int e = 0; e < fan; ++e) {
+              int c;
+              const T w = static_cast<T>(row.term(e, c));
+              if(w == T{0}) { continue; }
+              const int q = c - k_begin;
               if(q < 0 || q >= num_k) { continue; }
-              const T w = static_cast<T>(net.sp_val[e]);
-              if(w != T{0}) { accumulate_input<T>(acc[q], w); }
+              accumulate_input<T>(acc[q], w);
             }
           }
           else if(fa.is_virtual(L.src0)) {
             const int qc = n0 - k_begin;  // the slot pair of the constant, if it is in the tile.
-            for(int e = begin; e < end; ++e) {
-              const int c = net.sp_col[e];
-              const T w = static_cast<T>(net.sp_val[e]);
+            for(int e = 0; e < fan; ++e) {
+              int c;
+              const T w = static_cast<T>(row.term(e, c));
               if(w == T{0}) { continue; }
               const int q = c - k_begin;
               if(c < n0 && q >= 0 && q < num_k && fa.virtual_form(L.src0, c).s != T{0}) {
@@ -812,9 +759,10 @@ CUDA bool pass(Group& group, const Net& net, const Prop& prop, Access& neurons, 
             }
           }
           else {
-            for(int e = begin; e < end; ++e) {
-              const T w = static_cast<T>(net.sp_val[e]);
-              if(w != T{0}) { fa.add_source(acc, k_begin, num_k, L.src0, net.sp_col[e], w); }
+            for(int e = 0; e < fan; ++e) {
+              int c;
+              const T w = static_cast<T>(row.term(e, c));
+              if(w != T{0}) { fa.add_source(acc, k_begin, num_k, L.src0, c, w); }
             }
           }
         }
@@ -911,11 +859,11 @@ CUDA bool pass(Group& group, const Net& net, const Prop& prop, Access& neurons, 
       else if(L.kind == KIND_SCALE) {
         composed_constant = static_cast<T>(net.weights[L.weight_base + j]) == T{0} || fa.source_constant(L.src0, j);
       }
-      else if(L.kind == KIND_SPARSE) {
-        int begin, end;
-        sparse_row(net, L, j, begin, end);
-        for(int e = begin; e < end && composed_constant; ++e) {
-          if(static_cast<T>(net.sp_val[e]) != T{0} && !fa.source_constant(L.src0, net.sp_col[e])) {
+      else if(L.kind == KIND_CONV) {
+        const auto row = conv::row_of(net, L, j);
+        for(int e = 0; e < row.size() && composed_constant; ++e) {
+          int c;
+          if(static_cast<T>(row.term(e, c)) != T{0} && !fa.source_constant(L.src0, c)) {
             composed_constant = false;
           }
         }

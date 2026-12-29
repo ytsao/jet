@@ -23,7 +23,7 @@ static uint64_t fnv(const float* p, size_t n) {
 int main(int argc, char** argv) {
   auto config = parse_args(argc, argv);
   jet::Network net = jet::parse_network(config);
-  printf("neurons=%d output_layer=%d layers=%d weights=%zu biases=%zu sparse_weights=%zu\n", net.num_neurons, net.output_layer, (int)net.layers.size(), (size_t)net.weights.size(), (size_t)net.biases.size(), (size_t)net.sp_val.size());
+  printf("neurons=%d output_layer=%d layers=%d weights=%zu biases=%zu convolutions=%zu\n", net.num_neurons, net.output_layer, (int)net.layers.size(), (size_t)net.weights.size(), (size_t)net.biases.size(), (size_t)net.convs.size());
   for(int l = 0; l < (int)net.layers.size(); ++l) {
     const auto& L = net.layers[l];
     printf("  L%d kind=%d base=%d size=%d src0=%d src1=%d wb=%d bb=%d relu=%d%s\n", l, L.kind, L.base, L.size, L.src0, L.src1, L.weight_base, L.bias_base, L.has_relu, L.sigmoid ? " sigmoid=1" : "");
@@ -38,10 +38,11 @@ int main(int argc, char** argv) {
         double s;
         if(L.kind == jet::LAYER_ADD) { s = v[net.layers[L.src0].base + j] + v[net.layers[L.src1].base + j]; }
         else if(L.kind == jet::LAYER_SCALE) { s = (double)net.weights[L.weight_base + j] * v[net.layers[L.src0].base + j] + (double)net.biases[L.bias_base + j]; }
-        else if(L.kind == jet::LAYER_SPARSE) {
+        else if(L.kind == jet::LAYER_CONV) {
           const auto& S = net.layers[L.src0];
           s = net.biases[L.bias_base + j];
-          for(int e = net.sp_row[L.weight_base + j]; e < net.sp_row[L.weight_base + j + 1]; ++e) { s += (double)net.sp_val[e] * v[S.base + net.sp_col[e]]; }
+          const auto row = jet::conv::row_of(net, L, j);
+          for(int e = 0; e < row.size(); ++e) { int c; const double w = row.term(e, c); if(w != 0.0) { s += w * v[S.base + c]; } }
         }
         else {
           const auto& S = net.layers[L.src0];

@@ -4,7 +4,7 @@
 // real lala types and the propagation of JET (`search_replay_common.hpp`).
 //
 // On random networks with every kind of layer of JET (dense with ReLU, a residual `Add`, an elementwise
-// scale, a sparse layer, a sigmoid), random input boxes, and rows made of the outputs and of a comparison
+// scale, a convolution, a sigmoid), random input boxes, and rows made of the outputs and of a comparison
 // of two outputs, the box is propagated (as a node of the search) and the interval Jacobian of the rows is
 // computed on it (`jacobian::reverse_row`, `jacobian::smear`). It checks that
 //   1. at every sampled point of the box where no ReLU is at its kink, the gradient of each row,
@@ -35,8 +35,9 @@ struct Bounds {
   bound_type ub(int i) const { return s[i].ub().value(); }
 };
 
-/** A network with the layers of JET: dense ReLU, a residual add, a scale, a sparse layer (a 1-D
- * convolution of width 3), a sigmoid, and a dense output layer. */
+/** A network with the layers of JET: dense ReLU, a residual add, a scale, a convolution (of the `width`
+ * neurons as an image `[1, 1, width]`, by a kernel `[2, 1, 1, 3]` with a padding of 1, then a second
+ * one `[1, 2, 1, 3]` with a stride of 2), a sigmoid, and a dense output layer. */
 static Net mixed_net(std::mt19937& rng, int n0, int width, int n_out) {
   Net net;
   std::normal_distribution<double> nd(0.0, 0.7), nb(0.0, 0.2);
@@ -52,21 +53,6 @@ static Net mixed_net(std::mt19937& rng, int n0, int width, int n_out) {
       for(int j = 0; j < size; ++j) { net.weights.push_back((float)nd(rng)); }
       for(int j = 0; j < size; ++j) { net.biases.push_back((float)nb(rng)); }
     }
-    else if(kind == jet::symbolic::KIND_SPARSE) {
-      L.weight_base = (int)net.sp_row.size();
-      const int fin = net.layers[src0].size;
-      for(int j = 0; j < size; ++j) {
-        net.sp_row.push_back((int)net.sp_col.size());
-        for(int u = -1; u <= 1; ++u) {
-          const int c = j * fin / size + u;
-          if(c < 0 || c >= fin) { continue; }
-          net.sp_col.push_back(c);
-          net.sp_val.push_back((float)nd(rng));
-        }
-      }
-      net.sp_row.push_back((int)net.sp_col.size());
-      for(int j = 0; j < size; ++j) { net.biases.push_back((float)nb(rng)); }
-    }
     net.layers.push_back(L);
     net.num_neurons += size;
     return (int)net.layers.size() - 1;
@@ -76,10 +62,19 @@ static Net mixed_net(std::mt19937& rng, int n0, int width, int n_out) {
   const int b = layer(jet::symbolic::KIND_AFFINE, width, a, -1, true, false);
   const int c = layer(jet::symbolic::KIND_ADD, width, b, a, true, false);
   const int d = layer(jet::symbolic::KIND_SCALE, width, c, -1, false, false);
-  const int e = layer(jet::symbolic::KIND_SPARSE, width, d, -1, true, false);
+  auto conv = [&](int src, int cin, int w, int cout, int stride, bool relu) {
+    jet::conv::Conv2d cv;
+    cv.cin = cin; cv.h = 1; cv.w = w; cv.cout = cout; cv.kh = 1; cv.kw = 3; cv.sw = stride; cv.pl = cv.pr = 1;
+    jet::conv::finish(cv);
+    std::vector<float> k((size_t)jet::conv::kernel_size(cv)), b((size_t)jet::conv::num_outputs(cv));
+    for(auto& x : k) { x = (float)nd(rng); }
+    for(auto& x : b) { x = (float)nb(rng); }
+    return add_conv(net, src, cv, k, b, relu);
+  };
+  const int e1 = conv(d, 1, width, 2, 1, true);
+  const int e = conv(e1, 2, width, 1, 2, true);
   const int f = layer(jet::symbolic::KIND_AFFINE, width, e, -1, false, true);
   net.output_layer = layer(jet::symbolic::KIND_AFFINE, n_out, f, -1, false, false);
-  net.finish_sparse();
   return net;
 }
 
@@ -95,9 +90,10 @@ static void forward(const Net& net, const std::vector<double>& x, std::vector<do
       double s;
       if(L.kind == jet::symbolic::KIND_ADD) { s = v[S.base + j] + v[net.layers[L.src1].base + j]; }
       else if(L.kind == jet::symbolic::KIND_SCALE) { s = (double)net.weights[L.weight_base + j] * v[S.base + j] + (double)net.biases[L.bias_base + j]; }
-      else if(L.kind == jet::symbolic::KIND_SPARSE) {
+      else if(L.kind == jet::symbolic::KIND_CONV) {
         s = net.biases[L.bias_base + j];
-        for(int e = net.sp_row[L.weight_base + j]; e < net.sp_row[L.weight_base + j + 1]; ++e) { s += (double)net.sp_val[e] * v[S.base + net.sp_col[e]]; }
+        const auto row = jet::conv::row_of(net, L, j);
+        for(int e = 0; e < row.size(); ++e) { int c; const double w = row.term(e, c); if(w != 0.0) { s += w * v[S.base + c]; } }
       }
       else {
         s = net.biases[L.bias_base + j];
@@ -136,8 +132,9 @@ static bool gradient(const Net& net, const jet::jacobian::Row& row, const std::v
       if(dn == 0.0) { continue; }
       if(L.kind == jet::symbolic::KIND_ADD) { d[S.base + j] += dn; d[net.layers[L.src1].base + j] += dn; }
       else if(L.kind == jet::symbolic::KIND_SCALE) { d[S.base + j] += (double)net.weights[L.weight_base + j] * dn; }
-      else if(L.kind == jet::symbolic::KIND_SPARSE) {
-        for(int e = net.sp_row[L.weight_base + j]; e < net.sp_row[L.weight_base + j + 1]; ++e) { d[S.base + net.sp_col[e]] += (double)net.sp_val[e] * dn; }
+      else if(L.kind == jet::symbolic::KIND_CONV) {
+        const auto row = jet::conv::row_of(net, L, j);
+        for(int e = 0; e < row.size(); ++e) { int c; const double w = row.term(e, c); if(w != 0.0) { d[S.base + c] += w * dn; } }
       }
       else {
         for(int c = 0; c < S.size; ++c) { d[S.base + c] += (double)net.weights[L.weight_base + c * L.size + j] * dn; }

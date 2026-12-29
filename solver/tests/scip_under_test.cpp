@@ -174,10 +174,11 @@ static std::vector<mpq_class> eval_exact(const Net& net, const std::vector<mpq_c
       else if(L.kind == jet::symbolic::KIND_SCALE) {
         s = mpq_class((double)net.weights[L.weight_base + j]) * v[net.layers[L.src0].base + j] + mpq_class((double)net.biases[L.bias_base + j]);
       }
-      else if(L.kind == jet::symbolic::KIND_SPARSE) {
+      else if(L.kind == jet::symbolic::KIND_CONV) {
         const LayerInfo& S = net.layers[L.src0];
         s = mpq_class((double)net.biases[L.bias_base + j]);
-        for(int e = net.sp_row[L.weight_base + j]; e < net.sp_row[L.weight_base + j + 1]; ++e) { s += mpq_class((double)net.sp_val[e]) * v[S.base + net.sp_col[e]]; }
+        const auto row = jet::conv::row_of(net, L, j);
+        for(int e = 0; e < row.size(); ++e) { int c; const double w = row.term(e, c); if(w != 0.0) { s += mpq_class(w) * v[S.base + c]; } }
       }
       else {
         const LayerInfo& S = net.layers[L.src0];

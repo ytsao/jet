@@ -23,7 +23,7 @@
  *   1. through the activation of the layer, whose derivative is taken from the domain of the output `y`
  *      in the store: ReLU `0` if `ub(y) <= 0`, `1` if `lb(y) > 0`, `[0, 1]` otherwise; sigmoid
  *      `y (1 - y)` over the domain of `y` clamped to `[0, 1]`; `1` without activation;
- *   2. through the operation: an affine (dense or sparse) layer `W^T g`, an `Add` to both operands, a
+ *   2. through the operation: an affine (dense or convolution) layer `W^T g`, an `Add` to both operands, a
  *      scale `s g`.
  * When only the inputs are left, `[glo_k, ghi_k]` contains `d f / d x_k` at every point of the box where
  * the network is differentiable (the ReLU at 0 aside), which is what the heuristic needs.
@@ -217,14 +217,18 @@ CUDA void reverse_row(const Group& group, const Net& net, const Bounds& store, c
         glo[S.base + c] += alo; ghi[S.base + c] += ahi;
       }
     }
-    else if(L.kind == symbolic::KIND_SPARSE) {
+    else if(L.kind == symbolic::KIND_CONV) {
+      /** The terms of the column `c` (`conv::column_of`), in increasing order of their targets; the
+       * terms of weight 0 (padding, or a zero of the kernel) are skipped. */
       for(int c = group.rank(); c < S.size; c += group.size()) {
         T alo = T{0}, ahi = T{0};
-        for(int e = net.sp_tcol[L.csc_base + c]; e < net.sp_tcol[L.csc_base + c + 1]; ++e) {
-          const int j = net.sp_trow[e];
+        const auto col = conv::column_of(net, L, c);
+        for(int t = 0; t < col.size(); ++t) {
+          int j;
+          const T w = static_cast<T>(col.term(t, j));
+          if(w == T{0}) { continue; }
           const T gl = glo[L.base + j], gh = ghi[L.base + j];
           if(gl == T{0} && gh == T{0}) { continue; }
-          const T w = static_cast<T>(net.sp_tval[e]);
           alo += (w >= T{0}) ? w * gl : w * gh;
           ahi += (w >= T{0}) ? w * gh : w * gl;
         }

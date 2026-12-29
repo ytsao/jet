@@ -22,7 +22,7 @@
  *   * One variable `y_i` per neuron, with the bounds of the node (the inputs also meet the region of the
  *     disjunct, see below).
  *   * A neuron without activation: `y_i = e_i`, where `e_i` is the affine expression of its layer
- *     (`W y_src + b`, dense or with the stored weights of a sparse layer, `y_a + y_b`, `s y_src + t`).
+ *     (`W y_src + b`, dense or a convolution (the terms of `conv::row_of`), `y_a + y_b`, `s y_src + t`).
  *   * A ReLU neuron, with `[l, u]` the bounds of its pre-activation (an interval evaluation of `e_i` on
  *     the bounds of the node, met with `e_i <= ub(y_i)` and, when `lb(y_i) > 0`, `e_i >= lb(y_i)`):
  *     inactive (`u <= 0`): `y_i = 0` and `e_i <= 0`; active (`l >= 0`): `y_i = e_i` and `y_i >= 0`;
@@ -95,7 +95,7 @@ namespace jet {
 namespace scip_under {
 
 /** A copy of a layer of the network (the fields of `jet::LayerInfo`). */
-struct HostLayer { int kind, base, size, src0, src1, weight_base, bias_base, has_relu, sigmoid, csc_base; };
+struct HostLayer { int kind, base, size, src0, src1, weight_base, bias_base, has_relu, sigmoid, conv; };
 
 /** A copy of the network on the host (the fields read by `candidates::evaluate`). */
 struct HostNet {
@@ -104,21 +104,18 @@ struct HostNet {
   std::vector<HostLayer> layers;
   std::vector<float> weights;
   std::vector<float> biases;
-  /** The rows of the sparse layers (`symbolic::KIND_SPARSE`); the columns are not used here. */
-  std::vector<int> sp_row, sp_col;
-  std::vector<float> sp_val;
+  /** The parameters of the convolutions (`symbolic::KIND_CONV`), their kernels being in `weights`. */
+  std::vector<conv::Conv2d> convs;
   HostNet() = default;
   template <class Net>
   explicit HostNet(const Net& net) : num_neurons(net.num_neurons), output_layer(net.output_layer) {
     for(int l = 0; l < static_cast<int>(net.layers.size()); ++l) {
       const auto& L = net.layers[l];
-      layers.push_back(HostLayer{L.kind, L.base, L.size, L.src0, L.src1, L.weight_base, L.bias_base, L.has_relu, L.sigmoid, L.csc_base});
+      layers.push_back(HostLayer{L.kind, L.base, L.size, L.src0, L.src1, L.weight_base, L.bias_base, L.has_relu, L.sigmoid, L.conv});
     }
     weights.assign(net.weights.data(), net.weights.data() + net.weights.size());
     biases.assign(net.biases.data(), net.biases.data() + net.biases.size());
-    sp_row.assign(net.sp_row.data(), net.sp_row.data() + net.sp_row.size());
-    sp_col.assign(net.sp_col.data(), net.sp_col.data() + net.sp_col.size());
-    sp_val.assign(net.sp_val.data(), net.sp_val.data() + net.sp_val.size());
+    convs.assign(net.convs.data(), net.convs.data() + net.convs.size());
   }
   int num_inputs() const { return layers.empty() ? 0 : layers[0].size; }
   int num_layers() const { return static_cast<int>(layers.size()); }
@@ -271,16 +268,16 @@ void pre_activation(const Net& net, int l, int j, const std::vector<double>& ylo
     a = battery::add_down<double>(pa, t);
     b = battery::add_up<double>(pb, t);
   }
-  else if(L.kind == symbolic::KIND_SPARSE) {
+  else if(L.kind == symbolic::KIND_CONV) {
     a = b = static_cast<double>(net.biases[L.bias_base + j]);
     const auto& S = net.layers[L.src0];
-    int begin, end;
-    symbolic::sparse_row(net, L, j, begin, end);
-    for(int e = begin; e < end; ++e) {
-      const double w = static_cast<double>(net.sp_val[e]);
+    const auto crow = conv::row_of(net, L, j);
+    for(int e = 0; e < crow.size(); ++e) {
+      int c;
+      const double w = static_cast<double>(crow.term(e, c));
       if(w == 0.0) { continue; }
       double pa, pb;
-      candidates::product(w, ylo[S.base + net.sp_col[e]], yhi[S.base + net.sp_col[e]], pa, pb);
+      candidates::product(w, ylo[S.base + c], yhi[S.base + c], pa, pb);
       a = battery::add_down<double>(a, pa);
       b = battery::add_up<double>(b, pb);
     }
@@ -489,12 +486,14 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
         row.add(y[net.layers[L.src0].base + j], static_cast<double>(net.weights[L.weight_base + j]));
         bias = static_cast<double>(net.biases[L.bias_base + j]);
       }
-      else if(L.kind == symbolic::KIND_SPARSE) {
+      else if(L.kind == symbolic::KIND_CONV) {
+        /** The terms of the row `j`; those of weight 0 (padding, or a zero of the kernel) are left out. */
         const auto& S = net.layers[L.src0];
-        int begin, end;
-        symbolic::sparse_row(net, L, j, begin, end);
-        for(int e = begin; e < end; ++e) {
-          row.add(y[S.base + net.sp_col[e]], static_cast<double>(net.sp_val[e]));
+        const auto crow = conv::row_of(net, L, j);
+        for(int e = 0; e < crow.size(); ++e) {
+          int c;
+          const double w = static_cast<double>(crow.term(e, c));
+          if(w != 0.0) { row.add(y[S.base + c], w); }
         }
         bias = static_cast<double>(net.biases[L.bias_base + j]);
       }
@@ -780,8 +779,8 @@ template <class T> bool get_vec(int fd, std::vector<T>& v) {
 
 inline bool put_net(int fd, const HostNet& net, const Options& opt) {
   return put(fd, 'N') && put(fd, net.num_neurons) && put(fd, net.output_layer) && put_vec(fd, net.layers)
-    && put_vec(fd, net.weights) && put_vec(fd, net.biases) && put_vec(fd, net.sp_row) && put_vec(fd, net.sp_col)
-    && put_vec(fd, net.sp_val) && put(fd, opt);
+    && put_vec(fd, net.weights) && put_vec(fd, net.biases) && put_vec(fd, net.convs)
+    && put(fd, opt);
 }
 inline bool put_region(int fd, int dnf, const Region& r) {
   return put(fd, 'R') && put(fd, dnf) && put_vec(fd, r.lb) && put_vec(fd, r.ub) && put_vec(fd, r.leqs)
@@ -825,8 +824,8 @@ inline int worker_main(int fd = 3) {
     if(!wire::get(fd, kind)) { return 0; }
     if(kind == 'N') {
       if(!(wire::get(fd, net.num_neurons) && wire::get(fd, net.output_layer) && wire::get_vec(fd, net.layers)
-        && wire::get_vec(fd, net.weights) && wire::get_vec(fd, net.biases) && wire::get_vec(fd, net.sp_row)
-        && wire::get_vec(fd, net.sp_col) && wire::get_vec(fd, net.sp_val) && wire::get(fd, opt))) { return 1; }
+        && wire::get_vec(fd, net.weights) && wire::get_vec(fd, net.biases) && wire::get_vec(fd, net.convs)
+        && wire::get(fd, opt))) { return 1; }
     }
     else if(kind == 'R') {
       int dnf = 0;

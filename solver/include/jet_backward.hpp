@@ -243,16 +243,16 @@ CUDA INLINE void forward_pre(const Net& net, const Access& neurons, int l, int j
     lo = battery::add_down<T>(interval_product_min<T>(w, w, neurons.lb(a), neurons.ub(a)), t);
     hi = battery::add_up<T>(interval_product_max<T>(w, w, neurons.lb(a), neurons.ub(a)), t);
   }
-  else if(L.kind == KIND_SPARSE) {
+  else if(L.kind == KIND_CONV) {
     const auto& S = net.layers[L.src0];
     lo = static_cast<T>(net.biases[L.bias_base + j]);
     hi = lo;
-    int begin, end;
-    sparse_row(net, L, j, begin, end);
-    for(int e = begin; e < end; ++e) {
-      const T w = static_cast<T>(net.sp_val[e]);
+    const auto row = conv::row_of(net, L, j);
+    for(int e = 0; e < row.size(); ++e) {
+      int src;
+      const T w = static_cast<T>(row.term(e, src));
       if(w == T{0}) { continue; }
-      const int c = S.base + net.sp_col[e];
+      const int c = S.base + src;
       lo = battery::add_down<T>(lo, interval_product_min<T>(w, w, neurons.lb(c), neurons.ub(c)));
       hi = battery::add_up<T>(hi, interval_product_max<T>(w, w, neurons.lb(c), neurons.ub(c)));
     }
@@ -422,7 +422,7 @@ CUDA void run_rows(Group& group, const Net& net, const Prop& prop, const Access&
           amin = battery::add_down<T>(amin, sign);
           amax = battery::add_up<T>(amax, sign);
         }
-        if(L.kind == KIND_AFFINE || L.kind == KIND_SCALE || L.kind == KIND_SPARSE) {
+        if(L.kind == KIND_AFFINE || L.kind == KIND_SCALE || L.kind == KIND_CONV) {
           const T b = static_cast<T>(net.biases[L.bias_base + j]);
           if(b != T{0}) { cst = battery::add_down<T>(cst, interval_product_min<T>(amin, amax, b, b)); }
         }
@@ -455,9 +455,10 @@ CUDA void run_rows(Group& group, const Net& net, const Prop& prop, const Access&
         }
       }
     }
-    else if(L.kind == KIND_SPARSE) {
-      /** As the dense layer, with the stored weights of the column `c` (`sp_tcol`), in increasing order
-       * of their targets: the zero weights of the dense layer add zero to the accumulators. */
+    else if(L.kind == KIND_CONV) {
+      /** As the dense layer, with the terms of the column `c` (`conv::column_of`), in increasing order
+       * of their targets: the zero weights of the dense layer add zero to the accumulators, and so do
+       * the terms of weight 0 here (`add_scaled_coef` skips them). */
       const auto& S = net.layers[L.src0];
       for(int item = rank; item < S.size * m; item += gsize) {
         const int c = item / m;
@@ -465,11 +466,13 @@ CUDA void run_rows(Group& group, const Net& net, const Prop& prop, const Access&
         if(s.row_state[r] != STATE_LIVE) { continue; }
         T acc_min = T{0};
         T acc_max = T{0};
-        int begin, end;
-        sparse_column(net, L, c, begin, end);
-        for(int e = begin; e < end; ++e) {
-          const size_t ee = static_cast<size_t>(L.base + net.sp_trow[e]) * R + r;
-          add_scaled_coef<T>(acc_min, acc_max, static_cast<T>(net.sp_tval[e]), s.cmin[ee], s.cmax[ee]);
+        const auto col = conv::column_of(net, L, c);
+        for(int t = 0; t < col.size(); ++t) {
+          int target;
+          const T w = static_cast<T>(col.term(t, target));
+          if(w == T{0}) { continue; }
+          const size_t ee = static_cast<size_t>(L.base + target) * R + r;
+          add_scaled_coef<T>(acc_min, acc_max, w, s.cmin[ee], s.cmax[ee]);
         }
         const size_t d = static_cast<size_t>(S.base + c) * R + r;
         if(acc_min != T{0} || acc_max != T{0}) {
@@ -505,8 +508,8 @@ CUDA void run_rows(Group& group, const Net& net, const Prop& prop, const Access&
       if(counters != nullptr) {
         int live = 0;
         for(int r = 0; r < m; ++r) { live += (s.row_state[r] == STATE_LIVE) ? 1 : 0; }
-        if(L.kind == KIND_SPARSE) {
-          counters->macs += static_cast<unsigned long long>(live) * static_cast<unsigned long long>(sparse_nnz(net, L));
+        if(L.kind == KIND_CONV) {
+          counters->macs += static_cast<unsigned long long>(live) * static_cast<unsigned long long>(conv::num_terms(net.convs[L.conv]));
         }
         else {
           const unsigned long long fan = (L.kind == KIND_AFFINE) ? static_cast<unsigned long long>(net.layers[L.src0].size) : 1ull;
