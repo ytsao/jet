@@ -33,6 +33,9 @@
 //      point found with them is a counterexample (exactly, in the exact mode), and a node closed with them
 //      has no sampled point of margin >= 0, and the big-M coefficients are never looser with them; the
 //      binaries saved and the big-M coefficients (`sum -l` over the unstable ReLUs) are reported;
+//   T. the time breakdown of every node of A, P and G (`Result::setup_seconds`, `build_seconds`,
+//      `solve_seconds`, `teardown_seconds`): no part is negative, they add up to at most `seconds`, a node
+//      solved by SCIP has a positive setup and solve, and the means are reported;
 //   E. the `Manager` with 1 and 4 worker processes (this executable, `worker_main`), given the nodes of
 //      an instance, finds a counterexample exactly when one of them is `found` alone, and its point passes
 //      the strict test;
@@ -219,6 +222,28 @@ static bool exact_ok(const Net& net, const Region& region, const float* nlb, con
   return true;
 }
 
+/** T. The time breakdown of the nodes. */
+static long parts_checked = 0, parts_bad = 0;
+static double parts_sum[5] = {0, 0, 0, 0, 0};
+static void check_parts(const Result& r, int t, const char* what) {
+  ++parts_checked;
+  const double sum = r.setup_seconds + r.build_seconds + r.solve_seconds + r.teardown_seconds;
+  const bool solved = r.status == FOUND || r.status == NONE || r.status == CLOSED || r.status == UNCERTIFIED || r.status == LIMIT;
+  bool ok = r.setup_seconds >= 0 && r.build_seconds >= 0 && r.solve_seconds >= 0 && r.teardown_seconds >= 0
+    && sum <= r.seconds * (1 + 1e-9) + 1e-6;
+  /** Solved: SCIP set up and ran (a node shown empty from its bounds never calls `SCIPsolve`). */
+  if(solved && r.binaries >= 0 && r.solve_seconds > 0) { ok = ok && r.setup_seconds > 0; }
+  if(!ok) {
+    if(parts_bad < 5) {
+      printf("instance %d (%s): time parts %g + %g + %g + %g for %g s (%s)\n", t, what, r.setup_seconds, r.build_seconds,
+        r.solve_seconds, r.teardown_seconds, r.seconds, name_of_status(r.status));
+    }
+    ++parts_bad;
+  }
+  parts_sum[0] += r.setup_seconds; parts_sum[1] += r.build_seconds; parts_sum[2] += r.solve_seconds;
+  parts_sum[3] += r.teardown_seconds; parts_sum[4] += r.seconds;
+}
+
 int main(int argc, char** argv) {
   if(argc > 1 && std::string(argv[1]) == worker_flag()) { return worker_main(); }
   const int instances = argc > 1 ? std::atoi(argv[1]) : 60;
@@ -263,6 +288,7 @@ int main(int argc, char** argv) {
       }
     }
     Result r = solve_node(net, I.region, I.lb.data(), I.ub.data(), opt, no_cancel);
+    check_parts(r, t, "search");
     by[r.status]++;
     /** The region rounded outward, as `apply_disjunct` (a little larger than the inner one). */
     Region R = I.region;
@@ -304,6 +330,7 @@ int main(int argc, char** argv) {
     // P. The proof mode on the node.
     {
       Result p = solve_node(net, R, I.lb.data(), I.ub.data(), popt, no_cancel);
+      check_parts(p, t, "proof");
       by_prove[p.status]++;
       if(p.status == CLOSED && I.best_sampled >= 0.0) {
         printf("instance %d: closed, but a sampled point has margin %g\n", t, I.best_sampled); ++failures;
@@ -472,6 +499,7 @@ int main(int argc, char** argv) {
         }
       }
       Result g = solve_node(net, I.region, slb.data(), sub.data(), opt, no_cancel);
+      check_parts(g, t, "split");
       if(g.status == FAILED || g.status == UNSUPPORTED) {
         printf("instance %d: the split node gives %s\n", t, name_of_status(g.status));
         ++failures;
@@ -519,6 +547,11 @@ int main(int argc, char** argv) {
   printf("exact counterexamples: %ld found (%ld with floats), %ld not counterexamples, %ld missed; solutions by path: exact %ld, float %ld, relaxed %ld, outside %ld\n",
     exact_found, float_found, exact_bad, exact_missed, paths[CEX_EXACT], paths[CEX_FLOAT], paths[CEX_RELAXED], paths[CEX_OUTSIDE]);
   failures += exact_bad + exact_missed + (exact_found == 0);
+  printf("time breakdown: %ld nodes (%ld inconsistent), mean %.2f ms = setup %.2f + build %.2f + solve %.2f + teardown %.2f (+ the rest)\n",
+    parts_checked, parts_bad, 1e3 * parts_sum[4] / std::max(1L, parts_checked), 1e3 * parts_sum[0] / std::max(1L, parts_checked),
+    1e3 * parts_sum[1] / std::max(1L, parts_checked), 1e3 * parts_sum[2] / std::max(1L, parts_checked),
+    1e3 * parts_sum[3] / std::max(1L, parts_checked));
+  failures += parts_bad;
   printf("GPU bounds of the pre-activations: %ld sampled points checked (%ld outside), %ld nodes, binaries %ld without and %ld with them (%ld ReLUs decided by them), big-M sum(-l) %.4g by intervals and %.4g with them (%.1f%%), %ld nodes shown empty, %ld disagreements\n",
     pre_points, pre_bad, pre_nodes, pre_binaries_without, pre_binaries_with, pre_decided, bigm_interval, bigm_pre,
     bigm_interval > 0 ? 100.0 * bigm_pre / bigm_interval : 100.0, pre_empty, pre_mismatch);

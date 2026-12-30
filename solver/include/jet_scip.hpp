@@ -255,6 +255,11 @@ struct Result {
   int decided_by_pre = 0;
   double bigm_interval = 0.0, bigm_pre = 0.0;
   double seconds = 0.0;
+  /** The parts of `seconds`, for the statistics (`Manager::print_statistics`): the creation of the SCIP
+   * instance with its default plugins and parameters (`setup`); the bounds of the node and the construction of
+   * the MIP (`build`, all of `seconds` but the creation and the freeing for a node answered before SCIP, e.g.
+   * empty from its bounds); `SCIPsolve` and the reading of its solution (`solve`); `SCIPfree` (`teardown`). */
+  double setup_seconds = 0.0, build_seconds = 0.0, solve_seconds = 0.0, teardown_seconds = 0.0;
   /** With `FOUND` and `Options::exact_cex`: the exact point of SCIP, the rational value of every input as
    * `p/q`, one per line (`lo`, `hi` are then the values of the neurons rounded outward to doubles); empty
    * when the point was rounded to floats and checked by the strict test. */
@@ -431,6 +436,8 @@ template <class Net>
 SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, const float* nlb, const float* nub,
   const float* plb, const float* pub, const Options& opt, const std::atomic<bool>& cancel, Result& result)
 {
+  using clock = std::chrono::steady_clock;
+  const auto t_build = clock::now();
   const int N = net.num_neurons;
   const int n0 = net.num_inputs();
   /** The region of the MIP: rounded outward in the proof mode, so that its infeasibility is a proof; a
@@ -503,11 +510,11 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
     if(yhi[i] < 0.0 && yhi[i] > -kTiny) { yhi[i] = 0.0; }
   }
 
+  /** The setup of the instance (`Result::setup_seconds`): the plugins and the parameters. */
+  const auto t_setup = clock::now();
   SCIPsetMessagehdlrQuiet(scip, TRUE);
   SCIP_CALL( SCIPincludeDefaultPlugins(scip) );
   SCIP_CALL( SCIPenableExactSolving(scip, TRUE) );
-  SCIP_CALL( SCIPcreateProbBasic(scip, "jet_node") );
-  SCIP_CALL( SCIPsetObjsense(scip, SCIP_OBJSENSE_MAXIMIZE) );
   SCIP_CALL( SCIPsetRealParam(scip, "limits/primal", opt.margin) );
   /** No MILP presolver (PaPILO), when SCIP is built with it: in exact mode it scales the big-M constraints
    * into infinite coefficients when a bound is close to 0 (`[cons_exactlinear.c] coefficient ... is
@@ -516,6 +523,10 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
   if(SCIPgetParam(scip, "presolving/milp/maxrounds") != nullptr) {
     SCIP_CALL( SCIPsetIntParam(scip, "presolving/milp/maxrounds", 0) );
   }
+  const double setup = std::chrono::duration<double>(clock::now() - t_setup).count();
+  result.setup_seconds += setup;
+  SCIP_CALL( SCIPcreateProbBasic(scip, "jet_node") );
+  SCIP_CALL( SCIPsetObjsense(scip, SCIP_OBJSENSE_MAXIMIZE) );
 
   std::vector<SCIP_VAR*> y(N, nullptr);
   std::vector<SCIP_VAR*> extra;
@@ -674,6 +685,8 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
 
   if(cancel.load()) { result.status = CANCELLED; return SCIP_OKAY; }
   SCIP_CALL( SCIPsetRealParam(scip, "limits/time", opt.time_limit) );
+  const auto t_solve = clock::now();
+  result.build_seconds = std::max(0.0, std::chrono::duration<double>(t_solve - t_build).count() - setup);
   SCIP_CALL( SCIPsolve(scip) );
   const SCIP_STATUS status = SCIPgetStatus(scip);
 
@@ -768,6 +781,7 @@ SCIP_RETCODE build_and_solve(SCIP* scip, const Net& net, const Region& region, c
     /** Optimal below the margin, infeasible: no counterexample of the margin in the node. */
     result.status = NONE;
   }
+  result.solve_seconds = std::chrono::duration<double>(clock::now() - t_solve).count();
   for(SCIP_VAR*& v : y) { if(v != nullptr) { SCIP_CALL( SCIPreleaseVar(scip, &v) ); } }
   for(SCIP_VAR*& v : extra) { SCIP_CALL( SCIPreleaseVar(scip, &v) ); }
   SCIP_CALL( SCIPreleaseVar(scip, &s) );
@@ -790,10 +804,20 @@ Result solve_node(const Net& net, const Region& region, const float* nlb, const 
   if(!supported(net, why)) { result.status = UNSUPPORTED; return result; }
   SCIP* scip = nullptr;
   if(SCIPcreate(&scip) != SCIP_OKAY) { result.status = FAILED; return result; }
+  const auto t1 = std::chrono::steady_clock::now();
+  result.setup_seconds = std::chrono::duration<double>(t1 - t0).count();
   const SCIP_RETCODE rc = detail::build_and_solve(scip, net, region, nlb, nub, plb, pub, opt, cancel, result);
   if(rc != SCIP_OKAY) { result.status = FAILED; }
+  const auto t2 = std::chrono::steady_clock::now();
+  /** A node answered before `SCIPsolve` (empty or unsupported from its bounds, cancelled, or an error): all
+   * of `build_and_solve` but its setup is build. */
+  if(result.build_seconds == 0.0 && result.solve_seconds == 0.0) {
+    result.build_seconds = std::max(0.0, std::chrono::duration<double>(t2 - t1).count() - (result.setup_seconds - std::chrono::duration<double>(t1 - t0).count()));
+  }
   SCIPfree(&scip);
-  result.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  const auto t3 = std::chrono::steady_clock::now();
+  result.teardown_seconds = std::chrono::duration<double>(t3 - t2).count();
+  result.seconds = std::chrono::duration<double>(t3 - t0).count();
   return result;
 }
 
@@ -861,12 +885,14 @@ inline bool put_result(int fd, const Result& r) {
   const int status = static_cast<int>(r.status);
   return put(fd, status) && put(fd, r.cex_path) && put(fd, r.margin) && put(fd, r.binaries) && put(fd, r.decided_by_pre)
     && put(fd, r.bigm_interval) && put(fd, r.bigm_pre) && put(fd, r.seconds)
+    && put(fd, r.setup_seconds) && put(fd, r.build_seconds) && put(fd, r.solve_seconds) && put(fd, r.teardown_seconds)
     && put_vec(fd, r.lo) && put_vec(fd, r.hi) && put_vec(fd, std::vector<char>(r.exact.begin(), r.exact.end()));
 }
 inline bool get_result(int fd, Result& r) {
   int status = 0;
   if(!(get(fd, status) && get(fd, r.cex_path) && get(fd, r.margin) && get(fd, r.binaries) && get(fd, r.decided_by_pre)
     && get(fd, r.bigm_interval) && get(fd, r.bigm_pre) && get(fd, r.seconds)
+    && get(fd, r.setup_seconds) && get(fd, r.build_seconds) && get(fd, r.solve_seconds) && get(fd, r.teardown_seconds)
     && get_vec(fd, r.lo) && get_vec(fd, r.hi))) { return false; }
   std::vector<char> ex;
   if(!get_vec(fd, ex)) { return false; }
@@ -955,6 +981,8 @@ public:
     std::atomic<unsigned long long> cex_found[kNumCexPaths] = {};
     std::atomic<unsigned long long> max_pending{0};
     std::atomic<long long> micros{0};
+    /** The parts of `micros` (`Result::setup_seconds`, `build_seconds`, `solve_seconds`, `teardown_seconds`). */
+    std::atomic<long long> setup_micros{0}, build_micros{0}, solve_micros{0}, teardown_micros{0};
   };
 
   /** Starts `workers` worker processes of the executable `exe` (default: this one). */
@@ -1089,6 +1117,11 @@ public:
     printf("%%%%%%nnv-stat: scip_found_by=\"%s\"\n", found_ ? name_of_cex_path(found_path_) : "none");
     printf("%%%%%%nnv-stat: scip_max_pending=%llu\n", stats_.max_pending.load());
     printf("%%%%%%nnv-stat: scip_time_ms=%lld\n", stats_.micros.load() / 1000);
+    /** Where the time of the workers goes (the parts of `scip_time_ms`). */
+    printf("%%%%%%nnv-stat: scip_setup_ms=%lld\n", stats_.setup_micros.load() / 1000);
+    printf("%%%%%%nnv-stat: scip_build_ms=%lld\n", stats_.build_micros.load() / 1000);
+    printf("%%%%%%nnv-stat: scip_solve_ms=%lld\n", stats_.solve_micros.load() / 1000);
+    printf("%%%%%%nnv-stat: scip_teardown_ms=%lld\n", stats_.teardown_micros.load() / 1000);
   }
 
 private:
@@ -1174,6 +1207,10 @@ private:
             if(r.status == FOUND) { stats_.cex_found[r.cex_path]++; }
           }
           stats_.micros += static_cast<long long>(r.seconds * 1e6);
+          stats_.setup_micros += static_cast<long long>(r.setup_seconds * 1e6);
+          stats_.build_micros += static_cast<long long>(r.build_seconds * 1e6);
+          stats_.solve_micros += static_cast<long long>(r.solve_seconds * 1e6);
+          stats_.teardown_micros += static_cast<long long>(r.teardown_seconds * 1e6);
           if(r.status == FOUND && !found_ && !r.lo.empty()) {
             found_ = true;
             first = true;
